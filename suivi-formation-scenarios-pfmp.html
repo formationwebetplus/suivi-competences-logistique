@@ -299,7 +299,7 @@ document.addEventListener('click', ev=>{
   else if(act==='imprimer') imprimer();
   else if(act==='exportWord') exportWord();
   else if(act==='export') exportJSON();
-  else if(act==='exportClasseur'){ exportClasseur(); }
+  else if(act==='exportClasseur'){ exportClasseur(el.dataset.id, el.dataset.type); }
   else if(act==='importBtn'){ document.getElementById('imp').click(); }
   else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; saveState(); render(); }); }
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
@@ -454,7 +454,8 @@ function renderScenarios(){
     const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='scenario').length;
     const nb = state.eleves.filter(e=>!s.classe || e.classe===s.classe).length;
     h += `<table style="margin-bottom:10px"><tr data-act="openScenario" data-id="${s.id}" title="Cliquez pour ouvrir la grille de la classe"><th style="width:40%">${esc(s.titre)}<br><small style="font-weight:400">${nb} élève${nb>1?'s':''}</small></th><th>${esc(s.classe)}</th><th>${esc(s.date)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
-      <th style="width:250px"><button class="btn small" data-act="openScenario" data-id="${s.id}">Grille observable</button>
+      <th style="width:350px"><button class="btn small" data-act="exportClasseur" data-id="${s.id}" data-type="scenario" title="Copier les évaluations de ce scénario pour le classeur Excel">📋 Classeur</button>
+      <button class="btn small" data-act="openScenario" data-id="${s.id}">Grille observable</button>
       <button class="btn small ghost" data-act="editScenario" data-id="${s.id}">Modifier</button>
       <button class="btn small danger" data-act="delScenario" data-id="${s.id}">Suppr.</button></th></tr></table>`;
   });
@@ -511,6 +512,7 @@ function renderScenarioGrid(){
   let h = `<div class="card"><div class="row" style="justify-content:space-between">
     <h2 style="margin:0">Grille observable · ${esc(s.titre)}</h2>
     <div style="display:flex;gap:8px">
+      <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="scenario">📋 Copier pour le classeur</button>
       <button class="btn ghost" data-act="editScenario" data-id="${s.id}">✏️ Modifier le scénario</button>
       <button class="btn ghost" data-act="backSc">← Retour</button>
     </div></div>
@@ -563,7 +565,8 @@ function renderStages(){
   state.stages.forEach(s=>{
     const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='stage').length;
     h += `<table style="margin-bottom:10px"><tr data-act="openStage" data-id="${s.id}" title="Cliquez pour ouvrir la fiche de la PFMP"><th>PFMP ${esc(s.num||'')} · ${esc(eleveNom(s.eleveId))}</th><th>${esc(s.org)}</th><th>${esc(s.debut)} → ${esc(s.fin)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
-      <th style="width:240px"><button class="btn small" data-act="openStage" data-id="${s.id}">Évaluer</button>
+      <th style="width:330px"><button class="btn small" data-act="exportClasseur" data-id="${s.id}" data-type="stage" title="Copier les évaluations de cette PFMP pour le classeur Excel">📋 Classeur</button>
+      <button class="btn small" data-act="openStage" data-id="${s.id}">Évaluer</button>
       <button class="btn small ghost" data-act="editStage" data-id="${s.id}">Modifier</button>
       <button class="btn small danger" data-act="delStage" data-id="${s.id}">Suppr.</button></th></tr></table>`;
   });
@@ -633,12 +636,14 @@ function renderStageEval(){
   let h = `<div class="card"><div class="row" style="justify-content:space-between">
     <h2 style="margin:0">PFMP ${esc(s.num||'')} · ${esc(eleveNom(s.eleveId))}</h2>
     <div style="display:flex;gap:8px">
+      <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="stage">📋 Copier pour le classeur</button>
       <button class="btn ghost" data-act="editStage" data-id="${s.id}">✏️ Modifier la période</button>
       <button class="btn ghost" data-act="backSt">← Retour</button>
     </div></div>
     <p style="color:var(--muted);font-size:13px;margin-top:6px">${esc(s.org)} ${s.tuteur?('· Tuteur : '+esc(s.tuteur)):''} ${s.debut?('· du '+esc(s.debut)+' au '+esc(s.fin)):''}</p></div>
     <div class="card"><h3>Positionnement par le tuteur / l'enseignant</h3><table><tr><th>Comp.</th><th>Intitulé</th><th style="width:170px">Palier</th><th>Détail du palier atteint</th></tr>`;
   s.codes.forEach(c=>{
+    if(!COMP[c]){ h += `<tr><td><b>${c}</b></td><td style="color:#b91c1c">Compétence absente du référentiel — retirez-la via « Modifier la période »</td><td></td><td></td></tr>`; return; }
     const ev = state.evaluations.find(v=>v.eleveId===s.eleveId&&v.sourceId===s.id&&v.sourceType==='stage'&&v.code===c);
     const n = ev?ev.niveau:'';
     const det = n===''?'':COMP[c]['d'+n];
@@ -785,12 +790,15 @@ function renderDonnees(){
       <div style="flex:0"><button class="btn danger" data-act="reset">Réinitialiser</button></div>
       <input type="file" id="imp" accept=".json" class="hidden" data-chg="importJSON">
     </div>
-    <h3>Classeur Excel de suivi</h3>
-    <p style="font-size:12.5px;color:var(--muted)">Copie toutes les évaluations au format <b>Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire</b>.
-    Dans le classeur Excel, feuille <b>Données</b>, cliquez en case <b>A2</b> puis <b>Ctrl+V</b> : les onglets élèves et le tableau de bord se mettent à jour automatiquement.
-    Période exportée : « PFMP N » (numéro de la PFMP) ou « Scénario N » (position du scénario dans la liste). Les noms des élèves doivent correspondre à la feuille Liste du classeur.</p>
+    <h3>Classeur Excel de suivi des compétences</h3>
+    <p style="font-size:12.5px;color:var(--muted)">Le bouton <b>📋 Classeur</b> existe aussi sur chaque scénario et chaque PFMP
+    (pour n'exporter que celui-ci). Ici, le bouton ci-dessous exporte <b>toutes</b> les évaluations.
+    Dans Excel : feuille <b>Données</b>, case <b>A2</b>, puis <b>Ctrl+V</b>. Colonnes collées :
+    Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire — les colonnes grisées se calculent seules.
+    Périodes : « PFMP N » (numéro de la PFMP) ou « Scénario N » (position du scénario dans la liste).
+    Les noms des élèves doivent correspondre à la feuille Liste du classeur.</p>
     <div class="row">
-      <div style="flex:0"><button class="btn" data-act="exportClasseur">📋 Copier pour le classeur de suivi</button></div>
+      <div style="flex:0"><button class="btn" data-act="exportClasseur">📋 Copier toutes les évaluations pour le classeur</button></div>
     </div>
     <h3>Contenu actuel</h3>
     <textarea id="jsonView" rows="16" style="font-family:monospace;font-size:11.5px" readonly>${json.replace(/</g,'&lt;')}</textarea></div>`;
@@ -805,9 +813,11 @@ function classeurToast(msg){
   box.textContent = msg;
   setTimeout(()=>{ box.remove(); }, 6000);
 }
-function exportClasseur(){
-  if(!state.evaluations.length){ alert('Aucune évaluation à exporter.'); return; }
-  const rows = state.evaluations.map(v=>{
+function exportClasseur(sourceId, sourceType){
+  let evals = state.evaluations;
+  if(sourceId) evals = evals.filter(v=>v.sourceId===sourceId && v.sourceType===sourceType);
+  if(!evals.length){ alert('Aucune évaluation à exporter ici. Commencez par noter des compétences.'); return; }
+  const rows = evals.map(v=>{
     const e = eleve(v.eleveId); if(!e) return null;
     const s = source(v.sourceId, v.sourceType);
     let periode = '';
