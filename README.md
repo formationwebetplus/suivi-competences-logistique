@@ -1,5 +1,19 @@
 # Suivi des compétences — BAC PRO Métiers de la Logistique
 
+## Démarrage rapide
+
+1. Téléchargez les **deux** fichiers de ce dépôt (bouton *Code → Download ZIP*, ou cliquez sur chaque
+   fichier puis sur l'icône ⬇ *Download raw file*).
+2. **Supprimez les anciennes copies** de ces fichiers sur votre ordinateur pour ne pas rouvrir une ancienne version.
+3. Ouvrez le fichier HTML dans votre navigateur pour saisir scénarios / PFMP et notes.
+4. Dans le HTML : **Données → 📋 Copier pour le classeur de suivi**, puis dans Excel :
+   feuille **Données**, case **A2**, **Ctrl+V**.
+
+**Comment vérifier que vous avez le bon classeur ?** Ouvrez la feuille `Données` : la ligne 1 doit être
+`Élève | Période | Date | Compétence (code OU libellé…) | Note (0-3) | Commentaire | Code (auto) | Compétence (auto) | Bloc (auto)`.
+Si vous voyez à la place `Indicateur (choisir dans la liste…)` puis `Code (automatique)` en colonnes E et F,
+c'est **l'ancien classeur** : retéléchargez celui-ci. La feuille `Referentiel` doit contenir **61 compétences** (6 blocs).
+
 Deux outils complémentaires qui partagent **le même référentiel de compétences** (61 compétences,
 6 blocs) :
 
