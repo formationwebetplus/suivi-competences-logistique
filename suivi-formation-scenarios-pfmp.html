@@ -332,7 +332,7 @@ document.addEventListener('click', ev=>{
   else if(act==='exportElevesCsv'){ exportElevesCsv(); }
   else if(act==='exportEvalCsv'){ exportEvalCsv(); }
   else if(act==='exportScenarioXls'){ exportScenarioXls(el.dataset.id); }
-  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; saveState(); render(); toast('Données réinitialisées', true); }); }
+  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; referentielDefaut(); saveState(); render(); toast('Données réinitialisées', true); }); }
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
   else if(act==='confirmNo'){ hideConfirm(); }
 });
@@ -566,6 +566,7 @@ function renderScenarioGrid(){
   h += `</tr>`;
   s.codes.forEach(c=>{
     const item = COMP[c];
+    if(!item){ h += `<tr><td><b>[${c}]</b> <span style="color:#b91c1c">Compétence absente du référentiel — retirez-la via « Modifier le scénario »</span></td><td colspan="${eleves.length}"></td></tr>`; return; }
     h += `<tr><td><b>[${c}]</b> ${esc(item.titre.split(' - ')[1]||item.titre)}<br><small style="color:var(--muted)">${esc(item.ind||'')}</small></td>`;
     eleves.forEach(e=>{
       const ev = state.evaluations.find(v=>v.eleveId===e.id&&v.sourceId===s.id&&v.sourceType==='scenario'&&v.code===c);
@@ -1093,6 +1094,7 @@ function importJSON(inp){
 // ---------- init ----------
 loadState();
 if(!state.referentiel || !state.referentiel.length) referentielDefaut();
+else buildIndex();
 if(!state.eleves.length){
   state.eleves.push({id:uid(),nom:'DUPONT',prenom:'Léa',classe:'Terminale Pro'});
   state.eleves.push({id:uid(),nom:'MARTIN',prenom:'Noah',classe:'Terminale Pro'});
