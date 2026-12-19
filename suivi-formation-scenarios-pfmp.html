@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi de formation - Scénarios classe & PFMP</title>
+<style>
+:root{--primary:#8d4b00;--primary-dark:#713c00;--primary-light:#ffdcc3;--bg:#f6f4f1;--card:#fff;--border:#e2d8cf;--text:#1e293b;--muted:#64748b;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+header{background:var(--primary);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:19px;font-weight:800}
+header .sub{font-size:12px;opacity:.85}
+nav{display:flex;gap:4px;background:#fff;border-bottom:2px solid var(--border);padding:0 16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+nav button{padding:13px 18px;border:none;background:none;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:var(--primary-dark);border-color:var(--primary)}
+main{padding:20px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{font-size:16px;color:var(--primary-dark);margin-bottom:12px}
+.card h3{font-size:14px;margin:14px 0 8px;color:var(--primary-dark)}
+label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px 10px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;font-family:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+button.btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button.btn:hover{background:var(--primary-dark)}
+button.btn.ghost{background:#fff;color:var(--primary-dark);border:1px solid var(--primary)}
+button.btn.small{padding:4px 10px;font-size:12px;border-radius:6px}
+button.btn.danger{background:#b91c1c}
+td>button.btn.small{margin-left:5px}
+td>button.btn.small:first-child{margin-left:0}
+#confirmOverlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:center;justify-content:center}
+#confirmBox{background:#fff;border-radius:12px;padding:22px 26px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#confirmBox p{font-weight:600;margin-bottom:16px}
+#confirmBox .row{gap:10px;justify-content:flex-end}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--primary-light);color:var(--primary-dark);padding:8px;text-align:left;font-size:12px;border:1px solid var(--border)}
+td{padding:7px 8px;border:1px solid var(--border);vertical-align:top}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--border);cursor:pointer;background:#fff;color:var(--muted)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.p0{background:#fecaca}.p1{background:#fde68a}.p2{background:#a7f3d0}.p3{background:#93c5fd}
+select.niv{width:74px;padding:4px;font-weight:800;text-align:center}
+.niv0{background:#fecaca}.niv1{background:#fde68a}.niv2{background:#a7f3d0}.niv3{background:#93c5fd}
+.barwrap{background:#e8e2db;border-radius:999px;height:16px;overflow:hidden;min-width:110px;flex:1}
+.barfill{height:100%;border-radius:999px;transition:width .3s}
+.bar-label{font-size:12px;font-weight:700;min-width:38px;text-align:right}
+.barline{display:flex;align-items:center;gap:8px;margin:5px 0}
+.tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;margin-left:5px;vertical-align:middle}
+.tag.sc{background:#dbeafe;color:#1d4ed8}.tag.st{background:#dcfce7;color:#15803d}
+.prog-block{margin-bottom:14px;padding:12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.prog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:800;font-size:13px;color:var(--primary-dark)}
+.comp-line{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed #eee}
+.comp-line .code{font-weight:800;min-width:58px;color:var(--primary-dark)}
+.comp-line .name{flex:1}
+.hidden{display:none}
+.eleve-pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:6px 14px;margin:3px;cursor:pointer;font-weight:600;font-size:13px}
+.eleve-pill.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+tr[data-act]{cursor:pointer;transition:background .15s}
+tr[data-act]:hover{background:#fff4e8}
+.click-hint{font-size:11px;color:var(--muted);font-style:italic}
+.eleve-pill button{border:none;background:#fecaca;color:#7f1d1d;border-radius:50%;width:18px;height:18px;cursor:pointer;font-weight:800;line-height:1}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;text-align:center;min-width:110px}
+.stat b{display:block;font-size:20px;color:var(--primary-dark)}
+.stat span{font-size:11px;color:var(--muted)}
+#printArea{display:none}
+@media print{
+ body *{visibility:hidden}
+ #printArea,#printArea *{visibility:visible}
+ #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+ nav,header{display:none!important}
+ #printArea{font-size:11px}
+ #printArea h1{font-size:16px;margin-bottom:4px}
+ #printArea table{width:100%;border-collapse:collapse}
+ #printArea th,#printArea td{border:1px solid #555;padding:4px 6px;font-size:10.5px}
+ #printArea .pb{page-break-before:always}
+ #printArea .lv{display:inline-block;width:14px;height:14px;border:1px solid #333;margin-right:3px;border-radius:2px}
+ #printArea .lv.on0{background:#fecaca}#printArea .lv.on1{background:#fde68a}#printArea .lv.on2{background:#a7f3d0}#printArea .lv.on3{background:#93c5fd}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Suivi de formation - Bac Pro Métiers de la logistique</h1>
+  <span class="sub">Scénarios en classe & PFMP / stages · progression par compétences</span>
+</header>
+<nav>
+  <button data-tab="eleves" data-act="tab" class="active">Élèves</button>
+  <button data-tab="scenarios" data-act="tab">Scénarios (classe)</button>
+  <button data-tab="stages" data-act="tab">PFMP & Stages</button>
+  <button data-tab="suivi" data-act="tab">Suivi des compétences</button>
+  <button data-tab="impression" data-act="tab">Impression</button>
+  <button data-tab="donnees" data-act="tab">Données (JSON)</button>
+</nav>
+<main id="app"></main>
+<div id="printArea"></div>
+<script>
+        const REFERENTIEL_COMPLET = [
+            {
+                bloc: "Bloc 1 : Opérations logistiques dans un environnement sécurisé",
+                items: [
+                    { code: "C1.1.1", titre: "C1.1.1 - Identifier les étapes et les acteurs de la supply chain", att: "Situer l'opération logistique au sein de la chaîne globale d'approvisionnement.", res: "Schémas de supply chain, organigrammes d'entreprise, flux documentaires.", ind: "Identification correcte des partenaires et des interactions entre les services.", sav: "La supply chain (présentation, acteurs, organisations) • Métiers de la logistique • Modes de transport • Flux physiques et d'information.", d0: "Confond les différents acteurs et les étapes.", d1: "Identifie partiellement la supply chain.", d2: "Situe correctement l'opération logistique.", d3: "Maîtrise l'ensemble des interactions." },
+                    { code: "C1.1.2", titre: "C1.1.2 - Repérer les différentes zones logistiques", att: "Localiser les espaces de réception, stockage, préparation et expédition.", res: "Plan du site comprenant les zones identifiées et codifiées.", ind: "Localisation exacte des différents espaces de l'entrepôt.", sav: "Zones logistiques • Signalétique dans l'entrepôt • Plan de circulation.", d0: "Ignore l'organisation physique des zones.", d1: "Repère les zones principales.", d2: "Localise avec précision réception, stockage, préparation, expédition.", d3: "Exploite et anticipe les flux de manière optimale." },
+                    { code: "C1.1.3", titre: "C1.1.3 - Identifier les flux physiques", att: "Caractériser les déplacements de marchandises de l'amont vers l'aval.", res: "Dossier documentaire de l'organisation, flux de marchandises.", ind: "Caractérisation et distinction des flux physiques.", sav: "Flux physiques entre les acteurs • Caractéristiques des marchandises.", d0: "Ne distingue pas la nature des flux.", d1: "Identifie les flux simples.", d2: "Caractérise avec exactitude les flux physiques.", d3: "Analyse l'impact des flux sur l'organisation." },
+                    { code: "C1.1.4", titre: "C1.1.4 - Identifier les flux d'information", att: "Relever les transmissions de données associées aux flux physiques.", res: "WMS, EDI, documents informatiques et papier.", ind: "Caractérisation et distinction des flux d'information.", sav: "Flux d'informations associés • Outils numériques (WMS, EDI).", d0: "Oublie les transmissions d'informations.", d1: "Relevé partiel des données.", d2: "Associe correctement flux physiques et d'information.", d3: "Maîtrise l'ensemble de la chaîne d'information." },
+                    { code: "C1.2.1", titre: "C1.2.1 - Repérer les dangers et les risques dans un contexte donné", att: "Identifier les risques professionnels matériels et humains sur le site.", res: "DUERP, consignes de sécurité, règlement intérieur.", ind: "Identification précise des risques professionnels matériels et humains.", sav: "Prévention des risques • DUERP • INRS, CARSAT • Signalétique et pictogrammes.", d0: "Ne repère pas les situations dangereuses.", d1: "Identifie les risques évidents.", d2: "Identifie précisément les risques matériels et humains.", d3: "Anticipe les situations à risques activement." },
+                    { code: "C1.2.2", titre: "C1.2.2 - Contribuer à l'application des protocoles et procédures de sécurité", att: "Comprendre et appliquer un protocole de sécurité et porter les EPI.", res: "Protocoles de sécurité, équipements de protection individuelle.", ind: "Capacité à appliquer une procédure de sécurité et port correct des EPI.", sav: "Équipements de protection individuelle (EPI) • Protocoles de sécurité • Accident du travail.", d0: "Ne porte pas les EPI et ignore les consignes.", d1: "Applique les règles uniquement sous contrainte.", d2: "Applique rigoureusement les protocoles et porte ses EPI.", d3: "Veille au respect des consignes pour soi et les autres." },
+                    { code: "C1.2.3", titre: "C1.2.3 - Prendre en compte les risques liés à une activité logistique", att: "Appliquer les principes d'économie d'effort et prévenir les TMS.", res: "Règles de port de charges, tables élévatrices, formations gestes et postures.", ind: "Respect des consignes ergonomiques et absence de situation à risque.", sav: "Troubles musculosquelettiques (TMS) • Port de charges • Ergonomie du poste.", d0: "Adopte des postures dangereuses.", d1: "Applique les gestes élémentaires.", d2: "Respecte les principes d'économie d'effort.", d3: "Optimise l'ergonomie de son poste de travail." },
+                    { code: "C1.3.1", titre: "C1.3.1 - Planifier les moyens humains et matériels nécessaires", att: "Collecter les données et planifier les ressources pour la réception.", res: "Planning prévisionnel, listing du matériel, registre du personnel.", ind: "Utilisation correcte du planigramme et choix pertinent des moyens.", sav: "Planning et ordonnancement • Supports de charge • Moyens humains et matériels • Calculs.", d0: "Incapable d'évaluer les moyens requis.", d1: "Planifie avec erreurs d'estimation.", d2: "Planifie les ressources adaptées.", d3: "Optimise l'allocation des moyens sur le quai." },
+                    { code: "C1.3.2", titre: "C1.3.2 - Adapter l'organisation de la réception selon les aléas", att: "Réagir face à un retard de livraison ou une indisponibilité de quai.", res: "Plannings mis à jour, consignes de réorganisation.", ind: "Réactivité et pertinence dans l'adaptation de l'organisation de réception.", sav: "Gestion des aléas • Réorganisation des plannings de quai • Taux d'occupation.", d0: "Déstabilisé par le moindre retard.", d1: "Ajuste le planning avec accompagnement.", d2: "Propose une réorganisation cohérente.", d3: "Gère les aléas complexes avec fluidité." },
+                    { code: "C1.3.3", titre: "C1.3.3 - Accueillir et gérer le conducteur en sécurité", att: "Accueillir professionnellement le conducteur et collecter les documents.", res: "Protocole de sécurité, documents de transport (français/anglais).", ind: "Accueil professionnel et collecte rigoureuse des documents de transport.", sav: "Gestion du conducteur • Contrat de transport • Documents de transport.", d0: "Néglige l'accueil ou oublie les documents.", d1: "Effectue l'accueil de base avec omissions.", d2: "Accueille professionnellement et collecte les documents.", d3: "Gère les situations complexes avec aisance." },
+                    { code: "C1.4.1", titre: "C1.4.1 - Mettre en œuvre les procédures de réception des produits", att: "Décharger en sécurité et réaliser les contrôles quantitatifs et qualitatifs.", res: "Bons de livraison, PDA, zone de réception.", ind: "Contrôle rigoureux, émission de réserves en cas d'anomalie et tri des déchets.", sav: "Contrôles physiques et documentaires • Émission de réserves • Valorisation et tri RSE.", d0: "Décharge sans contrôler les quantités ni l'état.", d1: "Réalise un contrôle incomplet ou omet des avaries.", d2: "Réalise les contrôles et formule les réserves requises.", d3: "Maîtrise les réceptions complexes sans omission." },
+                    { code: "C1.4.2", titre: "C1.4.2 - Contribuer à l'ouverture d'un dossier litige", att: "Identifier l'objet du litige et rassembler les éléments de preuve.", res: "Procédures de litige, constats d'avarie, bons émargés avec réserves.", ind: "Collecte des éléments de preuve et transmission efficace au supérieur.", sav: "Litiges (typologie, délais) • Droit de la preuve • Tableaux de bord des litiges.", d0: "Ne signale pas les non-conformités graves.", d1: "Constate le litige mais rassemble mal les preuves.", d2: "Identifie le litige, rassemble les preuves et transmet.", d3: "Constitue un dossier de litige complet et irréprochable." },
+                    { code: "C1.5.1", titre: "C1.5.1 - Transférer et stocker les produits en sécurité", att: "Acheminer la marchandise vers l'emplacement adapté en respectant la rotation.", res: "Plans d'adressage, WMS, chariots de manutention.", ind: "Respect des critères de stockage, de conservation et sécurité du transfert.", sav: "Caractéristiques produits • FIFO/LIFO • Adressage 3D.", d0: "Stocke la marchandise au mauvais emplacement.", d1: "Achemine le produit mais néglige le FIFO/LIFO.", d2: "Achemine vers l'emplacement adapté en sécurité.", d3: "Optimise les transferts de stock et l'occupation." },
+                    { code: "C1.5.2", titre: "C1.5.2 - Dégrouper et/ou reconditionner les produits", att: "Effectuer des opérations de dégroupage ou reconditionnement avant stockage.", res: "Lots de produits, emballages de regroupement, instructions.", ind: "Réalisation conforme du dégroupage et mise en stock des unités adaptées.", sav: "Le dégroupage et le reconditionnement • Unités de conditionnement • Hygiène/Sécurité.", d0: "Endommage les emballages lors du dégroupage.", d1: "Dégroupe avec lenteur.", d2: "Effectue un reconditionnement propre et conforme.", d3: "Cadence excellente et zéro défaut." },
+                    { code: "C1.6.1", titre: "C1.6.1 - Assurer le suivi des flux d'information (entrants)", att: "Saisir les informations de réception et actualiser la base de données.", res: "WMS, tableurs professionnels, terminaux portables.", ind: "Mise à jour sans erreur de la base de données informatique.", sav: "Base de données • WMS • Tableurs • Traçabilité informatique.", d0: "Communique des erreurs de saisie dans le stock.", d1: "Saisit les informations avec l'aide d'un opérateur.", d2: "Saisit et actualise la base de données sans erreur.", d3: "Garantit une traçabilité informatique immédiate." },
+                    { code: "C1.6.2", titre: "C1.6.2 - Participer aux activités d'inventaire", att: "Délimiter la zone, compter les produits et expliquer les écarts constatés.", res: "Procédures d'inventaire, états de stocks, feuilles de comptage.", ind: "Rigueur du comptage physique et transmission exacte des données.", sav: "Inventaire physique et tournant • Ratios et écarts d'inventaire.", d0: "Erreurs de comptage fréquentes.", d1: "Réalise l'inventaire sous contrôle.", d2: "Comptage exact et justification des écarts.", d3: "Organise et contrôle le déroulement de l'inventaire." }
+                ]
+            },
+            {
+                bloc: "Bloc 2 : Satisfaire le client par la coordination des activités logistiques",
+                items: [
+                    { code: "C2.1.1", titre: "C2.1.1 - Identifier les caractéristiques des produits", att: "Analyser la nature des articles à préparer et leurs spécificités.", res: "Catalogues articles, fiches techniques, bons de préparation.", ind: "Identification correcte des contraintes liées aux produits.", sav: "Clients internes/externes • Fiches produits • Cahier des charges.", d0: "Mésestime les contraintes de fragilité ou volume.", d1: "Identifie les caractéristiques de base.", d2: "Analyse avec précision les contraintes produits.", d3: "Anticipe les besoins de conditionnement." },
+                    { code: "C2.1.2", titre: "C2.1.2 - Adapter la préparation de commandes au besoin client", att: "Respecter les exigences du cahier des charges et la confidentialité (RGPD).", res: "Cahier des charges client, commandes, règles RGPD.", ind: "Respect strict des exigences client et de la confidentialité.", sav: "Règlement Général sur la Protection des Données (RGPD) • Discrétion • Planigrammes.", d0: "Ne respecte pas le cahier des charges.", d1: "Applique les consignes de préparation classiques.", d2: "Adapte la préparation aux exigences particulières.", d3: "Propose une personnalisation optimale du service." },
+                    { code: "C2.2.1", titre: "C2.2.1 - Appliquer la procédure de préparation (picking)", att: "Effectuer le prélèvement et rassembler les références de la commande.", res: "Bons de prélèvement, chariots de picking, terminaux.", ind: "Exactitude des prélèvements et respect des règles d'économie d'effort.", sav: "Picking • Circuit de prélèvement • Supports • Économie d'effort.", d0: "Erreurs de références multiples lors du picking.", d1: "Prélève les articles mais commet des erreurs.", d2: "Effectue le prélèvement exact et sécurisé.", d3: "Atteint d'excellentes cadences avec un taux d'erreur nul." },
+                    { code: "C2.2.2", titre: "C2.2.2 - S'adapter aux contraintes et aux aléas", att: "Gérer les ruptures de stock en cours de prélèvement ou les modifications.", res: "WMS, consignes d'exploitation, interlocuteurs internes.", ind: "Réactivité et pertinence dans le traitement des aléas.", sav: "Gestion des aléas • Rupture de stock • Communication interne.", d0: "Bloqué face à une rupture en rayon.", d1: "Signale la rupture sans proposer d'alternative.", d2: "Traite l'aléa conformément aux procédures.", d3: "Propose une réorganisation immédiate du picking." },
+                    { code: "C2.2.3", titre: "C2.2.3 - Optimiser la constitution de l'unité de charge", att: "Réaliser une palettisation stable, homogène et filmée adaptée.", res: "Palettes, films étirables, logiciels de simulation 3D, calages.", ind: "Stabilité des unités de charge et optimisation du volume.", sav: "La palettisation • Packing/Copacking • Surface/Volume • Stabilité.", d0: "Palettise de façon instable, mélange les produits.", d1: "Assemble la palette correctement mais manque d'espace.", d2: "Réalise une palettisation stable, filmée et adaptée.", d3: "Maîtrise la répartition des charges complexes." },
+                    { code: "C2.2.4", titre: "C2.2.4 - Transférer en sécurité les produits en zone dédiée", att: "Acheminer les palettes préparées vers la zone d'expédition.", res: "Engins de manutention, plans de circulation de l'entrepôt.", ind: "Transfert sécurisé sans détérioration des marchandises.", sav: "Matériels de manutention • Plans de circulation • Sécurité.", d0: "Conduite brutale risquant la chute des colis.", d1: "Transfère avec hésitations.", d2: "Transfère la palette en sécurité en zone d'expédition.", d3: "Manœuvres fluides et positionnement irréprochable." },
+                    { code: "C2.2.5", titre: "C2.2.5 - Mettre à jour les données liées à la sortie du stock", att: "Enregistrer la sortie des marchandises dans le système informatique.", res: "WMS, douchettes code-barres, tableurs.", ind: "Mise à jour rigoureuse des stocks et traçabilité de la commande.", sav: "Alimentation WMS • Indicateurs d'exploitation • Tableur.", d0: "Oublie d'enregistrer la sortie des marchandises.", d1: "Effectue la validation informatique avec du retard.", d2: "Enregistre la sortie des marchandises rigoureusement.", d3: "Garantit la fiabilité en temps réel des stocks." },
+                    { code: "C2.3.1", titre: "C2.3.1 - Approvisionner une ligne de production", att: "Livrer les composants aux postes de travail selon Kanban.", res: "Plannings de fabrication, bordereaux de transfert, chariots.", ind: "Respect des cadences de production et alimentation continue.", sav: "Typologie de production • Flux Kanban • Mouvements de stock.", d0: "Provoque des ruptures sur la ligne de production.", d1: "Alimente la ligne avec retards ponctuels.", d2: "Assure l'approvisionnement continu selon le Kanban.", d3: "Anticipe les besoins et synchronise les flux." },
+                    { code: "C2.3.2", titre: "C2.3.2 - Mesurer l'impact d'un dysfonctionnement de production", att: "Identifier une rupture d'approvisionnement et en analyser les conséquences.", res: "Indicateurs de pilotage de production, procédures d'alerte.", ind: "Identification rapide de l'anomalie et transmission d'information.", sav: "Indicateurs de pilotage • Non-conformes • Analyse d'impact.", d0: "Ne détecte pas l'anomalie de la ligne.", d1: "Signale l'arrêt sans en identifier la cause.", d2: "Identifie la rupture et informe les responsables.", d3: "Analyse l'impact financier/humain et régule." },
+                    { code: "C2.4.1", titre: "C2.4.1 - Élaborer un itinéraire", att: "Concevoir le plan de tournée en optimisant distances et délais.", res: "Logiciels de tournée, cartes géographiques, fichiers clients.", ind: "Pertinence et optimisation de l'itinéraire de livraison.", sav: "Itinéraires et tournées • Géographie routière • Logiciels.", d0: "Propose un parcours incohérent ou trop long.", d1: "Trace l'itinéraire avec aide cartographique.", d2: "Calcule un itinéraire optimisé en distance/temps.", d3: "Optimise sous contraintes multiples de fenêtres horaires." },
+                    { code: "C2.4.2", titre: "C2.4.2 - Déterminer les temps de conduite, repos et travail", att: "Appliquer la réglementation sociale européenne et française (RSE).", res: "Législation du transport routier, grilles horaires.", ind: "Respect strict de la réglementation sociale.", sav: "Réglementation Sociale Européenne (RSE) • Temps de conduite.", d0: "Dépasse les plafonds de conduite autorisés.", d1: "Calcule les temps de repos avec hésitations.", d2: "Applique rigoureusement la RSE.", d3: "Maîtrise parfaitement les dérogations et amplitudes." },
+                    { code: "C2.4.3", titre: "C2.4.3 - Élaborer un plan de chargement", att: "Organiser la disposition des marchandises selon tournées et masses.", res: "Logiciels de chargement, caractéristiques véhicules, dimensions.", ind: "Répartition équilibrée des charges et optimisation volumétrique.", sav: "Réglementation PTAC • Répartition des masses • Plan de chargement.", d0: "Surcharge sur essieu ou mauvais ordre de déchargement.", d1: "Place les charges sans respecter l'ordre des étapes.", d2: "Conçoit un plan respectant le PTAC et la tournée.", d3: "Optimise le remplissage au millimètre." },
+                    { code: "C2.4.4", titre: "C2.4.4 - Constituer le dossier de transport", att: "Renseigner et actualiser la liasse documentaire (lettre de voiture).", res: "Lettre de voiture (e-CMR), consignes d'expédition, contrats.", ind: "Conformité administrative et réglementaire du dossier.", sav: "Contrôle de transport • Lettre de voiture (e-CMR) • Liasse.", d0: "Oublie des documents obligatoires ou erreurs CMR.", d1: "Renseigne la liasse documentaire avec omissions.", d2: "Renseigne et actualise la liasse avec exactitude.", d3: "Gère des dossiers de transport complexes." },
+                    { code: "C2.5.1", titre: "C2.5.1 - Gérer/contrôler les flux de contenants consignés", att: "Compter, trier et enregistrer les palettes Europe, cages et bacs.", res: "Bons de reprise, parcs à palettes, registres de consignation.", ind: "Justesse des soldes de contenants et mise à jour de la base.", sav: "Supports consignés (Europe, cages, bacs) • Registres.", d0: "Perte de traçabilité sur les palettes consignées.", d1: "Comptabilise les retours avec retards.", d2: "Trie, compte et enregistre les soldes de consignes.", d3: "Gère les litiges d'échanges de palettes avec fermeté." },
+                    { code: "C2.6.1", titre: "C2.6.1 - Choisir un transporteur référencé", att: "Sélectionner le transporteur adapté aux critères de coût et délai.", res: "Contrats de transport, bourses de fret, grilles tarifaires.", ind: "Sélection pertinente du partenaire en adéquation avec la commande.", sav: "Transport compte propre/autrui • Bourses de fret • Grilles.", d0: "Choisit un transporteur inadapté aux contraintes.", d1: "Consulte les grilles avec assistance.", d2: "Sélectionne le transporteur offrant le meilleur rapport qualité/prix.", d3: "Négocie l'affrètement de manière optimale." },
+                    { code: "C2.6.2", titre: "C2.6.2 - Échanger les informations par le moyen adapté", att: "Transmettre les instructions d'enlèvement et documents au transporteur.", res: "Outils de communication numérique, EDI, courriels.", ind: "Transmission efficace et claire des consignes au conducteur.", sav: "Échange de Données Informatisé (EDI) • GED • Communication.", d0: "Consignes de transport floues provoquent un échec.", d1: "Transmet les documents de base.", d2: "Assure un échange fluide par EDI ou courriel.", d3: "Garantit un suivi de livraison en temps réel (tracking)." }
+                ]
+            },
+            {
+                bloc: "Bloc 3 : Contribution responsable à l'efficacité des activités logistiques",
+                items: [
+                    { code: "C3.1.1", titre: "C3.1.1 - Gérer les flux spécifiques (ADR, Froid)", att: "Appliquer les normes de stockage et manipulation de produits sensibles.", res: "Règlementation ADR, FDS, enceintes froides, protocoles pharma.", ind: "Respect des normes de sécurité, températures et traçabilité.", sav: "Produits spécifiques • Réglementation ADR • Température dirigée.", d0: "Ignore les règles de sécurité liées aux matières dangereuses.", d1: "Applique la réglementation sous contrôle.", d2: "Respecte scrupuleusement la réglementation ADR/froid.", d3: "Réagit immédiatement à toute rupture de chaîne du froid." },
+                    { code: "C3.2.1", titre: "C3.2.1 - Prendre part au processus qualité", att: "Vérifier la conformité des produits tout au long des opérations.", res: "Procédures qualité, cahier des charges, fiches produits.", ind: "Contrôle rigoureux et signalement immédiat de toute non-conformité.", sav: "Contrôle qualité • Normes • Traçabilité amont/aval.", d0: "Laisse passer des produits endommagés.", d1: "Vérifie la conformité de façon distendue.", d2: "Vérifie la conformité et signale les écarts.", d3: "Force de proposition pour améliorer la qualité." },
+                    { code: "C3.2.2", titre: "C3.3.2 - Assurer le suivi des produits à l'aide de données", att: "Enregistrer les numéros de lot et assurer la traçabilité amont/aval.", res: "WMS, terminaux de saisie, codes-barres et étiquettes RFID.", ind: "Mise à jour exacte du référentiel et traçabilité exhaustive.", sav: "Traçabilité (code-barres, RFID, lots) • Liasse associée.", d0: "Oublie de flasher les numéros de lot.", d1: "Enregistre les données avec des erreurs récurrentes.", d2: "Garantit la traçabilité complète amont/aval.", d3: "Maîtrise le traçage par RFID et WMS expert." },
+                    { code: "C3.2.3", titre: "C3.2.3 - Identifier la procédure applicable aux retours", att: "Caractériser un retour client et appliquer le traitement.", res: "Procédures de traitement des retours, zones dédiées SAV.", ind: "Identification correcte du type de retour et application.", sav: "Protocole de retour • SAV • Articles non conformes.", d0: "Stocke les retours sans aucun contrôle.", d1: "Identifie le retour mais se trompe de zone.", d2: "Traite le retour et réintègre ou réforme le produit.", d3: "Rédige le bilan des retours et propose des mesures." },
+                    { code: "C3.2.4", titre: "C3.2.4 - Valoriser les déchets", att: "Trier les déchets d'emballage dans le respect de la RSE.", res: "Consignes de tri, bennes de recyclage, compacteurs.", ind: "Tri rigoureux dans les bacs dédiés et économie circulaire.", sav: "Gestion des déchets • Économie circulaire • Tri sélectif.", d0: "Jette tous les emballages en mélange.", d1: "Trie les cartons mais néglige les films plastiques.", d2: "Trie les déchets d'emballage dans le respect RSE.", d3: "Sensibilise l'équipe au tri et compactage." },
+                    { code: "C3.3.1", titre: "C3.3.1 - Analyser une situation en lien avec la RSE", att: "Diagnostiquer un dysfonctionnement ou une source de gaspillage.", res: "Indicateurs environnementaux, situations de travail en PFMP.", ind: "Diagnostic précis et repérage des gaspillages.", sav: "Démarche RSE • Environnement professionnel • Gaspillages.", d0: "N'identifie pas les dysfonctionnements du site.", d1: "Constate le problème sans analyse de cause.", d2: "Diagnostique les zones de gaspillage ou risque.", d3: "Réalise un audit RSE complet du poste." },
+                    { code: "C3.3.2", titre: "C3.3.2 - Proposer des axes d'amélioration RSE", att: "Formuler des propositions concrètes pour optimiser les flux.", res: "Outils d'amélioration continue, exemples de bonnes pratiques.", ind: "Pertinence des propositions d'actions respectueuses.", sav: "Amélioration continue • Efficacité énergétique.", d0: "Ne propose aucune solution.", d1: "Idées vagues sans faisabilité.", d2: "Propose des actions réalistes pour réduire les déchets.", d3: "Conçoit un plan d'action d'amélioration continue." },
+                    { code: "C3.3.3", titre: "C3.3.3 - Évaluer les impacts de l'organisation du poste", att: "Mesurer l'efficacité des mesures d'ergonomie et de réduction.", res: "Tableaux de bord de suivi, indicateurs de performance.", ind: "Interprétation correcte des indicateurs de progrès.", sav: "Indicateurs environnementaux • Ergonomie du poste.", d0: "Ne consulte pas les indicateurs.", d1: "Lit les résultats sans les analyser.", d2: "Évalue l'impact des changements d'organisation.", d3: "Ajuste le poste pour une performance durable." },
+                    { code: "C3.4.1", titre: "C3.4.1 - Assurer le partage d'informations dans l'équipe", att: "Animer la transmission de poste et communiquer les consignes.", res: "Outils de communication, plannings, rituels d'équipe.", ind: "Clarté des informations lors des rituels de poste.", sav: "Animation d'équipe • Communication pro • Rituels de quai.", d0: "Communication floue créant des erreurs de consignes.", d1: "Transmet les consignes de manière incomplète.", d2: "Anime la prise de poste et transmet clairement.", d3: "Fédère l'équipe et s'assure de la compréhension." },
+                    { code: "C3.4.2", titre: "C3.4.2 - Gestion des imprévus d'équipe", att: "Réagir face à un absentéisme ou pic d'activité en répartissant les tâches.", res: "Plannings de polyvalence, consignes d'encadrement.", ind: "Proposition d'actions adaptées pour maintenir l'efficacité.", sav: "Gestion des aléas humains • Polyvalence • Pilotage de proximité.", d0: "Désorganisé par l'absence d'un cariste.", d1: "Réattribue le travail avec l'aide du tuteur.", d2: "Répartit la charge selon la polyvalence.", d3: "Maintient une productivité constante malgré l'aléa." },
+                    { code: "C3.4.3", titre: "C3.4.3 - Contribuer à l'efficacité par l'animation", att: "Motiver les opérateurs et veiller au respect des consignes de sécurité.", res: "Règles de management de proximité, protocoles de sécurité.", ind: "Animation bienveillante et exigence de sécurité.", sav: "Management de proximité • Réveil musculaire • Culture d'entreprise.", d0: "Comportement passif envers ses coéquipiers.", d1: "Rappelle les règles sans suivre leur application.", d2: "Anime le réveil musculaire et veille au respect.", d3: "Crée une dynamique de groupe très positive." },
+                    { code: "C3.4.4", titre: "C3.4.4 - Veiller à l'inclusion, bien-être et sécurité", att: "Participer à l'accueil des nouveaux arrivants et personnes handicapées.", res: "Livrets d'accueil, consignes d'intégration et d'ergonomie.", ind: "Attention portée à l'inclusion et à la sécurité de tous.", sav: "Accueil et intégration • Handicap • Bien-être au travail.", d0: "Ignore le nouveau collaborateur.", d1: "Accueille le collègue sans présentation du poste.", d2: "Intègre activement les nouveaux et personnes handicapées.", d3: "Garantit un environnement inclusif et sécurisé." }
+                ]
+            },
+            {
+                bloc: "Bloc 4 : Conduire en sécurité des engins de manutention (CACES R489)",
+                items: [
+                    { code: "C4.1.1", titre: "C4.1.1 - Vérifier l'adéquation d'un engin de manutention", att: "Analyser la plaque de charge et vérifier la capacité du chariot.", res: "Plaque de charge, abaques, notice constructeur.", ind: "Lecture correcte de la plaque de charge et choix de l'engin.", sav: "Plaques de charge • Physique (masse, centre de gravité) • Chariots.", d0: "Utilise un engin sans vérifier sa capacité.", d1: "Lit la plaque de charge avec hésitation.", d2: "Analyse la plaque et vérifie la capacité du chariot.", d3: "Maîtrise parfaite des abaques pour charges lourdes." },
+                    { code: "C4.1.2", titre: "C4.1.2 - Vérifier mécanismes et dispositifs de sécurité", att: "Effectuer les contrôles visuels et opérationnels de prise de poste.", res: "Grille d'inspection quotidienne, chariot de manutention.", ind: "Test rigoureux des freins, avertisseurs, direction, hydraulique.", sav: "Vérifications d'usage • Dispositifs de sécurité.", d0: "Ne réalise aucun contrôle de prise de poste.", d1: "Effectue un contrôle visuel rapide sans tester freins.", d2: "Effectue les contrôles visuels et opérationnels.", d3: "Détecte la moindre anomalie mécanique et sécurise." },
+                    { code: "C4.1.3", titre: "C4.1.3 - Vérifier présence/validité des documents", att: "S'assurer de la validité du carnet de maintenance et vérifications.", res: "Documents de bord de l'engin, autorisations de conduite.", ind: "Vérification de la conformité documentaire avant mise en service.", sav: "Recommandation R489 • Autorisation de conduite • Documents de bord.", d0: "Monte sur l'engin sans vérifier le carnet.", d1: "Vérifie les documents sur rappel de l'enseignant.", d2: "S'assure systématiquement de la conformité réglementaire.", d3: "Gère la mise à jour des carnets de bord." },
+                    { code: "C4.2.1", titre: "C4.2.1 - Circuler à vide", att: "Maîtriser les déplacements en marche avant, arrière et virage sans charge.", res: "Plan de circulation de l'entrepôt, chariots cat. 1B, 3, 5.", ind: "Fluidité de conduite, respect des limitations et priorités.", sav: "Principes de conduite • Trajectoires à vide.", d0: "Conduite heurtée, ne regarde pas en arrière.", d1: "Maniabilité correcte mais hésitante.", d2: "Circule avec fluidité en marche avant et arrière.", d3: "Maîtrise parfaite de la conduite en espace restreint." },
+                    { code: "C4.2.2", titre: "C4.2.2 - Circuler en charge", att: "Transporter une charge en position adéquate (mât incliné, près du sol).", res: "Unités de charge, parcours de circulation balisé.", ind: "Maîtrise de la stabilité du chariot et de la charge.", sav: "Stabilité du chariot en charge • Positionnement du mât.", d0: "Transporte la charge trop haute (risque de basculement).", d1: "Incline le mât mais oublie la hauteur de sécurité.", d2: "Maintient la charge à 15cm du sol, mât incliné.", d3: "Anticipe la stabilité sur tous types de sols." },
+                    { code: "C4.2.3", titre: "C4.2.3 - Circuler sur un plan incliné", att: "Négocier une rampe ou pente en respectant le sens de circulation.", res: "Rampes d'accès aux quais ou niveaux supérieurs.", ind: "Respect du positionnement de la charge face à la pente.", sav: "Règles de franchissement des rampes et pentes.", d0: "Se déplace charge vers le bas dans une descente.", d1: "Incertain sur le sens de circulation en pente.", d2: "Positionne toujours la charge vers le haut de la pente.", d3: "Maîtrise le démarrage en côte sans recul." },
+                    { code: "C4.2.4", titre: "C4.2.4 - Respecter les règles de circulation", att: "Appliquer strictement le plan de circulation du site.", res: "Signalisation horizontale et verticale, panneaux de danger.", ind: "Respect absolu des règles de priority et des piétons.", sav: "Signalisation • Priorités • Conduite éco-responsable.", d0: "Franchit les voies piétonnes sans ralentir.", d1: "Ralentit mais oublie l'avertisseur sonore.", d2: "Respecte stoppement, signalisation et piétons.", d3: "Modèle de sécurité routière en entrepôt." },
+                    { code: "C4.2.5", titre: "C4.2.5 - Conduire avec assurance en sécurité", att: "Adopter une conduite souple, sans à-coups ni secousses brusques.", res: "Parcours d'évaluation de conduite.", ind: "Absence de heurts, de chocs ou de comportements à risque.", sav: "Inertie • Souplesse de pilotage • Anticipation.", d0: "À-coups répétés risquant la chute du chargement.", d1: "Conduite saccadée par manque de pratique.", d2: "Conduite souple et sécurisée.", d3: "Excellente dextérité de pilotage." },
+                    { code: "C4.2.6", titre: "C4.2.6 - Respecter les prescriptions en temps", att: "Maintenir un rythme de travail professionnel sans compromettre la sécurité.", res: "Consignes de productivité et de sécurité du site.", ind: "Équilibre entre rapidité d'exécution et sécurité.", sav: "Gestion du temps et des cadences d'exploitation.", d0: "Conduite dangereuse pour gagner du temps.", d1: "Opération trop lente nuisant à l'exploitation.", d2: "Atteint les cadences professionnelles en sécurité.", d3: "Productivité maximale avec zéro faute R489." },
+                    { code: "C4.3.1", titre: "C4.3.1 - Manœuvrer un engin Cat. 1B-R489", att: "Effectuer prises, déposes au sol, gerbage et chargement.", res: "Transpalette à conducteur porté ou préparateur bas.", ind: "Précision des manœuvres et critères d'évaluation R489.", sav: "Technologie et conduite des chariots 1B.", d0: "Difficultés majeures à positionner l'engin.", d1: "Effectue les prises avec des repositionnements.", d2: "Effectue prises, déposes, gerbage et chargement.", d3: "Maîtrise parfaite et rapide des manœuvres 1B." },
+                    { code: "C4.3.2", titre: "C4.3.2 - Manœuvrer un engin Cat. 3-R489", att: "Conduire un chariot élévateur frontal pour stocker en racks jusqu'à 3,30m.", res: "Chariot élévateur frontal thermique/électrique (Cat. 3), palettiers.", ind: "Précision du gerbage frontal jusqu'à 3,30m minimum.", sav: "Chariots frontaux Cat. 3 • Charges longues.", d0: "Difficultés de centrage des fourches en hauteur.", d1: "Gerbe en hauteur mais manque d’alignement.", d2: "Stocke en racks jusqu'à 3,30m en sécurité.", d3: "Excellente maîtrise du chariot frontal en porte-à-faux." },
+                    { code: "C4.3.3", titre: "C4.3.3 - Manœuvrer un engin Cat. 5-R489", att: "Conduire un chariot à mât rétractable pour stocker en hauteur jusqu'à 6m.", res: "Chariot à mât rétractable (Cat. 5), racks grande hauteur.", ind: "Gerbage/dégerbage en hauteur (6m) sans heurter les racks.", sav: "Chariots mât rétractable Cat. 5 • Grande hauteur.", d0: "Collision avec la structure des palettiers.", d1: "Gerbe à 6m mais avec beaucoup d'hésitations.", d2: "Stocke en racks à 6 mètres avec grande précision.", d3: "Expertise complète de conduite en mât rétractable." },
+                    { code: "C4.4.1", titre: "C4.4.1 - Stationner l'engin en sécurité", att: "Mettre les fourches au sol, couper le contact, serrer le frein et retirer la clé.", res: "Zone de stationnement dédiée, chariots.", ind: "Respect total du protocole de fin de stationnement.", sav: "Règles et protocole de mise en stationnement.", d0: "Laisse les fourches levées et la clé sur le contact.", d1: "Baisse les fourches mais oublie le frein de parc.", d2: "Fourches au sol, frein serré, contact coupé, clé retirée.", d3: "Vérifie également le niveau de sécurité du lieu." },
+                    { code: "C4.4.2", titre: "C4.4.2 - Effectuer la maintenance de premier niveau", att: "Mettre en charge les batteries ou brancher, vérifier les niveaux.", res: "Espace de charge, équipements de nettoyage.", ind: "Réalisation correcte de la charge batterie et des niveaux.", sav: "Maintenance de 1er niveau • Entretien batteries.", d0: "Ne met pas l'engin en charge à la fin de la journée.", d1: "Branche la batterie sans porter les EPI requis.", d2: "Effectue la mise en charge avec EPI et vérifie l'eau.", d3: "Détecte et traite l'entretien préventif complet." },
+                    { code: "C4.4.3", titre: "C4.4.3 - Rendre compte des anomalies relevées", att: "Signaler immédiatement au responsable tout dysfonctionnement mécanique.", res: "Carnet de maintenance, fiches de dysfonctionnement.", ind: "Transmission claire et écrite/orale des anomalies.", sav: "Comptes rendus d'incidents • Signalement de panne.", d0: "Cache une avarie provoquée sur l'engin.", d1: "Signale l'anomalie oralement sans trace écrite.", d2: "Rédige la fiche de dysfonctionnement et informe.", d3: "Propose les premières mesures conservatoires." }
+                ]
+            },
+            {
+                bloc: "Bloc 5 : Attitudes Professionnelles & Savoir-Être (Transversal)",
+                items: [
+                    { code: "C5.1.1", titre: "C5.1.1 - Rigueur, autonomie et respect des consignes", att: "Adopter un comportement professionnel et rigoureux en toute circonstance.", res: "Règlement intérieur, consignes d'entreprise.", ind: "Respect systématique des règles professionnelles et ponctualité.", sav: "Savoir-être professionnel • Culture d'entreprise • Communication.", d0: "Comportement désinvolte et non-respect des règles.", d1: "Applique les règles lorsqu'il est surveillé.", d2: "Autonome, rigoureux et ponctuel au quotidien.", d3: "Comportement exemplary valorisant pour l'équipe." }
+                ]
+            },
+            {
+                bloc: "Bloc 6 : Compétences Informatiques & Outils Numériques",
+                items: [
+                    { code: "C6.1.1", titre: "C6.1.1 - Maîtriser le WMS, ERP et outils bureautiques", att: "Utiliser les progiciels de gestion et tableurs professionnels.", res: "WMS, PGI/ERP, Excel, Word, terminaux RF.", ind: "Saisie sans erreur sur WMS, tableur Excel et traitement Word.", sav: "Progiciel de Gestion Intégré (PGI) • WMS • Word/Excel • E-commerce.", d0: "Incapable de naviguer sur l'interface du WMS.", d1: "Saisit les données avec erreurs courantes.", d2: "Maîtrise la gestion informatique des stocks sur WMS/Excel.", d3: "Administrateur fluide de la base de données logistique." }
+                ]
+            }
+        ];
+
+// ---------- État & persistance ----------
+const LS_KEY = 'suivi_logistique_v1';
+let state = { eleves: [], scenarios: [], stages: [], evaluations: [] };
+function loadState(){ try{ const s = localStorage.getItem(LS_KEY); if(s) state = JSON.parse(s);}catch(e){} }
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+const PALIERS = ['0 - Novice','1 - Fonctionnel','2 - Maîtrise','3 - Expertise'];
+const PAL_COLEUR = ['#e07878','#d9a13b','#3fa96f','#4f7fd9'];
+
+// index du référentiel
+const COMP = {}; const BLOCS = [];
+REFERENTIEL_COMPLET.forEach(b=>{
+  const id = BLOCS.length;
+  BLOCS.push({id, titre:b.bloc, codes:b.items.map(i=>i.code)});
+  b.items.forEach(i=>{ COMP[i.code] = {blocId:id, titre:i.titre, d0:i.d0,d1:i.d1,d2:i.d2,d3:i.d3}; });
+});
+
+// ---------- utilitaires ----------
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function evalsDe(eleveId, code){ return state.evaluations.filter(e=>e.eleveId===eleveId && e.code===code); }
+function moyenne(eleveId, code){
+  const ev = evalsDe(eleveId, code).filter(e=>e.niveau!==null && e.niveau!==undefined);
+  if(!ev.length) return null;
+  return ev.reduce((s,e)=>s+e.niveau,0)/ev.length;
+}
+function barColor(m){ if(m===null) return '#e2d8cf'; const i=Math.min(3,Math.floor(m)); return PAL_COLEUR[i]; }
+function fmtMoy(m){ return m===null ? '-' : (Math.round(m*10)/10).toFixed(1)+'/3'; }
+function eleve(id){ return state.eleves.find(e=>e.id===id); }
+function eleveNom(id){ const e=eleve(id); return e? e.prenom+' '+e.nom : '?'; }
+function source(id, type){ return type==='scenario' ? state.scenarios.find(s=>s.id===id) : state.stages.find(s=>s.id===id); }
+function setEval(eleveId, sourceId, sourceType, code, niveau){
+  const ex = state.evaluations.find(e=>e.eleveId===eleveId&&e.sourceId===sourceId&&e.sourceType===sourceType&&e.code===code);
+  if(niveau===null||niveau===''){ if(ex){ state.evaluations.splice(state.evaluations.indexOf(ex),1);} }
+  else if(ex){ ex.niveau = +niveau; }
+  else { state.evaluations.push({id:uid(), eleveId, sourceId, sourceType, code, niveau:+niveau, date:new Date().toISOString().slice(0,10)}); }
+  saveState();
+}
+let confirmCb = null;
+function showConfirm(msg, cb){
+  confirmCb = cb;
+  let ov = document.getElementById('confirmOverlay');
+  if(!ov){ ov = document.createElement('div'); ov.id='confirmOverlay'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div id="confirmBox"><p>${esc(msg)}</p>
+    <div class="row"><button class="btn ghost" data-act="confirmNo">Annuler</button>
+    <button class="btn danger" data-act="confirmYes">Confirmer la suppression</button></div></div>`;
+}
+function hideConfirm(){
+  const ov = document.getElementById('confirmOverlay');
+  if(ov) ov.remove();
+  confirmCb = null;
+}
+function delSource(type, id){
+  const s = source(id, type);
+  const nom = s ? (type==='scenario' ? 'le scénario « '+s.titre+' »' : 'la PFMP n°'+(s.num||'?')+' de '+eleveNom(s.eleveId)) : 'cet élément';
+  showConfirm('Voulez-vous vraiment supprimer '+nom+' ? Toutes ses évaluations seront également supprimées.', ()=>{
+    if(type==='scenario'){ state.scenarios = state.scenarios.filter(x=>x.id!==id); }
+    else { state.stages = state.stages.filter(x=>x.id!==id); }
+    state.evaluations = state.evaluations.filter(e=>!(e.sourceId===id && e.sourceType===type));
+    saveState(); render();
+  });
+}
+function delEleve(id){
+  showConfirm('Voulez-vous vraiment supprimer '+eleveNom(id)+' ? Ses évaluations et ses PFMP seront également supprimées.', ()=>{
+    state.eleves = state.eleves.filter(e=>e.id!==id);
+    state.evaluations = state.evaluations.filter(v=>v.eleveId!==id);
+    state.stages = state.stages.filter(s=>s.eleveId!==id);
+    saveState(); render();
+  });
+}
+
+// ---------- navigation ----------
+const app = document.getElementById('app');
+let tab = 'eleves';
+let suiviEleve = null;
+const chipSel = {};
+
+// ---------- délégation d'événements (compatible CSP stricte) ----------
+document.addEventListener('click', ev=>{
+  const el = ev.target.closest('[data-act]');
+  if(!el) return;
+  const act = el.dataset.act;
+  if(act==='tab'){ tab = el.dataset.tab; render(); }
+  else if(act==='addEleve') addEleve();
+  else if(act==='delEleve'){ delEleve(el.dataset.id); }
+  else if(act==='editEleve'){ editElv = el.dataset.id; tab='eleveEdit'; render(); }
+  else if(act==='saveEleveEdit'){ saveEleveEdit(); }
+  else if(act==='cancelEleveEdit'){ editElv=null; tab='eleves'; render(); }
+  else if(act==='renameClass'){ renameClass(); }
+  else if(act==='voirSuivi'){ suiviEleve = el.dataset.id; tab='suivi'; render(); }
+  else if(act==='selEleve'){ suiviEleve = el.dataset.id; render(); }
+  else if(act==='chip'){ toggleChip(el.dataset.ctx, el.dataset.code); }
+  else if(act==='addScenario') addScenario();
+  else if(act==='openScenario'){ openScenario(el.dataset.id); }
+  else if(act==='delScenario'){ delSource('scenario', el.dataset.id); }
+  else if(act==='editScenario'){ editSc = el.dataset.id; tab='scenarioEdit'; render(); }
+  else if(act==='saveScenarioEdit'){ saveScenarioEdit(); }
+  else if(act==='cancelEdit'){ editSc=null; chipSel['edit']=null; tab='scenarios'; render(); }
+  else if(act==='addStage') addStage();
+  else if(act==='openStage'){ openStage(el.dataset.id); }
+  else if(act==='delStage'){ delSource('stage', el.dataset.id); }
+  else if(act==='editStage'){ editStg = el.dataset.id; tab='stageEdit'; render(); }
+  else if(act==='saveStageEdit'){ saveStageEdit(); }
+  else if(act==='cancelStEdit'){ editStg=null; chipSel['editSt']=null; tab='stages'; render(); }
+  else if(act==='backSc'){ tab='scenarios'; openSc=null; render(); }
+  else if(act==='backSt'){ tab='stages'; openStg=null; render(); }
+  else if(act==='imprimer') imprimer();
+  else if(act==='exportWord') exportWord();
+  else if(act==='export') exportJSON();
+  else if(act==='exportClasseur'){ exportClasseur(el.dataset.id, el.dataset.type); }
+  else if(act==='importBtn'){ document.getElementById('imp').click(); }
+  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; saveState(); render(); }); }
+  else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
+  else if(act==='confirmNo'){ hideConfirm(); }
+});
+document.addEventListener('change', ev=>{
+  const el = ev.target.closest('[data-chg]');
+  if(!el) return;
+  const k = el.dataset.chg;
+  if(k==='gridNiv'){ gridNiv(el, el.dataset.eleve, el.dataset.src, el.dataset.code); }
+  else if(k==='stageNiv'){ stageNiv(el, el.dataset.src, el.dataset.code); }
+  else if(k==='importJSON'){ importJSON(el); }
+  else if(k==='prFormat' || k==='prEleve'){ majApercu(); }
+});
+
+function toggleChip(ctx, code){
+  if(!chipSel[ctx]) chipSel[ctx]=[];
+  const i = chipSel[ctx].indexOf(code);
+  if(i>=0) chipSel[ctx].splice(i,1); else chipSel[ctx].push(code);
+  const host = document.querySelector('[data-chips="'+ctx+'"]');
+  if(host) host.innerHTML = chips(ctx, chipSel[ctx]);
+}
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  if(tab==='scenarioGrid') renderScenarioGrid();
+  else if(tab==='scenarioEdit') renderScenarioEdit();
+  else if(tab==='stageEval') renderStageEval();
+  else if(tab==='stageEdit') renderStageEdit();
+  else if(tab==='eleves') renderEleves();
+  else if(tab==='eleveEdit') renderEleveEdit();
+  else if(tab==='scenarios') renderScenarios();
+  else if(tab==='stages') renderStages();
+  else if(tab==='suivi') renderSuivi();
+  else if(tab==='impression') renderImpression();
+  else renderDonnees();
+}
+
+// ---------- Sélecteur de compétences (chips) ----------
+function chips(ctx, selected){
+  let h='<div class="chips">';
+  BLOCS.forEach(b=>{ h += `<div style="flex-basis:100%"><b style="font-size:11px;color:var(--muted)">${esc(b.titre)}</b></div>`;
+    b.codes.forEach(c=>{ h += `<span class="chip ${selected.includes(c)?'on':''}" data-act="chip" data-ctx="${ctx}" data-code="${c}">${c}</span>`; });
+  });
+  return h+'</div>';
+}
+
+// ---------- Élèves ----------
+function renderEleves(){
+  const classes = [...new Set(state.eleves.map(e=>e.classe))];
+  let h = `<div class="card"><h2>Ajouter un élève</h2>
+    <div class="row">
+      <div><label>Nom</label><input id="e_nom" placeholder="Nom"></div>
+      <div><label>Prénom</label><input id="e_prenom" placeholder="Prénom"></div>
+      <div><label>Classe</label><input id="e_classe" list="classes" placeholder="ex : Terminale Pro"><datalist id="classes">${classes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+      <div style="flex:0"><button class="btn" data-act="addEleve">+ Ajouter</button></div>
+    </div></div>
+    <div class="card"><h2>Mes élèves (${state.eleves.length})</h2><div id="listeEleves">`;
+  state.eleves.forEach(e=>{
+    const n = state.evaluations.filter(v=>v.eleveId===e.id).length;
+    h += `<span class="eleve-pill">${esc(e.prenom)} ${esc(e.nom)} <small style="color:var(--muted)">· ${esc(e.classe)} · ${n} éval.</small>
+      <button class="btn small ghost" data-act="editEleve" data-id="${e.id}">✏️</button>
+      <button class="btn small danger" data-act="delEleve" data-id="${e.id}">×</button></span>`;
+  });
+  h += `</div></div>
+  <div class="card"><h2>Gérer les classes</h2>`;
+  const parClasse = {};
+  state.eleves.forEach(e=>{ (parClasse[e.classe] = parClasse[e.classe]||[]).push(e); });
+  h += `<table><tr><th>Classe</th><th>Élèves</th><th>Scénarios liés</th></tr>`;
+  Object.keys(parClasse).sort().forEach(c=>{
+    const nbSc = state.scenarios.filter(s=>s.classe===c).length;
+    h += `<tr><td><b>${esc(c)}</b></td><td>${parClasse[c].length}</td><td>${nbSc}</td></tr>`;
+  });
+  h += `</table>
+    <div class="row" style="margin-top:12px">
+      <div><label>Classe à renommer</label><select id="rc_ancien">${Object.keys(parClasse).sort().map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>
+      <div><label>Nouveau nom</label><input id="rc_nouveau" placeholder="ex : Terminale Pro Groupe B"></div>
+      <div style="flex:0"><button class="btn" data-act="renameClass">Renommer la classe</button></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">Le renommage s'applique à tous les élèves de la classe et aux scénarios qui lui sont affectés.</p></div>`;
+  h += `<div class="card"><h2>Progression par classe</h2><table><tr><th>Élève</th><th>Compétences évaluées</th><th>Moyenne globale</th><th></th></tr>`;
+  state.eleves.forEach(e=>{
+    const codes = [...new Set(state.evaluations.filter(v=>v.eleveId===e.id).map(v=>v.code))];
+    let sum=0,cnt=0; codes.forEach(c=>{const m=moyenne(e.id,c); if(m!==null){sum+=m;cnt++;}});
+    h += `<tr><td><b>${esc(e.prenom)} ${esc(e.nom)}</b><br><small>${esc(e.classe)}</small></td>
+      <td>${codes.length} / ${Object.keys(COMP).length}</td>
+      <td><div class="barline"><div class="barwrap"><div class="barfill" style="width:${cnt?(sum/cnt/3*100):0}%;background:${cnt?barColor(sum/cnt):'#e2d8cf'}"></div></div><span class="bar-label">${cnt?fmtMoy(sum/cnt):'-'}</span></div></td>
+      <td><button class="btn small ghost" data-act="voirSuivi" data-id="${e.id}">Voir le suivi →</button></td></tr>`;
+  });
+  h += `</table></div>`;
+  app.innerHTML = h;
+}
+function addEleve(){
+  const n=document.getElementById('e_nom').value.trim(),
+        p=document.getElementById('e_prenom').value.trim(),
+        c=document.getElementById('e_classe').value.trim();
+  if(!n||!p) return alert('Nom et prénom requis.');
+  state.eleves.push({id:uid(), nom:n, prenom:p, classe:c||'Non affecté'}); saveState(); render();
+}
+let editElv = null;
+function renderEleveEdit(){
+  const e = eleve(editElv); if(!e){tab='eleves';render();return;}
+  app.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Modifier l'élève</h2>
+    <button class="btn ghost" data-act="cancelEleveEdit">← Annuler</button></div>
+    <div class="row" style="margin-top:12px">
+      <div><label>Nom</label><input id="ee_nom" value="${esc(e.nom)}"></div>
+      <div><label>Prénom</label><input id="ee_prenom" value="${esc(e.prenom)}"></div>
+      <div><label>Classe</label><input id="ee_classe" list="classes" value="${esc(e.classe)}"><datalist id="classes">${[...new Set(state.eleves.map(x=>x.classe))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn" data-act="saveEleveEdit">💾 Enregistrer</button>
+    <button class="btn danger" data-act="delEleve" data-id="${e.id}">Supprimer l'élève</button></div></div>`;
+}
+function saveEleveEdit(){
+  const e = eleve(editElv); if(!e) return;
+  const n=document.getElementById('ee_nom').value.trim(),
+        p=document.getElementById('ee_prenom').value.trim(),
+        c=document.getElementById('ee_classe').value.trim();
+  if(!n||!p) return alert('Nom et prénom requis.');
+  e.nom=n; e.prenom=p; e.classe=c||'Non affecté';
+  saveState(); editElv=null; tab='eleves'; render();
+}
+function renameClass(){
+  const ancien = document.getElementById('rc_ancien').value;
+  const nouveau = document.getElementById('rc_nouveau').value.trim();
+  if(!ancien) return alert('Aucune classe à renommer.');
+  if(!nouveau) return alert('Indiquez le nouveau nom de la classe.');
+  if(nouveau===ancien) return alert('Le nouveau nom est identique à l\'ancien.');
+  showConfirm('Renommer la classe « '+ancien+' » en « '+nouveau+' » pour tous les élèves et scénarios concernés ?', ()=>{
+    state.eleves.forEach(e=>{ if(e.classe===ancien) e.classe=nouveau; });
+    state.scenarios.forEach(s=>{ if(s.classe===ancien) s.classe=nouveau; });
+    saveState(); render();
+  });
+}
+
+// ---------- Scénarios ----------
+let openSc = null;
+function renderScenarios(){
+  let h = `<div class="card"><h2>Nouveau scénario de classe</h2>
+    <div class="row">
+      <div style="flex:2"><label>Titre du scénario</label><input id="sc_titre" placeholder="ex : Réception d'un chargement palettisé"></div>
+      <div><label>Classe concernée</label><input id="sc_classe" placeholder="ex : Terminale Pro"></div>
+      <div><label>Date(s)</label><input id="sc_date" placeholder="ex : semaine 12 / 15-19 mars"></div>
+    </div>
+    <div style="margin-top:8px"><label>Objectifs / description</label><textarea id="sc_desc" rows="2"></textarea></div>
+    <h3>Compétences visées (grille observable)</h3>
+    <div data-chips="sc"></div>
+    <div style="margin-top:10px"><button class="btn" data-act="addScenario">Créer le scénario</button></div></div>`;
+  h += `<div class="card"><h2>Scénarios existants (${state.scenarios.length})</h2>`;
+  if(!state.scenarios.length) h += `<p style="color:var(--muted)">Aucun scénario. Créez-en un ci-dessus : les compétences cochées formeront la grille observable.</p>`;
+  state.scenarios.forEach(s=>{
+    const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='scenario').length;
+    const nb = state.eleves.filter(e=>!s.classe || e.classe===s.classe).length;
+    h += `<table style="margin-bottom:10px"><tr data-act="openScenario" data-id="${s.id}" title="Cliquez pour ouvrir la grille de la classe"><th style="width:40%">${esc(s.titre)}<br><small style="font-weight:400">${nb} élève${nb>1?'s':''}</small></th><th>${esc(s.classe)}</th><th>${esc(s.date)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
+      <th style="width:350px"><button class="btn small" data-act="exportClasseur" data-id="${s.id}" data-type="scenario" title="Copier les évaluations de ce scénario pour le classeur Excel">📋 Classeur</button>
+      <button class="btn small" data-act="openScenario" data-id="${s.id}">Grille observable</button>
+      <button class="btn small ghost" data-act="editScenario" data-id="${s.id}">Modifier</button>
+      <button class="btn small danger" data-act="delScenario" data-id="${s.id}">Suppr.</button></th></tr></table>`;
+  });
+  h += `</div><p class="click-hint">💡 Cliquez sur une ligne pour ouvrir directement la grille observable de la classe concernée.</p>`;
+  app.innerHTML = h;
+  chipSel['sc'] = chipSel['sc']||[];
+  document.querySelector('[data-chips="sc"]').innerHTML = chips('sc', chipSel['sc']);
+}
+function addScenario(){
+  const t = document.getElementById('sc_titre').value.trim(); if(!t) return alert('Titre requis.');
+  if(!chipSel['sc']||!chipSel['sc'].length) return alert('Cochez au moins une compétence.');
+  state.scenarios.push({id:uid(), titre:t, classe:document.getElementById('sc_classe').value.trim(), date:document.getElementById('sc_date').value.trim(), desc:document.getElementById('sc_desc').value.trim(), codes:[...chipSel['sc']]});
+  chipSel['sc']=[]; saveState(); render();
+}
+function openScenario(id){ openSc=id; tab='scenarioGrid'; render(); }
+let editSc = null;
+function renderScenarioEdit(){
+  const s = state.scenarios.find(x=>x.id===editSc); if(!s){tab='scenarios';render();return;}
+  if(!chipSel['edit'] || chipSel['edit']._ctx!==s.id){ chipSel['edit']=[...s.codes]; chipSel['edit']._ctx=s.id; }
+  let h = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Modifier le scénario</h2>
+    <button class="btn ghost" data-act="cancelEdit">← Annuler</button></div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:2"><label>Titre du scénario</label><input id="se_titre" value="${esc(s.titre)}"></div>
+      <div><label>Classe concernée</label><input id="se_classe" value="${esc(s.classe)}"></div>
+      <div><label>Date(s)</label><input id="se_date" value="${esc(s.date)}"></div>
+    </div>
+    <div style="margin-top:8px"><label>Objectifs / description</label><textarea id="se_desc" rows="2">${esc(s.desc)}</textarea></div>
+    <h3>Compétences du scénario (${chipSel['edit'].length}) — cliquez pour ajouter ou retirer</h3>
+    <div data-chips="edit"></div>
+    <div style="margin-top:12px"><button class="btn" data-act="saveScenarioEdit">💾 Enregistrer les modifications</button>
+    <button class="btn danger" data-act="delScenario" data-id="${s.id}">Supprimer le scénario</button></div></div>`;
+  app.innerHTML = h;
+  document.querySelector('[data-chips="edit"]').innerHTML = chips('edit', chipSel['edit']);
+}
+function saveScenarioEdit(){
+  const s = state.scenarios.find(x=>x.id===editSc); if(!s) return;
+  const t = document.getElementById('se_titre').value.trim();
+  if(!t) return alert('Le titre ne peut pas être vide.');
+  if(!chipSel['edit'] || !chipSel['edit'].length) return alert('Le scénario doit garder au moins une compétence.');
+  s.titre = t;
+  s.classe = document.getElementById('se_classe').value.trim();
+  s.date = document.getElementById('se_date').value.trim();
+  s.desc = document.getElementById('se_desc').value.trim();
+  s.codes = [...chipSel['edit']];
+  // retire les évaluations des compétences retirées
+  state.evaluations = state.evaluations.filter(e=>!(e.sourceId===s.id&&e.sourceType==='scenario'&&!s.codes.includes(e.code)));
+  saveState();
+  editSc=null; chipSel['edit']=null; tab='scenarios'; render();
+}
+function renderScenarioGrid(){
+  const s = state.scenarios.find(x=>x.id===openSc); if(!s){tab='scenarios';render();return;}
+  const eleves = state.eleves.filter(e=>!s.classe || e.classe===s.classe);
+  let h = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Grille observable · ${esc(s.titre)}</h2>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="scenario">📋 Copier pour le classeur</button>
+      <button class="btn ghost" data-act="editScenario" data-id="${s.id}">✏️ Modifier le scénario</button>
+      <button class="btn ghost" data-act="backSc">← Retour</button>
+    </div></div>
+    <p style="color:var(--muted);font-size:13px;margin-top:6px">${esc(s.classe)} ${s.date?('· '+esc(s.date)):''} ${esc(s.desc)}</p></div>`;
+  if(!eleves.length){ h += `<div class="card" style="color:var(--muted)">Aucun élève ne correspond à la classe « ${esc(s.classe)} ». Ajoutez des élèves dans l'onglet Élèves.</div>`; app.innerHTML=h; return; }
+  h += `<div class="card" style="overflow:auto"><table><tr><th style="min-width:260px">Critères & Savoirs</th>`;
+  eleves.forEach(e=>{ h += `<th style="text-align:center">${esc(e.prenom)}<br>${esc(e.nom)}<br><small style="font-weight:400;color:var(--muted)">${esc(e.classe)}</small></th>`; });
+  h += `</tr>`;
+  s.codes.forEach(c=>{
+    const item = COMP[c];
+    if(!item){ h += `<tr><td><b>[${c}]</b> <span style="color:#b91c1c">Compétence absente du référentiel — retirez-la via « Modifier le scénario »</span></td><td colspan="${eleves.length}"></td></tr>`; return; }
+    h += `<tr><td><b>[${c}]</b> ${esc(item.titre.split(' - ')[1]||item.titre)}<br><small style="color:var(--muted)">${esc(item.ind||'')}</small></td>`;
+    eleves.forEach(e=>{
+      const ev = state.evaluations.find(v=>v.eleveId===e.id&&v.sourceId===s.id&&v.sourceType==='scenario'&&v.code===c);
+      const n = ev?ev.niveau:'';
+      h += `<td style="text-align:center"><select class="niv niv${n}" data-chg="gridNiv" data-eleve="${e.id}" data-src="${s.id}" data-code="${c}">
+        <option value="" ${n===''?'selected':''}>-</option>`;
+      for(let i=0;i<4;i++) h += `<option value="${i}" ${+n===i?'selected':''}>${PALIERS[i]}</option>`;
+      h += `</select></td>`;
+    });
+    h += `</tr>`;
+  });
+  h += `</table><p style="font-size:11.5px;color:var(--muted);margin-top:8px">Chaque positionnement alimente automatiquement le suivi de compétences de l'élève (calcul par moyenne des évaluations).</p></div>`;
+  app.innerHTML = h;
+}
+function gridNiv(sel, eleveId, sourceId, code){
+  setEval(eleveId, sourceId, 'scenario', code, sel.value===''?null:sel.value);
+  sel.className = 'niv niv'+(sel.value||'');
+}
+
+// ---------- PFMP & Stages ----------
+let openStg = null;
+function renderStages(){
+  let h = `<div class="card"><h2>Nouvelle période de PFMP / stage</h2>
+    <div class="row">
+      <div><label>Élève</label><select id="st_eleve"><option value="">-- choisir --</option>${state.eleves.map(e=>`<option value="${e.id}">${esc(e.prenom)} ${esc(e.nom)} (${esc(e.classe)})</option>`).join('')}</select></div>
+      <div style="flex:2"><label>Organisation</label><input id="st_org" placeholder="Nom de l'entreprise"></div>
+      <div><label>Tuteur</label><input id="st_tuteur" placeholder="Nom du tuteur"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label>Du</label><input type="date" id="st_debut"></div>
+      <div><label>Au</label><input type="date" id="st_fin"></div>
+      <div><label>PFMP n°</label><input id="st_num" placeholder="1, 2, 3..."></div>
+    </div>
+    <h3>Compétences travaillées pendant la période</h3>
+    <div data-chips="st"></div>
+    <div style="margin-top:10px"><button class="btn" data-act="addStage">Créer la période</button></div></div>`;
+  h += `<div class="card"><h2>Périodes existantes (${state.stages.length})</h2>`;
+  if(!state.stages.length) h += `<p style="color:var(--muted)">Aucune période enregistrée.</p>`;
+  state.stages.forEach(s=>{
+    const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='stage').length;
+    h += `<table style="margin-bottom:10px"><tr data-act="openStage" data-id="${s.id}" title="Cliquez pour ouvrir la fiche de la PFMP"><th>PFMP ${esc(s.num||'')} · ${esc(eleveNom(s.eleveId))}</th><th>${esc(s.org)}</th><th>${esc(s.debut)} → ${esc(s.fin)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
+      <th style="width:330px"><button class="btn small" data-act="exportClasseur" data-id="${s.id}" data-type="stage" title="Copier les évaluations de cette PFMP pour le classeur Excel">📋 Classeur</button>
+      <button class="btn small" data-act="openStage" data-id="${s.id}">Évaluer</button>
+      <button class="btn small ghost" data-act="editStage" data-id="${s.id}">Modifier</button>
+      <button class="btn small danger" data-act="delStage" data-id="${s.id}">Suppr.</button></th></tr></table>`;
+  });
+  h += `</div><p class="click-hint">💡 Cliquez sur une ligne pour ouvrir directement la fiche d'évaluation de la PFMP.</p>`;
+  app.innerHTML = h;
+  chipSel['st'] = chipSel['st']||[];
+  document.querySelector('[data-chips="st"]').innerHTML = chips('st', chipSel['st']);
+}
+function addStage(){
+  const sel = document.getElementById('st_eleve');
+  if(!sel.value) return alert('Choisissez un élève.');
+  if(!chipSel['st']||!chipSel['st'].length) return alert('Cochez au moins une compétence.');
+  state.stages.push({id:uid(), eleveId:sel.value, org:document.getElementById('st_org').value.trim(), tuteur:document.getElementById('st_tuteur').value.trim(), debut:document.getElementById('st_debut').value, fin:document.getElementById('st_fin').value, num:document.getElementById('st_num').value.trim(), codes:[...chipSel['st']]});
+  chipSel['st']=[]; saveState(); render();
+}
+function openStage(id){ openStg=id; tab='stageEval'; render(); }
+let editStg = null;
+function renderStageEdit(){
+  const s = state.stages.find(x=>x.id===editStg); if(!s){tab='stages';render();return;}
+  if(!chipSel['editSt'] || chipSel['editSt']._ctx!==s.id){ chipSel['editSt']=[...s.codes]; chipSel['editSt']._ctx=s.id; }
+  let h = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">Modifier la PFMP ${esc(s.num||'')} · ${esc(eleveNom(s.eleveId))}</h2>
+    <button class="btn ghost" data-act="cancelStEdit">← Annuler</button></div>
+    <div class="row" style="margin-top:12px">
+      <div><label>Élève</label><select id="sest_eleve">${state.eleves.map(e=>`<option value="${e.id}" ${e.id===s.eleveId?'selected':''}>${esc(e.prenom)} ${esc(e.nom)} (${esc(e.classe)})</option>`).join('')}</select></div>
+      <div><label>PFMP n°</label><input id="sest_num" value="${esc(s.num)}"></div>
+      <div style="flex:2"><label>Organisation</label><input id="sest_org" value="${esc(s.org)}"></div>
+      <div><label>Tuteur</label><input id="sest_tuteur" value="${esc(s.tuteur)}"></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label>Du</label><input type="date" id="sest_debut" value="${esc(s.debut)}"></div>
+      <div><label>Au</label><input type="date" id="sest_fin" value="${esc(s.fin)}"></div>
+    </div>
+    <h3>Compétences travaillées (${chipSel['editSt'].length}) — cliquez pour ajouter ou retirer</h3>
+    <div data-chips="editSt"></div>
+    <div style="margin-top:12px"><button class="btn" data-act="saveStageEdit">💾 Enregistrer les modifications</button>
+    <button class="btn danger" data-act="delStage" data-id="${s.id}">Supprimer la période</button></div></div>`;
+  app.innerHTML = h;
+  document.querySelector('[data-chips="editSt"]').innerHTML = chips('editSt', chipSel['editSt']);
+}
+function saveStageEdit(){
+  const s = state.stages.find(x=>x.id===editStg); if(!s) return;
+  if(!chipSel['editSt'] || !chipSel['editSt'].length) return alert('La période doit garder au moins une compétence.');
+  const newEleve = document.getElementById('sest_eleve').value || s.eleveId;
+  const codes = [...chipSel['editSt']];
+  if(newEleve!==s.eleveId){
+    const nEv = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='stage').length;
+    if(nEv){ showConfirm('Vous changez l\'élève de cette PFMP : les '+nEv+' évaluations saisies pour '+eleveNom(s.eleveId)+' seront supprimées. Continuer ?', ()=>applyStageEdit(s,newEleve,codes)); return; }
+  }
+  applyStageEdit(s,newEleve,codes);
+}
+function applyStageEdit(s,newEleve,codes){
+  // retire les évaluations qui ne correspondent plus (élève changé ou compétence retirée)
+  state.evaluations = state.evaluations.filter(e=>!(e.sourceId===s.id&&e.sourceType==='stage'&&!(e.eleveId===newEleve&&codes.includes(e.code))));
+  s.eleveId = newEleve;
+  s.num = document.getElementById('sest_num').value.trim();
+  s.org = document.getElementById('sest_org').value.trim();
+  s.tuteur = document.getElementById('sest_tuteur').value.trim();
+  s.debut = document.getElementById('sest_debut').value;
+  s.fin = document.getElementById('sest_fin').value;
+  s.codes = codes;
+  saveState();
+  editStg=null; chipSel['editSt']=null; tab='stages'; render();
+}
+function renderStageEval(){
+  const s = state.stages.find(x=>x.id===openStg); if(!s){tab='stages';render();return;}
+  let h = `<div class="card"><div class="row" style="justify-content:space-between">
+    <h2 style="margin:0">PFMP ${esc(s.num||'')} · ${esc(eleveNom(s.eleveId))}</h2>
+    <div style="display:flex;gap:8px">
+      <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="stage">📋 Copier pour le classeur</button>
+      <button class="btn ghost" data-act="editStage" data-id="${s.id}">✏️ Modifier la période</button>
+      <button class="btn ghost" data-act="backSt">← Retour</button>
+    </div></div>
+    <p style="color:var(--muted);font-size:13px;margin-top:6px">${esc(s.org)} ${s.tuteur?('· Tuteur : '+esc(s.tuteur)):''} ${s.debut?('· du '+esc(s.debut)+' au '+esc(s.fin)):''}</p></div>
+    <div class="card"><h3>Positionnement par le tuteur / l'enseignant</h3><table><tr><th>Comp.</th><th>Intitulé</th><th style="width:170px">Palier</th><th>Détail du palier atteint</th></tr>`;
+  s.codes.forEach(c=>{
+    if(!COMP[c]){ h += `<tr><td><b>${c}</b></td><td style="color:#b91c1c">Compétence absente du référentiel — retirez-la via « Modifier la période »</td><td></td><td></td></tr>`; return; }
+    const ev = state.evaluations.find(v=>v.eleveId===s.eleveId&&v.sourceId===s.id&&v.sourceType==='stage'&&v.code===c);
+    const n = ev?ev.niveau:'';
+    const det = n===''?'':COMP[c]['d'+n];
+    h += `<tr><td><b>${c}</b></td><td>${esc((COMP[c].titre.split(' - ')[1]||COMP[c].titre))}</td>
+      <td><select class="niv niv${n}" data-chg="stageNiv" data-src="${s.id}" data-code="${c}"><option value="" ${n===''?'selected':''}>-</option>`;
+    for(let i=0;i<4;i++) h += `<option value="${i}" ${+n===i?'selected':''}>${PALIERS[i]}</option>`;
+    h += `</select></td><td style="color:var(--muted);font-size:12px">${esc(det)}</td></tr>`;
+  });
+  h += `</table></div>`;
+  app.innerHTML = h;
+}
+function stageNiv(sel, sourceId, code){
+  const s = state.stages.find(x=>x.id===sourceId);
+  setEval(s.eleveId, sourceId, 'stage', code, sel.value===''?null:sel.value);
+  sel.className = 'niv niv'+(sel.value||'');
+}
+
+// ---------- Suivi des compétences ----------
+function renderSuivi(){
+  if(!state.eleves.length){ app.innerHTML = `<div class="card">Ajoutez d'abord des élèves dans l'onglet « Élèves ».</div>`; return; }
+  if(!suiviEleve || !eleve(suiviEleve)) suiviEleve = state.eleves[0].id;
+  let h = `<div class="card"><h2>Sélection de l'élève</h2><div>`;
+  state.eleves.forEach(e=>{ h += `<span class="eleve-pill ${e.id===suiviEleve?'active':''}" data-act="selEleve" data-id="${e.id}">${esc(e.prenom)} ${esc(e.nom)}</span>`; });
+  h += `</div></div>`;
+  const el = eleve(suiviEleve);
+  const evs = state.evaluations.filter(v=>v.eleveId===suiviEleve);
+  const codesEval = [...new Set(evs.map(v=>v.code))];
+  let gsum=0,gcnt=0;
+  BLOCS.forEach(b=>{
+    let bsum=0,bcnt=0;
+    b.codes.forEach(c=>{ const m=moyenne(suiviEleve,c); if(m!==null){bsum+=m;bcnt++;gsum+=m;gcnt++;} });
+    b._moy = bcnt? bsum/bcnt : null;
+  });
+  h += `<div class="summary">
+    <div class="stat"><b>${codesEval.length}/${Object.keys(COMP).length}</b><span>compétences évaluées</span></div>
+    <div class="stat"><b>${gcnt?fmtMoy(gsum/gcnt):'-'}</b><span>moyenne globale</span></div>
+    <div class="stat"><b>${state.scenarios.length}</b><span>scénarios créés</span></div>
+    <div class="stat"><b>${state.stages.filter(s=>s.eleveId===suiviEleve).length}</b><span>PFMP de l'élève</span></div></div>`;
+  BLOCS.forEach(b=>{
+    h += `<div class="prog-block"><div class="prog-head"><span>${esc(b.titre)}</span>
+      <span class="barline" style="min-width:220px"><div class="barwrap"><div class="barfill" style="width:${b._moy!==null?b._moy/3*100:0}%;background:${b._moy!==null?barColor(b._moy):'#e2d8cf'}"></div></div><span class="bar-label">${b._moy!==null?fmtMoy(b._moy):'-'}</span></span></div>`;
+    b.codes.forEach(c=>{
+      const m = moyenne(suiviEleve,c);
+      const srcs = [...new Set(evalsDe(suiviEleve,c).map(e=>e.sourceType))];
+      h += `<div class="comp-line"><span class="code">${c}</span><span class="name">${esc((COMP[c].titre.split(' - ')[1]||'').slice(0,80))}</span>
+        ${srcs.map(t=>`<span class="tag ${t==='scenario'?'sc':'st'}">${t==='scenario'?'Classe':'PFMP'}</span>`).join('')}
+        <div class="barline" style="min-width:170px"><div class="barwrap"><div class="barfill" style="width:${m!==null?m/3*100:0}%;background:${barColor(m)}"></div></div><span class="bar-label">${fmtMoy(m)}</span></div></div>`;
+    });
+    h += `</div>`;
+  });
+  h += `<div class="card"><h3>Historique des évaluations de ${esc(el.prenom)} ${esc(el.nom)}</h3><table><tr><th>Date</th><th>Origine</th><th>Comp.</th><th>Palier</th></tr>`;
+  evs.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(v=>{
+    const s = source(v.sourceId, v.sourceType);
+    h += `<tr><td>${esc(v.date)}</td><td>${v.sourceType==='scenario'?'Classe · '+esc(s?s.titre:''):'PFMP '+esc(s?(s.num||''):'')+' · '+esc(s?s.org:'')}</td><td><b>${v.code}</b></td><td class="niv${v.niveau}" style="text-align:center;font-weight:800">${v.niveau}</td></tr>`;
+  });
+  h += `</table></div>`;
+  app.innerHTML = h;
+}
+
+// ---------- Impression ----------
+function prEleveId(){ const s=document.getElementById('pr_eleve'); return s&&s.value? s.value : (state.eleves[0]&&state.eleves[0].id); }
+function prFormat(){ const s=document.getElementById('pr_format'); return s? s.value : 'complet'; }
+function majApercu(){
+  const a = document.getElementById('apercu');
+  if(a) a.innerHTML = buildPrintHTML(prEleveId(), prFormat());
+}
+function renderImpression(){
+  if(!state.eleves.length){ app.innerHTML = `<div class="card">Ajoutez d'abord des élèves.</div>`; return; }
+  let h = `<div class="card"><h2>Imprimer un livret de suivi</h2>
+    <div class="row">
+      <div><label>Élève</label><select id="pr_eleve" data-chg="prEleve">${state.eleves.map(e=>`<option value="${e.id}">${esc(e.prenom)} ${esc(e.nom)} (${esc(e.classe)})</option>`).join('')}</select></div>
+      <div><label>Format</label><select id="pr_format" data-chg="prFormat"><option value="complet">Livret complet (type PFMP, grille 0-3)</option><option value="synthese">Synthèse 1 page (progression)</option></select></div>
+      <div style="flex:0"><button class="btn" data-act="imprimer">🖨 Imprimer</button></div>
+      <div style="flex:0"><button class="btn ghost" data-act="exportWord">⬇ Télécharger en Word</button></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:10px">Le livret complet reproduit la grille du livret de suivi PFMP (positionnement 0-3 par compétence, moyennes cumulant classe et PFMP). La synthèse tient sur une page avec les barres de progression par bloc.</p>
+    </div><div class="card"><h3>Aperçu</h3><div id="apercu">${buildPrintHTML(prEleveId(), prFormat())}</div></div>`;
+  app.innerHTML = h;
+}
+function buildPrintHTML(eleveId, format){
+  const el = eleve(eleveId); if(!el) return '';
+  const stg = state.stages.filter(s=>s.eleveId===eleveId);
+  const scs = state.scenarios;
+  let h = `<h1>Suivi de formation · ${esc(el.prenom)} ${esc(el.nom)}</h1><p>${esc(el.classe)} · Édité le ${new Date().toLocaleDateString('fr-FR')}</p>`;
+  if(format==='synthese'){
+    h += `<table><tr><th>Bloc</th><th style="width:45%">Progression</th><th>Moyenne</th></tr>`;
+    BLOCS.forEach(b=>{
+      let s=0,c=0; b.codes.forEach(k=>{const m=moyenne(eleveId,k); if(m!==null){s+=m;c++;}});
+      const moy=c?s/c:null;
+      h += `<tr><td>${esc(b.titre)}</td><td><div style="border:1px solid #999;border-radius:6px;height:14px"><div style="width:${moy?moy/3*100:0}%;background:${barColor(moy)};height:100%"></div></div></td><td>${fmtMoy(moy)}</td></tr>`;
+    });
+    h += `</table><p><b>Scénarios réalisés en classe :</b> ${scs.map(s=>esc(s.titre)).join(' · ')||'-'}</p>
+    <p><b>PFMP :</b> ${stg.map(s=>`n°${esc(s.num||'?')} (${esc(s.debut)} → ${esc(s.fin)}, ${esc(s.org)})`).join(' · ')||'-'}</p>`;
+    return h;
+  }
+  h += `<table><tr><th>PFMP</th><th>Organisation</th><th>Tuteur</th><th>Du</th><th>Au</th></tr>`;
+  stg.forEach(s=>{ h+=`<tr><td>n°${esc(s.num||'')}</td><td>${esc(s.org)}</td><td>${esc(s.tuteur)}</td><td>${esc(s.debut)}</td><td>${esc(s.fin)}</td></tr>`; });
+  h += `</table><p><b>Scénarios classe :</b> ${scs.map(s=>esc(s.titre)).join(' · ')||'-'}</p>`;
+  BLOCS.forEach(b=>{
+    h += `<h3 style="margin-top:8px">${esc(b.titre)}</h3><table><tr><th>Compétence</th><th>Palier atteint (moyenne)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>Origine</th></tr>`;
+    b.codes.forEach(c=>{
+      const m = moyenne(eleveId,c);
+      const srcs = [...new Set(evalsDe(eleveId,c).map(e=>e.sourceType==='scenario'?'Classe':'PFMP'))].join(' + ');
+      h += `<tr><td>${esc(COMP[c].titre)}</td><td><b>${fmtMoy(m)}</b></td>`;
+      for(let i=0;i<4;i++) h += `<td style="text-align:center"><span class="lv ${m!==null&&Math.round(m)===i?'on'+i:''}"></span></td>`;
+      h += `<td style="font-size:9.5px">${srcs||'-'}</td></tr>`;
+    });
+    h += `</table>`;
+  });
+  h += `<p style="font-size:9.5px"><b>Paliers :</b> 0 = Novice · 1 = Fonctionnel · 2 = Maîtrise · 3 = Expertise. Le positionnement est la moyenne des évaluations reçues (scénarios en classe et PFMP).</p>`;
+  return h;
+}
+function imprimer(){
+  const p = document.getElementById('printArea');
+  p.innerHTML = buildPrintHTML(prEleveId(), prFormat());
+  majApercu();
+  window.print();
+}
+function exportWord(){
+  const el = eleve(prEleveId()); if(!el) return;
+  const fmt = prFormat();
+  const body = buildPrintHTML(prEleveId(), fmt)
+    .replace(/<span class="lv (\w*)"[^>]*><\/span>/g,'<span class="lv $1" style="display:inline-block;width:13px;height:13px;border:1px solid #333;">&nbsp;</span>');
+  const colors = PAL_COLEUR.map(c=>`.on${PAL_COLEUR.indexOf(c)}`).join('');
+  const css = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:15pt;color:#713c00}h3{font-size:12pt;color:#713c00}table{border-collapse:collapse;width:100%;margin:6pt 0}th,td{border:1px solid #555;padding:4pt 6pt;font-size:9.5pt;vertical-align:top}th{background:#ffdcc3;color:#713c00}
+.on0{background:#fecaca}.on1{background:#fde68a}.on2{background:#a7f3d0}.on3{background:#93c5fd}
+div[style*="border:1px solid #999"]{width:200px}`;
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Suivi ${esc(el.nom)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:A4;margin:1.5cm}${css}</style></head><body>${body}</body></html>`;
+  const blob = new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Suivi_'+el.nom+'_'+el.prenom+(fmt==='synthese'?'_synthese':'')+'.doc';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- Données JSON ----------
+function renderDonnees(){
+  const json = JSON.stringify(state, null, 2);
+  app.innerHTML = `<div class="card"><h2>Données de l'application (JSON)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Toutes les données (élèves, scénarios, PFMP, évaluations) sont stockées dans ce JSON et sauvegardées automatiquement dans le navigateur. Exportez-le régulièrement pour sauvegarder ou changer d'ordinateur.</p>
+    <div class="row">
+      <div style="flex:0"><button class="btn" data-act="export">⬇ Exporter le JSON</button></div>
+      <div style="flex:0"><button class="btn ghost" data-act="importBtn">⬆ Importer un JSON</button></div>
+      <div style="flex:0"><button class="btn danger" data-act="reset">Réinitialiser</button></div>
+      <input type="file" id="imp" accept=".json" class="hidden" data-chg="importJSON">
+    </div>
+    <h3>Classeur Excel de suivi des compétences</h3>
+    <p style="font-size:12.5px;color:var(--muted)">Le bouton <b>📋 Classeur</b> existe aussi sur chaque scénario et chaque PFMP
+    (pour n'exporter que celui-ci). Ici, le bouton ci-dessous exporte <b>toutes</b> les évaluations.
+    Dans Excel : feuille <b>Données</b>, case <b>A2</b>, puis <b>Ctrl+V</b>. Colonnes collées :
+    Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire — les colonnes grisées se calculent seules.
+    Périodes : « PFMP N » (numéro de la PFMP) ou « Scénario N » (position du scénario dans la liste).
+    Les noms des élèves doivent correspondre à la feuille Liste du classeur.</p>
+    <div class="row">
+      <div style="flex:0"><button class="btn" data-act="exportClasseur">📋 Copier toutes les évaluations pour le classeur</button></div>
+    </div>
+    <h3>Contenu actuel</h3>
+    <textarea id="jsonView" rows="16" style="font-family:monospace;font-size:11.5px" readonly>${json.replace(/</g,'&lt;')}</textarea></div>`;
+}
+function classeurToast(msg){
+  let box = document.getElementById('classeurToastBox');
+  if(!box){
+    box = document.createElement('div'); box.id = 'classeurToastBox';
+    box.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:110;background:#15803d;color:#fff;padding:12px 18px;border-radius:8px;font:600 13px/1.4 system-ui;max-width:420px;box-shadow:0 6px 18px rgba(0,0,0,.2)';
+    document.body.appendChild(box);
+  }
+  box.textContent = msg;
+  setTimeout(()=>{ box.remove(); }, 6000);
+}
+function exportClasseur(sourceId, sourceType){
+  let evals = state.evaluations;
+  if(sourceId) evals = evals.filter(v=>v.sourceId===sourceId && v.sourceType===sourceType);
+  if(!evals.length){ alert('Aucune évaluation à exporter ici. Commencez par noter des compétences.'); return; }
+  const rows = evals.map(v=>{
+    const e = eleve(v.eleveId); if(!e) return null;
+    const s = source(v.sourceId, v.sourceType);
+    let periode = '';
+    if(v.sourceType==='stage'){ periode = 'PFMP ' + (s && s.num ? String(s.num).trim() : '?'); }
+    else { const idx = state.scenarios.findIndex(x=>x.id===v.sourceId); periode = 'Scénario ' + (idx+1); }
+    const d = v.date ? v.date.slice(8,10)+'/'+v.date.slice(5,7)+'/'+v.date.slice(0,4) : '';
+    const nom = (e.nom+' '+e.prenom).trim();
+    return [nom, periode, d, v.code, v.niveau, ''].join('\t');
+  }).filter(Boolean);
+  if(!rows.length){ alert('Aucune évaluation exploitable.'); return; }
+  const tsv = rows.join('\r\n');
+  const done = ()=>classeurToast(rows.length+' ligne(s) copiée(s) : dans Excel, feuille Données, case A2 puis Ctrl+V ✓');
+  const fallback = ()=>{
+    const w = window.open('', '_blank');
+    if(w){
+      w.document.write('<p>Copiez le texte ci-dessous (Ctrl+A puis Ctrl+C), puis collez-le en case A2 de la feuille Données du classeur :</p><textarea style="width:100%;height:70vh">'+tsv.replace(/</g,'&lt;')+'</textarea>');
+      w.document.close();
+    } else {
+      const blob = new Blob([tsv],{type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'export_classeur.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(tsv).then(done, fallback);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = tsv; document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand('copy'); }catch(err){}
+    ta.remove();
+    if(ok){ done(); } else { fallback(); }
+  }
+}
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'suivi_formation_logistique.json';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importJSON(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const d = JSON.parse(r.result);
+    if(!d.eleves) throw 0;
+    state = {eleves:d.eleves||[],scenarios:d.scenarios||[],stages:d.stages||[],evaluations:d.evaluations||[]};
+    saveState(); render();
+  }catch(e){ alert('Fichier JSON invalide.'); } };
+  r.readAsText(f);
+}
+
+// ---------- init ----------
+loadState();
+if(!state.eleves.length){
+  state.eleves.push({id:uid(),nom:'DUPONT',prenom:'Léa',classe:'Terminale Pro'});
+  state.eleves.push({id:uid(),nom:'MARTIN',prenom:'Noah',classe:'Terminale Pro'});
+  saveState();
+}
+render();
+</script>
+</body>
+</html>
