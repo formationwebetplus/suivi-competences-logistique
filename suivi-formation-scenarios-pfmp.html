@@ -32,10 +32,6 @@ td>button.btn.small:first-child{margin-left:0}
 #confirmBox{background:#fff;border-radius:12px;padding:22px 26px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #confirmBox p{font-weight:600;margin-bottom:16px}
 #confirmBox .row{gap:10px;justify-content:flex-end}
-#toastBox{position:fixed;bottom:18px;right:18px;z-index:110;display:flex;flex-direction:column;gap:8px}
-.toast{background:#0f172a;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:tin .25s}
-.toast.ok{background:#15803d}
-@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row>div{flex:1;min-width:150px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -44,9 +40,9 @@ td{padding:7px 8px;border:1px solid var(--border);vertical-align:top}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .chip{padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--border);cursor:pointer;background:#fff;color:var(--muted)}
 .chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
-.p0{background:#1f2937;color:#fff}.p1{background:#f87171}.p2{background:#fcd34d}.p3{background:#4ade80}
+.p0{background:#fecaca}.p1{background:#fde68a}.p2{background:#a7f3d0}.p3{background:#93c5fd}
 select.niv{width:74px;padding:4px;font-weight:800;text-align:center}
-.niv0{background:#1f2937;color:#fff}.niv1{background:#f87171}.niv2{background:#fcd34d}.niv3{background:#4ade80}
+.niv0{background:#fecaca}.niv1{background:#fde68a}.niv2{background:#a7f3d0}.niv3{background:#93c5fd}
 .barwrap{background:#e8e2db;border-radius:999px;height:16px;overflow:hidden;min-width:110px;flex:1}
 .barfill{height:100%;border-radius:999px;transition:width .3s}
 .bar-label{font-size:12px;font-weight:700;min-width:38px;text-align:right}
@@ -81,7 +77,7 @@ tr[data-act]:hover{background:#fff4e8}
  #printArea th,#printArea td{border:1px solid #555;padding:4px 6px;font-size:10.5px}
  #printArea .pb{page-break-before:always}
  #printArea .lv{display:inline-block;width:14px;height:14px;border:1px solid #333;margin-right:3px;border-radius:2px}
- #printArea .lv.on0{background:#1f2937}#printArea .lv.on1{background:#f87171}#printArea .lv.on2{background:#fcd34d}#printArea .lv.on3{background:#4ade80}
+ #printArea .lv.on0{background:#fecaca}#printArea .lv.on1{background:#fde68a}#printArea .lv.on2{background:#a7f3d0}#printArea .lv.on3{background:#93c5fd}
 }
 </style>
 </head>
@@ -96,7 +92,6 @@ tr[data-act]:hover{background:#fff4e8}
   <button data-tab="stages" data-act="tab">PFMP & Stages</button>
   <button data-tab="suivi" data-act="tab">Suivi des compétences</button>
   <button data-tab="impression" data-act="tab">Impression</button>
-  <button data-tab="referentiel" data-act="tab">Référentiel</button>
   <button data-tab="donnees" data-act="tab">Données (JSON)</button>
 </nav>
 <main id="app"></main>
@@ -203,22 +198,15 @@ function loadState(){ try{ const s = localStorage.getItem(LS_KEY); if(s) state =
 function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 const PALIERS = ['0 - Novice','1 - Fonctionnel','2 - Maîtrise','3 - Expertise'];
-const PAL_COLEUR = ['#1f2937','#dc2626','#eab308','#16a34a'];
+const PAL_COLEUR = ['#e07878','#d9a13b','#3fa96f','#4f7fd9'];
 
 // index du référentiel
-let COMP = {}; let BLOCS = [];
-function buildIndex(){
-  COMP = {}; BLOCS = [];
-  state.referentiel.forEach(b=>{
-    const id = BLOCS.length;
-    BLOCS.push({id, titre:b.bloc, codes:(b.items||[]).map(i=>i.code)});
-    (b.items||[]).forEach(i=>{ COMP[i.code] = {blocId:id, titre:i.titre, att:i.att||'', ind:i.ind||'', d0:i.d0||'',d1:i.d1||'',d2:i.d2||'',d3:i.d3||''}; });
-  });
-}
-function referentielDefaut(){
-  state.referentiel = JSON.parse(JSON.stringify(REFERENTIEL_COMPLET));
-  buildIndex();
-}
+const COMP = {}; const BLOCS = [];
+REFERENTIEL_COMPLET.forEach(b=>{
+  const id = BLOCS.length;
+  BLOCS.push({id, titre:b.bloc, codes:b.items.map(i=>i.code)});
+  b.items.forEach(i=>{ COMP[i.code] = {blocId:id, titre:i.titre, d0:i.d0,d1:i.d1,d2:i.d2,d3:i.d3}; });
+});
 
 // ---------- utilitaires ----------
 function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
@@ -241,15 +229,6 @@ function setEval(eleveId, sourceId, sourceType, code, niveau){
   saveState();
 }
 let confirmCb = null;
-function toast(msg, ok){
-  let box = document.getElementById('toastBox');
-  if(!box){ box = document.createElement('div'); box.id='toastBox'; document.body.appendChild(box); }
-  const t = document.createElement('div');
-  t.className = 'toast'+(ok?' ok':'');
-  t.textContent = msg;
-  box.appendChild(t);
-  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .4s'; setTimeout(()=>t.remove(),400); }, 2200);
-}
 function showConfirm(msg, cb){
   confirmCb = cb;
   let ov = document.getElementById('confirmOverlay');
@@ -300,12 +279,6 @@ document.addEventListener('click', ev=>{
   else if(act==='saveEleveEdit'){ saveEleveEdit(); }
   else if(act==='cancelEleveEdit'){ editElv=null; tab='eleves'; render(); }
   else if(act==='renameClass'){ renameClass(); }
-  else if(act==='editComp'){ editCompCode = el.dataset.code; renderReferentiel(); }
-  else if(act==='saveComp'){ saveComp(); }
-  else if(act==='cancelComp'){ editCompCode=null; renderReferentiel(); }
-  else if(act==='addCompForm'){ addCompMode=true; renderReferentiel(); }
-  else if(act==='delComp'){ delComp(el.dataset.code); }
-  else if(act==='resetRef'){ showConfirm('Restaurer le référentiel officiel ? Vos modifications du référentiel seront perdues (les évaluations seront conservées).', ()=>{ referentielDefaut(); saveState(); render(); toast('Référentiel restauré ✓', true); }); }
   else if(act==='voirSuivi'){ suiviEleve = el.dataset.id; tab='suivi'; render(); }
   else if(act==='selEleve'){ suiviEleve = el.dataset.id; render(); }
   else if(act==='chip'){ toggleChip(el.dataset.ctx, el.dataset.code); }
@@ -314,13 +287,13 @@ document.addEventListener('click', ev=>{
   else if(act==='delScenario'){ delSource('scenario', el.dataset.id); }
   else if(act==='editScenario'){ editSc = el.dataset.id; tab='scenarioEdit'; render(); }
   else if(act==='saveScenarioEdit'){ saveScenarioEdit(); }
-  else if(act==='cancelEdit'){ editSc=null; chipSel['edit']=null; tab='scenarios'; render(); toast('Scénario modifié ✓', true); }
+  else if(act==='cancelEdit'){ editSc=null; chipSel['edit']=null; tab='scenarios'; render(); }
   else if(act==='addStage') addStage();
   else if(act==='openStage'){ openStage(el.dataset.id); }
   else if(act==='delStage'){ delSource('stage', el.dataset.id); }
   else if(act==='editStage'){ editStg = el.dataset.id; tab='stageEdit'; render(); }
   else if(act==='saveStageEdit'){ saveStageEdit(); }
-  else if(act==='cancelStEdit'){ editStg=null; chipSel['editSt']=null; tab='stages'; render(); toast('PFMP modifiée ✓', true); }
+  else if(act==='cancelStEdit'){ editStg=null; chipSel['editSt']=null; tab='stages'; render(); }
   else if(act==='backSc'){ tab='scenarios'; openSc=null; render(); }
   else if(act==='backSt'){ tab='stages'; openStg=null; render(); }
   else if(act==='imprimer') imprimer();
@@ -328,11 +301,7 @@ document.addEventListener('click', ev=>{
   else if(act==='export') exportJSON();
   else if(act==='exportClasseur'){ exportClasseur(); }
   else if(act==='importBtn'){ document.getElementById('imp').click(); }
-  else if(act==='importCsvBtn'){ document.getElementById('impCsv').click(); }
-  else if(act==='exportElevesCsv'){ exportElevesCsv(); }
-  else if(act==='exportEvalCsv'){ exportEvalCsv(); }
-  else if(act==='exportScenarioXls'){ exportScenarioXls(el.dataset.id); }
-  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; referentielDefaut(); saveState(); render(); toast('Données réinitialisées', true); }); }
+  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[]}; saveState(); render(); }); }
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
   else if(act==='confirmNo'){ hideConfirm(); }
 });
@@ -344,10 +313,6 @@ document.addEventListener('change', ev=>{
   else if(k==='stageNiv'){ stageNiv(el, el.dataset.src, el.dataset.code); }
   else if(k==='importJSON'){ importJSON(el); }
   else if(k==='prFormat' || k==='prEleve'){ majApercu(); }
-  else if(k==='stObs'){ const s=state.stages.find(x=>x.id===el.dataset.src); if(s){ s.obs=el.value; saveState(); toast('Observation enregistrée ✓', true); } }
-  else if(k==='importCsv'){ importElevesCsv(el); }
-  else if(k==='suiviFrom'){ suiviFrom=el.value; render(); }
-  else if(k==='suiviTo'){ suiviTo=el.value; render(); }
 });
 
 function toggleChip(ctx, code){
@@ -370,7 +335,6 @@ function render(){
   else if(tab==='stages') renderStages();
   else if(tab==='suivi') renderSuivi();
   else if(tab==='impression') renderImpression();
-  else if(tab==='referentiel') renderReferentiel();
   else renderDonnees();
 }
 
@@ -433,7 +397,7 @@ function addEleve(){
         p=document.getElementById('e_prenom').value.trim(),
         c=document.getElementById('e_classe').value.trim();
   if(!n||!p) return alert('Nom et prénom requis.');
-  state.eleves.push({id:uid(), nom:n, prenom:p, classe:c||'Non affecté'}); saveState(); render(); toast('Élève « '+p+' '+n+' » ajouté ✓', true);
+  state.eleves.push({id:uid(), nom:n, prenom:p, classe:c||'Non affecté'}); saveState(); render();
 }
 let editElv = null;
 function renderEleveEdit(){
@@ -445,9 +409,6 @@ function renderEleveEdit(){
       <div><label>Nom</label><input id="ee_nom" value="${esc(e.nom)}"></div>
       <div><label>Prénom</label><input id="ee_prenom" value="${esc(e.prenom)}"></div>
       <div><label>Classe</label><input id="ee_classe" list="classes" value="${esc(e.classe)}"><datalist id="classes">${[...new Set(state.eleves.map(x=>x.classe))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
-      <div><label>Date de naissance</label><input type="date" id="ee_naissance" value="${esc(e.naissance||'')}"></div>
-      <div><label>Téléphone</label><input id="ee_tel" value="${esc(e.tel||'')}"></div>
-      <div><label>Courriel</label><input id="ee_courriel" value="${esc(e.courriel||'')}"></div>
     </div>
     <div style="margin-top:12px"><button class="btn" data-act="saveEleveEdit">💾 Enregistrer</button>
     <button class="btn danger" data-act="delEleve" data-id="${e.id}">Supprimer l'élève</button></div></div>`;
@@ -459,11 +420,7 @@ function saveEleveEdit(){
         c=document.getElementById('ee_classe').value.trim();
   if(!n||!p) return alert('Nom et prénom requis.');
   e.nom=n; e.prenom=p; e.classe=c||'Non affecté';
-  e.naissance=document.getElementById('ee_naissance').value;
-  e.tel=document.getElementById('ee_tel').value.trim();
-  e.courriel=document.getElementById('ee_courriel').value.trim();
   saveState(); editElv=null; tab='eleves'; render();
-  toast('Élève « '+p+' '+n+' » modifié ✓', true);
 }
 function renameClass(){
   const ancien = document.getElementById('rc_ancien').value;
@@ -497,8 +454,7 @@ function renderScenarios(){
     const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='scenario').length;
     const nb = state.eleves.filter(e=>!s.classe || e.classe===s.classe).length;
     h += `<table style="margin-bottom:10px"><tr data-act="openScenario" data-id="${s.id}" title="Cliquez pour ouvrir la grille de la classe"><th style="width:40%">${esc(s.titre)}<br><small style="font-weight:400">${nb} élève${nb>1?'s':''}</small></th><th>${esc(s.classe)}</th><th>${esc(s.date)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
-      <th style="width:320px"><button class="btn small" data-act="openScenario" data-id="${s.id}">Grille observable</button>
-      <button class="btn small ghost" data-act="exportScenarioXls" data-id="${s.id}">⬇ Excel</button>
+      <th style="width:250px"><button class="btn small" data-act="openScenario" data-id="${s.id}">Grille observable</button>
       <button class="btn small ghost" data-act="editScenario" data-id="${s.id}">Modifier</button>
       <button class="btn small danger" data-act="delScenario" data-id="${s.id}">Suppr.</button></th></tr></table>`;
   });
@@ -511,7 +467,7 @@ function addScenario(){
   const t = document.getElementById('sc_titre').value.trim(); if(!t) return alert('Titre requis.');
   if(!chipSel['sc']||!chipSel['sc'].length) return alert('Cochez au moins une compétence.');
   state.scenarios.push({id:uid(), titre:t, classe:document.getElementById('sc_classe').value.trim(), date:document.getElementById('sc_date').value.trim(), desc:document.getElementById('sc_desc').value.trim(), codes:[...chipSel['sc']]});
-  chipSel['sc']=[]; saveState(); render(); toast('Scénario « '+t+' » créé ✓', true);
+  chipSel['sc']=[]; saveState(); render();
 }
 function openScenario(id){ openSc=id; tab='scenarioGrid'; render(); }
 let editSc = null;
@@ -547,7 +503,7 @@ function saveScenarioEdit(){
   // retire les évaluations des compétences retirées
   state.evaluations = state.evaluations.filter(e=>!(e.sourceId===s.id&&e.sourceType==='scenario'&&!s.codes.includes(e.code)));
   saveState();
-  editSc=null; chipSel['edit']=null; tab='scenarios'; render(); toast('Scénario modifié ✓', true);
+  editSc=null; chipSel['edit']=null; tab='scenarios'; render();
 }
 function renderScenarioGrid(){
   const s = state.scenarios.find(x=>x.id===openSc); if(!s){tab='scenarios';render();return;}
@@ -555,7 +511,6 @@ function renderScenarioGrid(){
   let h = `<div class="card"><div class="row" style="justify-content:space-between">
     <h2 style="margin:0">Grille observable · ${esc(s.titre)}</h2>
     <div style="display:flex;gap:8px">
-      <button class="btn ghost" data-act="exportScenarioXls" data-id="${s.id}">⬇ Exporter vers Excel</button>
       <button class="btn ghost" data-act="editScenario" data-id="${s.id}">✏️ Modifier le scénario</button>
       <button class="btn ghost" data-act="backSc">← Retour</button>
     </div></div>
@@ -622,7 +577,7 @@ function addStage(){
   if(!sel.value) return alert('Choisissez un élève.');
   if(!chipSel['st']||!chipSel['st'].length) return alert('Cochez au moins une compétence.');
   state.stages.push({id:uid(), eleveId:sel.value, org:document.getElementById('st_org').value.trim(), tuteur:document.getElementById('st_tuteur').value.trim(), debut:document.getElementById('st_debut').value, fin:document.getElementById('st_fin').value, num:document.getElementById('st_num').value.trim(), codes:[...chipSel['st']]});
-  chipSel['st']=[]; saveState(); render(); toast('Période de PFMP créée ✓', true);
+  chipSel['st']=[]; saveState(); render();
 }
 function openStage(id){ openStg=id; tab='stageEval'; render(); }
 let editStg = null;
@@ -671,7 +626,7 @@ function applyStageEdit(s,newEleve,codes){
   s.fin = document.getElementById('sest_fin').value;
   s.codes = codes;
   saveState();
-  editStg=null; chipSel['editSt']=null; tab='stages'; render(); toast('PFMP modifiée ✓', true);
+  editStg=null; chipSel['editSt']=null; tab='stages'; render();
 }
 function renderStageEval(){
   const s = state.stages.find(x=>x.id===openStg); if(!s){tab='stages';render();return;}
@@ -692,9 +647,7 @@ function renderStageEval(){
     for(let i=0;i<4;i++) h += `<option value="${i}" ${+n===i?'selected':''}>${PALIERS[i]}</option>`;
     h += `</select></td><td style="color:var(--muted);font-size:12px">${esc(det)}</td></tr>`;
   });
-  h += `</table>
-    <h3>Observations de la période</h3>
-    <textarea id="st_obs" rows="3" data-chg="stObs" data-src="${s.id}" placeholder="Observations du tuteur, attitudes remarquées, situations professionnelles vécues...">${esc(s.obs||'')}</textarea></div>`;
+  h += `</table></div>`;
   app.innerHTML = h;
 }
 function stageNiv(sel, sourceId, code){
@@ -704,33 +657,19 @@ function stageNiv(sel, sourceId, code){
 }
 
 // ---------- Suivi des compétences ----------
-let suiviFrom = '', suiviTo = '';
-function evalsFiltrees(eleveId, code){
-  return evalsDe(eleveId, code).filter(e=>((!suiviFrom)||(e.date||'')>=suiviFrom) && ((!suiviTo)||(e.date||'')<=suiviTo));
-}
-function moyenneF(eleveId, code){
-  const ev = evalsFiltrees(eleveId, code);
-  if(!ev.length) return null;
-  return ev.reduce((s,e)=>s+e.niveau,0)/ev.length;
-}
 function renderSuivi(){
   if(!state.eleves.length){ app.innerHTML = `<div class="card">Ajoutez d'abord des élèves dans l'onglet « Élèves ».</div>`; return; }
   if(!suiviEleve || !eleve(suiviEleve)) suiviEleve = state.eleves[0].id;
-  let h = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
-    <h2 style="margin:0">Sélection de l'élève</h2>
-    <div style="display:flex;gap:8px;align-items:flex-end">
-      <div><label>Période du</label><input type="date" id="suivi_from" data-chg="suiviFrom" value="${suiviFrom}"></div>
-      <div><label>au</label><input type="date" id="suivi_to" data-chg="suiviTo" value="${suiviTo}"></div>
-    </div></div><div>`;
+  let h = `<div class="card"><h2>Sélection de l'élève</h2><div>`;
   state.eleves.forEach(e=>{ h += `<span class="eleve-pill ${e.id===suiviEleve?'active':''}" data-act="selEleve" data-id="${e.id}">${esc(e.prenom)} ${esc(e.nom)}</span>`; });
   h += `</div></div>`;
   const el = eleve(suiviEleve);
-  const evs = state.evaluations.filter(v=>v.eleveId===suiviEleve && ((!suiviFrom)||(v.date||'')>=suiviFrom) && ((!suiviTo)||(v.date||'')<=suiviTo));
+  const evs = state.evaluations.filter(v=>v.eleveId===suiviEleve);
   const codesEval = [...new Set(evs.map(v=>v.code))];
   let gsum=0,gcnt=0;
   BLOCS.forEach(b=>{
     let bsum=0,bcnt=0;
-    b.codes.forEach(c=>{ const m=moyenneF(suiviEleve,c); if(m!==null){bsum+=m;bcnt++;gsum+=m;gcnt++;} });
+    b.codes.forEach(c=>{ const m=moyenne(suiviEleve,c); if(m!==null){bsum+=m;bcnt++;gsum+=m;gcnt++;} });
     b._moy = bcnt? bsum/bcnt : null;
   });
   h += `<div class="summary">
@@ -742,7 +681,7 @@ function renderSuivi(){
     h += `<div class="prog-block"><div class="prog-head"><span>${esc(b.titre)}</span>
       <span class="barline" style="min-width:220px"><div class="barwrap"><div class="barfill" style="width:${b._moy!==null?b._moy/3*100:0}%;background:${b._moy!==null?barColor(b._moy):'#e2d8cf'}"></div></div><span class="bar-label">${b._moy!==null?fmtMoy(b._moy):'-'}</span></span></div>`;
     b.codes.forEach(c=>{
-      const m = moyenneF(suiviEleve,c);
+      const m = moyenne(suiviEleve,c);
       const srcs = [...new Set(evalsDe(suiviEleve,c).map(e=>e.sourceType))];
       h += `<div class="comp-line"><span class="code">${c}</span><span class="name">${esc((COMP[c].titre.split(' - ')[1]||'').slice(0,80))}</span>
         ${srcs.map(t=>`<span class="tag ${t==='scenario'?'sc':'st'}">${t==='scenario'?'Classe':'PFMP'}</span>`).join('')}
@@ -757,109 +696,6 @@ function renderSuivi(){
   });
   h += `</table></div>`;
   app.innerHTML = h;
-}
-
-// ---------- Référentiel (catalogue de compétences éditable) ----------
-let editCompCode = null, addCompMode = false;
-function compForm(c){
-  const isNew = !c;
-  const blocs = state.referentiel.map((b,i)=>`<option value="${i}" ${c && state.referentiel[c.blocId]===b ? 'selected' : (c?'':'selected')}>${esc(b.bloc)}</option>`).join('');
-  return `<div class="card"><h2 style="margin-bottom:10px">${isNew?'Ajouter une compétence':'Modifier la compétence '+esc(c.code)}</h2>
-    <div class="row">
-      <div><label>Code</label><input id="cf_code" value="${esc(c?c.code:'')}" placeholder="ex : C1.7.1"></div>
-      <div><label>Bloc</label><select id="cf_bloc">${blocs}</select></div>
-    </div>
-    <div style="margin-top:8px"><label>Intitulé</label><input id="cf_titre" value="${esc(c?c.titre:'')}" placeholder="C1.7.1 - Intitulé de la compétence"></div>
-    <div class="row" style="margin-top:8px">
-      <div><label>Attentes (attendu de performance)</label><input id="cf_att" value="${esc(c?(c.att||''):'')}"></div>
-      <div><label>Indicateur</label><input id="cf_ind" value="${esc(c?(c.ind||''):'')}"></div>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <div><label>Palier 0 - Novice</label><textarea id="cf_d0" rows="2">${esc(c?(c.d0||''):'')}</textarea></div>
-      <div><label>Palier 1 - Fonctionnel</label><textarea id="cf_d1" rows="2">${esc(c?(c.d1||''):'')}</textarea></div>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <div><label>Palier 2 - Maîtrise</label><textarea id="cf_d2" rows="2">${esc(c?(c.d2||''):'')}</textarea></div>
-      <div><label>Palier 3 - Expertise</label><textarea id="cf_d3" rows="2">${esc(c?(c.d3||''):'')}</textarea></div>
-    </div>
-    <div style="margin-top:12px">
-      <button class="btn" data-act="saveComp" data-code="${esc(c?c.code:'')}">💾 Enregistrer</button>
-      <button class="btn ghost" data-act="cancelComp">Annuler</button>
-    </div></div>`;
-}
-function renderReferentiel(){
-  let h = '';
-  if(addCompMode){ h += compForm(null); }
-  else if(editCompCode && COMP[editCompCode]){ h += compForm(COMP[editCompCode]); }
-  h += `<div class="card"><div class="row" style="justify-content:space-between">
-    <h2 style="margin:0">Référentiel de compétences (${Object.keys(COMP).length} compétences)</h2>
-    <div style="display:flex;gap:8px">
-      <button class="btn" data-act="addCompForm">+ Ajouter une compétence</button>
-      <button class="btn ghost" data-act="resetRef">↺ Restaurer l'officiel</button>
-    </div></div>`;
-  state.referentiel.forEach((b, bi)=>{
-    h += `<h3 style="margin-top:12px">${esc(b.bloc)} <small style="color:var(--muted)">(${(b.items||[]).length})</small></h3><table><tr><th>Code</th><th>Intitulé</th><th style="width:200px">Actions</th></tr>`;
-    (b.items||[]).forEach(i=>{
-      const used = state.evaluations.filter(e=>e.code===i.code).length;
-      h += `<tr><td><b>${esc(i.code)}</b></td><td>${esc(i.titre)}${used?`<br><small style="color:#15803d">${used} évaluation(s)</small>`:''}</td>
-        <td><button class="btn small ghost" data-act="editComp" data-code="${esc(i.code)}">Modifier</button>
-        <button class="btn small danger" data-act="delComp" data-code="${esc(i.code)}">Suppr.</button></td></tr>`;
-    });
-    h += `</table>`;
-  });
-  h += `</div>`;
-  app.innerHTML = h;
-}
-function findComp(code){
-  for(const b of state.referentiel){ const i=(b.items||[]).findIndex(x=>x.code===code); if(i>=0) return {b, i}; }
-  return null;
-}
-function saveComp(){
-  const code = document.getElementById('cf_code').value.trim();
-  const titre = document.getElementById('cf_titre').value.trim();
-  if(!code || !titre) return alert('Code et intitulé requis.');
-  const blocIdx = +document.getElementById('cf_bloc').value;
-  const f = {code, titre,
-    att: document.getElementById('cf_att').value.trim(),
-    ind: document.getElementById('cf_ind').value.trim(),
-    d0: document.getElementById('cf_d0').value.trim(),
-    d1: document.getElementById('cf_d1').value.trim(),
-    d2: document.getElementById('cf_d2').value.trim(),
-    d3: document.getElementById('cf_d3').value.trim()};
-  if(editCompCode){
-    const loc = findComp(editCompCode);
-    if(!loc) return;
-    if(code!==editCompCode && COMP[code]) return alert('Ce code existe déjà.');
-    const ancien = editCompCode;
-    loc.b.items.splice(loc.i,1);
-    state.referentiel[blocIdx].items = state.referentiel[blocIdx].items||[];
-    state.referentiel[blocIdx].items.push(f);
-    if(code!==ancien){
-      // renomme le code partout
-      state.evaluations.forEach(e=>{ if(e.code===ancien) e.code=code; });
-      state.scenarios.forEach(s=>{ s.codes = s.codes.map(c=>c===ancien?code:c); });
-      state.stages.forEach(s=>{ s.codes = s.codes.map(c=>c===ancien?code:c); });
-    }
-    toast('Compétence « '+code+' » modifiée ✓', true);
-  } else {
-    if(COMP[code]) return alert('Ce code existe déjà.');
-    state.referentiel[blocIdx].items = state.referentiel[blocIdx].items||[];
-    state.referentiel[blocIdx].items.push(f);
-    toast('Compétence « '+code+' » ajoutée ✓', true);
-  }
-  editCompCode=null; addCompMode=false;
-  buildIndex(); saveState(); render();
-}
-function delComp(code){
-  const nEv = state.evaluations.filter(e=>e.code===code).length;
-  showConfirm('Supprimer la compétence « '+code+' » ?'+(nEv? ' Ses '+nEv+' évaluation(s) seront également supprimées, et elle sera retirée des scénarios/PFMP qui l\'utilisent.':''), ()=>{
-    state.referentiel.forEach(b=>{ b.items=(b.items||[]).filter(i=>i.code!==code); });
-    state.evaluations = state.evaluations.filter(e=>e.code!==code);
-    state.scenarios.forEach(s=>{ s.codes = s.codes.filter(c=>c!==code); });
-    state.stages.forEach(s=>{ s.codes = s.codes.filter(c=>c!==code); });
-    buildIndex(); saveState(); render();
-    toast('Compétence supprimée', true);
-  });
 }
 
 // ---------- Impression ----------
@@ -886,9 +722,7 @@ function buildPrintHTML(eleveId, format){
   const el = eleve(eleveId); if(!el) return '';
   const stg = state.stages.filter(s=>s.eleveId===eleveId);
   const scs = state.scenarios;
-  let h = `<h1>Suivi de formation · ${esc(el.prenom)} ${esc(el.nom)}</h1>
-  <p>${esc(el.classe)} · Édité le ${new Date().toLocaleDateString('fr-FR')}</p>
-  <p>Né(e) le ${esc(el.naissance||'…')} · Tél : ${esc(el.tel||'…')} · Courriel : ${esc(el.courriel||'…')}</p>`;
+  let h = `<h1>Suivi de formation · ${esc(el.prenom)} ${esc(el.nom)}</h1><p>${esc(el.classe)} · Édité le ${new Date().toLocaleDateString('fr-FR')}</p>`;
   if(format==='synthese'){
     h += `<table><tr><th>Bloc</th><th style="width:45%">Progression</th><th>Moyenne</th></tr>`;
     BLOCS.forEach(b=>{
@@ -900,8 +734,8 @@ function buildPrintHTML(eleveId, format){
     <p><b>PFMP :</b> ${stg.map(s=>`n°${esc(s.num||'?')} (${esc(s.debut)} → ${esc(s.fin)}, ${esc(s.org)})`).join(' · ')||'-'}</p>`;
     return h;
   }
-  h += `<table><tr><th>PFMP</th><th>Organisation</th><th>Tuteur</th><th>Du</th><th>Au</th><th>Observations</th></tr>`;
-  stg.forEach(s=>{ h+=`<tr><td>n°${esc(s.num||'')}</td><td>${esc(s.org)}</td><td>${esc(s.tuteur)}</td><td>${esc(s.debut)}</td><td>${esc(s.fin)}</td><td style="font-size:9pt">${esc(s.obs||'')}</td></tr>`; });
+  h += `<table><tr><th>PFMP</th><th>Organisation</th><th>Tuteur</th><th>Du</th><th>Au</th></tr>`;
+  stg.forEach(s=>{ h+=`<tr><td>n°${esc(s.num||'')}</td><td>${esc(s.org)}</td><td>${esc(s.tuteur)}</td><td>${esc(s.debut)}</td><td>${esc(s.fin)}</td></tr>`; });
   h += `</table><p><b>Scénarios classe :</b> ${scs.map(s=>esc(s.titre)).join(' · ')||'-'}</p>`;
   BLOCS.forEach(b=>{
     h += `<h3 style="margin-top:8px">${esc(b.titre)}</h3><table><tr><th>Compétence</th><th>Palier atteint (moyenne)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>Origine</th></tr>`;
@@ -930,7 +764,7 @@ function exportWord(){
     .replace(/<span class="lv (\w*)"[^>]*><\/span>/g,'<span class="lv $1" style="display:inline-block;width:13px;height:13px;border:1px solid #333;">&nbsp;</span>');
   const colors = PAL_COLEUR.map(c=>`.on${PAL_COLEUR.indexOf(c)}`).join('');
   const css = `body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h1{font-size:15pt;color:#713c00}h3{font-size:12pt;color:#713c00}table{border-collapse:collapse;width:100%;margin:6pt 0}th,td{border:1px solid #555;padding:4pt 6pt;font-size:9.5pt;vertical-align:top}th{background:#ffdcc3;color:#713c00}
-.on0{background:#1f2937}.on1{background:#f87171}.on2{background:#fcd34d}.on3{background:#4ade80}
+.on0{background:#fecaca}.on1{background:#fde68a}.on2{background:#a7f3d0}.on3{background:#93c5fd}
 div[style*="border:1px solid #999"]{width:200px}`;
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Suivi ${esc(el.nom)}</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:A4;margin:1.5cm}${css}</style></head><body>${body}</body></html>`;
   const blob = new Blob(['\ufeff'+html],{type:'application/msword'});
@@ -951,46 +785,26 @@ function renderDonnees(){
       <div style="flex:0"><button class="btn danger" data-act="reset">Réinitialiser</button></div>
       <input type="file" id="imp" accept=".json" class="hidden" data-chg="importJSON">
     </div>
-    <h3>Pont Excel / CSV</h3>
-    <p style="font-size:12.5px;color:var(--muted)">Depuis Excel : <b>Fichier → Enregistrer sous → CSV</b> sur votre liste d'élèves (colonnes Nom ; Prénom ; Classe), puis importez-la ci-dessous. Dans l'autre sens, exportez les élèves ou toutes les évaluations en CSV et ouvrez le fichier dans Excel.</p>
-    <p style="font-size:12.5px;color:var(--muted)"><b>Classeur de suivi :</b> le bouton « Copier pour le classeur de suivi » copie toutes les évaluations au format <b>Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire</b> (séparées par des tabulations). Dans le classeur Excel, feuille <b>Données</b>, cliquez en case <b>A2</b> puis <b>Ctrl+V</b> : les onglets élèves et le tableau de bord se mettent à jour automatiquement. La période exportée est « PFMP N » (numéro de la PFMP) ou « Scénario N » (position du scénario dans la liste ci-dessus) ; les noms des élèves doivent correspondre à la feuille Liste du classeur.</p>
+    <h3>Classeur Excel de suivi</h3>
+    <p style="font-size:12.5px;color:var(--muted)">Copie toutes les évaluations au format <b>Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire</b>.
+    Dans le classeur Excel, feuille <b>Données</b>, cliquez en case <b>A2</b> puis <b>Ctrl+V</b> : les onglets élèves et le tableau de bord se mettent à jour automatiquement.
+    Période exportée : « PFMP N » (numéro de la PFMP) ou « Scénario N » (position du scénario dans la liste). Les noms des élèves doivent correspondre à la feuille Liste du classeur.</p>
     <div class="row">
-      <div style="flex:0"><button class="btn" data-act="importCsvBtn">⬆ Importer élèves (CSV depuis Excel)</button></div>
-      <div style="flex:0"><button class="btn ghost" data-act="exportElevesCsv">⬇ Élèves → CSV</button></div>
-      <div style="flex:0"><button class="btn ghost" data-act="exportEvalCsv">⬇ Évaluations → CSV</button></div>
       <div style="flex:0"><button class="btn" data-act="exportClasseur">📋 Copier pour le classeur de suivi</button></div>
-      <input type="file" id="impCsv" accept=".csv,.txt" class="hidden" data-chg="importCsv">
     </div>
     <h3>Contenu actuel</h3>
     <textarea id="jsonView" rows="16" style="font-family:monospace;font-size:11.5px" readonly>${json.replace(/</g,'&lt;')}</textarea></div>`;
 }
-function importElevesCsv(inp){
-  const f = inp.files && inp.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    try{
-      const txt = r.result.replace(/^\ufeff/,'');
-      const sep = (txt.split('\n')[0].includes(';')) ? ';' : ((txt.split('\n')[0].includes('\t')) ? '\t' : ',');
-      let ajoutes=0, ignores=0;
-      txt.split(/\r?\n/).forEach(line=>{
-        line=line.trim(); if(!line) return;
-        const cols=line.split(sep).map(c=>c.replace(/^"|"$/g,'').trim());
-        if(/^(nom|élève|eleve)/i.test(cols[0]) && /prénom/i.test(cols[1]||'')) return; // en-tête
-        if(cols.length<2) return;
-        const nom=cols[0], prenom=cols[1], classe=cols[2]||'Non affecté';
-        if(!nom || !prenom) { ignores++; return; }
-        if(state.eleves.some(e=>e.nom.toUpperCase()===nom.toUpperCase()&&e.prenom.toUpperCase()===prenom.toUpperCase())){ ignores++; return; }
-        state.eleves.push({id:uid(), nom, prenom, classe});
-        ajoutes++;
-      });
-      saveState(); render();
-      toast(ajoutes+' élève(s) importé(s)'+(ignores?(', '+ignores+' ignoré(s) (doublons ou lignes vides)'):'')+' ✓', true);
-      inp.value='';
-    }catch(e){ alert('Fichier CSV illisible.'); }
-  };
-  r.readAsText(f, 'utf-8');
+function classeurToast(msg){
+  let box = document.getElementById('classeurToastBox');
+  if(!box){
+    box = document.createElement('div'); box.id = 'classeurToastBox';
+    box.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:110;background:#15803d;color:#fff;padding:12px 18px;border-radius:8px;font:600 13px/1.4 system-ui;max-width:420px;box-shadow:0 6px 18px rgba(0,0,0,.2)';
+    document.body.appendChild(box);
+  }
+  box.textContent = msg;
+  setTimeout(()=>{ box.remove(); }, 6000);
 }
-const PAL_FILL = ['','1f2937','f87171','fcd34d','4ade80'];
 function exportClasseur(){
   if(!state.evaluations.length){ alert('Aucune évaluation à exporter.'); return; }
   const rows = state.evaluations.map(v=>{
@@ -1005,13 +819,18 @@ function exportClasseur(){
   }).filter(Boolean);
   if(!rows.length){ alert('Aucune évaluation exploitable.'); return; }
   const tsv = rows.join('\r\n');
-  const done = ()=>toast(rows.length+' ligne(s) copiée(s) : dans Excel, feuille Données, case A2 puis Ctrl+V ✓', true);
+  const done = ()=>classeurToast(rows.length+' ligne(s) copiée(s) : dans Excel, feuille Données, case A2 puis Ctrl+V ✓');
   const fallback = ()=>{
     const w = window.open('', '_blank');
     if(w){
       w.document.write('<p>Copiez le texte ci-dessous (Ctrl+A puis Ctrl+C), puis collez-le en case A2 de la feuille Données du classeur :</p><textarea style="width:100%;height:70vh">'+tsv.replace(/</g,'&lt;')+'</textarea>');
       w.document.close();
-    } else { dlCsv('export_classeur.csv', tsv); }
+    } else {
+      const blob = new Blob([tsv],{type:'text/plain;charset=utf-8'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'export_classeur.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
   };
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(tsv).then(done, fallback);
@@ -1023,54 +842,6 @@ function exportClasseur(){
     ta.remove();
     if(ok){ done(); } else { fallback(); }
   }
-}
-function exportScenarioXls(id){
-  const s = state.scenarios.find(x=>x.id===id); if(!s) return;
-  const eleves = state.eleves.filter(e=>!s.classe || e.classe===s.classe);
-  if(!eleves.length){ alert('Aucun élève dans la classe de ce scénario.'); return; }
-  let rows = [];
-  rows.push(`<tr style="background:#8d4b00;color:#fff"><td colspan="${4+eleves.length}" style="font-size:13pt;font-weight:bold;padding:6pt">${esc(s.titre)} — ${esc(s.classe||'')} ${s.date?('— '+esc(s.date)):''}</td></tr>`);
-  rows.push(`<tr style="background:#ffdcc3;font-weight:bold"><td>Bloc de compétences</td><td>Compétence</td><td>Indicateurs</td><td>Paliers (légende)</td>${eleves.map(e=>`<td>${esc(e.nom)} ${esc(e.prenom)}</td>`).join('')}</tr>`);
-  let lastBloc='';
-  s.codes.forEach(c=>{
-    const item = COMP[c]; if(!item) return;
-    const blocT = (lastBloc===BLOCS[item.blocId].titre) ? '' : BLOCS[item.blocId].titre;
-    lastBloc = BLOCS[item.blocId].titre;
-    let cells = eleves.map(e=>{
-      const ev = state.evaluations.find(v=>v.eleveId===e.id&&v.sourceId===s.id&&v.sourceType==='scenario'&&v.code===c);
-      const n = ev?ev.niveau:null;
-      return `<td align="center" style="${n!==null?('background:#'+PAL_FILL[n+1]+';font-weight:bold;'+(n===0?'color:#fff;':'')):''}">${n!==null?n:''}</td>`;
-    }).join('');
-    rows.push(`<tr><td>${esc(blocT)}</td><td>${esc(item.titre)}</td><td style="font-size:8pt">${esc(item.ind||'')}</td><td style="font-size:7pt">0=Novice · 1=Fonctionnel · 2=Maîtrise · 3=Expertise</td>${cells}</tr>`);
-  });
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Grille</x:Name><x:WorksheetOptions><x:Panes></x:Panes></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table border="1">${rows.join('')}</table></body></html>`;
-  const blob = new Blob(['\ufeff'+html],{type:'application/vnd.ms-excel'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'Scenario_'+s.titre.replace(/[^\wàâäéèêëîïôöùûüç \-]/gi,'').substring(0,40)+'.xls';
-  document.body.appendChild(a); a.click(); a.remove();
-  toast('Scénario exporté vers Excel ✓', true);
-}
-function dlCsv(nomFichier, contenu){
-  const blob = new Blob(['\ufeff'+contenu],{type:'text/csv;charset=utf-8'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = nomFichier;
-  document.body.appendChild(a); a.click(); a.remove();
-}
-function exportElevesCsv(){
-  const lignes = state.eleves.map(e=>[e.nom,e.prenom,e.classe,e.naissance||'',e.tel||'',e.courriel||''].join(';'));
-  dlCsv('eleves.csv', 'nom;prenom;classe;naissance;telephone;courriel\n'+lignes.join('\n'));
-  toast(state.eleves.length+' élève(s) exporté(s) vers CSV ✓', true);
-}
-function exportEvalCsv(){
-  const lignes = state.evaluations.map(v=>{
-    const s=source(v.sourceId,v.sourceType);
-    const orig = v.sourceType==='scenario' ? ('Classe - '+(s?s.titre:'')) : ('PFMP '+(s?(s.num||''):'')+' - '+(s?s.org:''));
-    return [eleveNom(v.eleveId), v.code, COMP[v.code]?COMP[v.code].titre.split(' - ')[1]:'', v.niveau, v.date||'', orig].join(';');
-  });
-  dlCsv('evaluations.csv', 'eleve;competence;intitule;palier;date;origine\n'+lignes.join('\n'));
-  toast(state.evaluations.length+' évaluation(s) exportée(s) vers CSV ✓', true);
 }
 function exportJSON(){
   const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
@@ -1085,16 +856,13 @@ function importJSON(inp){
   r.onload = ()=>{ try{ const d = JSON.parse(r.result);
     if(!d.eleves) throw 0;
     state = {eleves:d.eleves||[],scenarios:d.scenarios||[],stages:d.stages||[],evaluations:d.evaluations||[]};
-    if(d.referentiel && d.referentiel.length){ state.referentiel = d.referentiel; buildIndex(); } else referentielDefaut();
-    saveState(); render(); toast('Données importées ✓ ('+state.eleves.length+' élèves)', true);
+    saveState(); render();
   }catch(e){ alert('Fichier JSON invalide.'); } };
   r.readAsText(f);
 }
 
 // ---------- init ----------
 loadState();
-if(!state.referentiel || !state.referentiel.length) referentielDefaut();
-else buildIndex();
 if(!state.eleves.length){
   state.eleves.push({id:uid(),nom:'DUPONT',prenom:'Léa',classe:'Terminale Pro'});
   state.eleves.push({id:uid(),nom:'MARTIN',prenom:'Noah',classe:'Terminale Pro'});
