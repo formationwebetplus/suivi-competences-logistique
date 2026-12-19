@@ -13,15 +13,17 @@ et rapports imprimables par élève et par période (scénarios / PFMP).
 | **Tableau de bord** | Sélecteur d'élève : progression par bloc avec barres de progression, graphique, répartition des niveaux. Vue classe comparative avec accès direct aux onglets élèves. |
 | **Mode d'emploi** | Instructions détaillées d'utilisation. |
 | **Liste** | Paramètres : élèves, périodes (Scénario 1-8, PFMP 1-2), échelle de notation (0 = Novice → 3 = Expertise). Modifiables. |
-| **Données** | **Saisie centralisée** : une ligne par évaluation (élève, période, date, code indicateur, note, commentaire), avec listes déroulantes. Libellés et blocs calculés automatiquement. Doublons signalés en rouge. |
-| **Referentiel** | Les 138 indicateurs des 4 blocs de compétences, avec leurs codes (ex. `C1.2.1.1`). |
+| **Données** | **Saisie centralisée** : une ligne par évaluation (élève, période, date, indicateur, note, commentaire), avec listes déroulantes. La liste « Indicateur » affiche **code \| nom de la compétence \| indicateur** ; le code et le bloc se remplissent automatiquement. Doublons signalés en rouge. |
+| **Referentiel** | Les 138 indicateurs des 4 blocs de compétences, avec leurs codes (ex. `C1.2.1.1`) et les libellés de la liste de saisie. |
 | **Attitudes** | Libellés de la grille des attitudes professionnelles. |
 | **16 onglets élèves** | Synthèse par bloc + graphique, rapport détaillé filtrable par période (cellule **C4**), attitudes professionnelles, appréciation générale. |
 
 ## Utilisation
 
 1. **Paramétrer** la feuille `Liste` (noms, périodes).
-2. **Saisir** dans `Données` : une ligne par indicateur évalué. En cas de réévaluation,
+2. **Saisir** dans `Données` : une ligne par indicateur évalué. Dans la colonne **Indicateur**,
+   choisissez dans la liste déroulante qui affiche `code | compétence | indicateur` :
+   le code (colonne E) et le bloc (colonne F) se remplissent seuls. En cas de réévaluation,
    ajouter une ligne : la note la plus récente est affichée.
 3. **Consulter** le `Tableau de bord` ou l'onglet de l'élève.
 4. **Imprimer un rapport par élève et par date** : onglet élève → choisir la période en **C4**
