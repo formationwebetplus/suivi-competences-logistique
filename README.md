@@ -26,6 +26,12 @@ Deux outils complémentaires qui partagent **le même référentiel** (70 élém
 | [`suivi-formation-scenarios-pfmp.html`](suivi-formation-scenarios-pfmp.html) | Application de saisie (navigateur) : élèves, scénarios, PFMP, compétences **et attitudes professionnelles**. Gestion des critères du bloc 5. Données sauvegardées dans le navigateur (export JSON régulier recommandé). |
 | [`Suivi_competences_BACPRO_Logistique.xlsx`](Suivi_competences_BACPRO_Logistique.xlsx) | Classeur Excel de suivi : tableau de bord, onglets par élève, rapports imprimables. **Aucune macro.** |
 
+Outil élève complémentaire (brouillon, scénario 1 uniquement) :
+
+| Fichier | Rôle |
+|---|---|
+| [`wms-pedagogique-scenario1.html`](wms-pedagogique-scenario1.html) | **Application élève WMS pédagogique — Scénario 1 « Val de Loire E-Logistique : réception complète & inventaire »** (fichier autonome, à ouvrir dans un navigateur). Parcours en 5 temps avec e-mail du professeur obligatoire, missions filtrées par rôle (M1 à M6, dont Bloc 4 CACES R489), aléas à embranchements, quiz ciblés, fiches ressources, dossier documentaire E2 (Doc 1 à 8), export .doc et envoi des résultats. Positionnement selon le barème 0-3 (Novice / Fonctionnel / Maîtrise / Expertise) repris dans l'outil de suivi ci-dessus. **Ne pas supprimer les deux fichiers principaux** : cette application ne remplace pas la saisie des compétences dans `suivi-formation-scenarios-pfmp.html`. |
+
 ## Chaîne de travail : saisie HTML → copier-coller → Excel
 
 1. **Compétences** : grille observable des scénarios / fiches PFMP → bouton **📋 Classeur**.
