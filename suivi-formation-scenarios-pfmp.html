@@ -376,7 +376,8 @@ function render(){
 // ---------- Sélecteur de compétences (chips) ----------
 function chips(ctx, selected){
   let h='<div class="chips">';
-  BLOCS.forEach(b=>{ h += `<div style="flex-basis:100%"><b style="font-size:11px;color:var(--muted)">${esc(b.titre)}</b></div>`;
+  BLOCS.forEach((b,bi)=>{ if(bi===4) return; // attitudes : saisies dans l'onglet Attitudes (échelle 1-4)
+    h += `<div style="flex-basis:100%"><b style="font-size:11px;color:var(--muted)">${esc(b.titre)}</b></div>`;
     b.codes.forEach(c=>{ h += `<span class="chip ${selected.includes(c)?'on':''}" data-act="chip" data-ctx="${ctx}" data-code="${c}">${c}</span>`; });
   });
   return h+'</div>';
@@ -723,35 +724,59 @@ function renderSuivi(){
   state.eleves.forEach(e=>{ h += `<span class="eleve-pill ${e.id===suiviEleve?'active':''}" data-act="selEleve" data-id="${e.id}">${esc(e.prenom)} ${esc(e.nom)}</span>`; });
   h += `</div></div>`;
   const el = eleve(suiviEleve);
-  const evs = state.evaluations.filter(v=>v.eleveId===suiviEleve);
+  const attCodes = attItems().map(a=>a.code);
+  // évaluations compétences + attitudes de l'élève
+  const evs = state.evaluations.filter(v=>v.eleveId===suiviEleve).map(v=>Object.assign({kind:'comp'}, v))
+    .concat((state.attitudes||[]).filter(a=>a.eleveId===suiviEleve).map(a=>({
+      eleveId:a.eleveId, code:a.code, niveau:a.niveau, date:a.date,
+      sourceType:'attitude', sourceId:null, periode:a.periode, kind:'att'})));
   const codesEval = [...new Set(evs.map(v=>v.code))];
-  let gsum=0,gcnt=0;
-  BLOCS.forEach(b=>{
-    let bsum=0,bcnt=0;
-    b.codes.forEach(c=>{ const m=moyenne(suiviEleve,c); if(m!==null){bsum+=m;bcnt++;gsum+=m;gcnt++;} });
-    b._moy = bcnt? bsum/bcnt : null;
+  const moyOf = code => { const l = evs.filter(v=>v.code===code); return l.length ? l.reduce((s,v)=>s+(+v.niveau||0),0)/l.length : null; };
+  const fmt = (m, max) => m===null ? '-' : (Math.round(m*10)/10).toFixed(1)+'/'+max;
+  let gsum=0, gcnt=0;
+  BLOCS.forEach((b,bi)=>{
+    const isAtt = bi===4;
+    const codes = isAtt ? attCodes : b.codes;
+    let bsum=0, bcnt=0;
+    codes.forEach(c=>{
+      const m = moyOf(c);
+      if(m!==null){ bsum+=m; bcnt++; if(!isAtt){ gsum+=m; gcnt++; } }
+    });
+    b._moy = bcnt ? bsum/bcnt : null;
+    b._codes = codes;
+    b._max = isAtt ? 4 : 3;
+    b._isAtt = isAtt;
   });
   h += `<div class="summary">
-    <div class="stat"><b>${codesEval.length}/${Object.keys(COMP).length}</b><span>compétences évaluées</span></div>
-    <div class="stat"><b>${gcnt?fmtMoy(gsum/gcnt):'-'}</b><span>moyenne globale</span></div>
+    <div class="stat"><b>${codesEval.length}/${Object.keys(COMP).length}</b><span>éléments évalués</span></div>
+    <div class="stat"><b>${gcnt?fmtMoy(gsum/gcnt):'-'}</b><span>moyenne compétences (hors attitudes)</span></div>
     <div class="stat"><b>${state.scenarios.length}</b><span>scénarios créés</span></div>
     <div class="stat"><b>${state.stages.filter(s=>s.eleveId===suiviEleve).length}</b><span>PFMP de l'élève</span></div></div>`;
   BLOCS.forEach(b=>{
-    h += `<div class="prog-block"><div class="prog-head"><span>${esc(b.titre)}</span>
-      <span class="barline" style="min-width:220px"><div class="barwrap"><div class="barfill" style="width:${b._moy!==null?b._moy/3*100:0}%;background:${b._moy!==null?barColor(b._moy):'#e2d8cf'}"></div></div><span class="bar-label">${b._moy!==null?fmtMoy(b._moy):'-'}</span></span></div>`;
-    b.codes.forEach(c=>{
-      const m = moyenne(suiviEleve,c);
-      const srcs = [...new Set(evalsDe(suiviEleve,c).map(e=>e.sourceType))];
-      h += `<div class="comp-line"><span class="code">${c}</span><span class="name">${esc((COMP[c].titre.split(' - ')[1]||'').slice(0,80))}</span>
-        ${srcs.map(t=>`<span class="tag ${t==='scenario'?'sc':'st'}">${t==='scenario'?'Classe':'PFMP'}</span>`).join('')}
-        <div class="barline" style="min-width:170px"><div class="barwrap"><div class="barfill" style="width:${m!==null?m/3*100:0}%;background:${barColor(m)}"></div></div><span class="bar-label">${fmtMoy(m)}</span></div></div>`;
+    const pct = m => m===null ? 0 : Math.max(0, Math.min(100, m/b._max*100));
+    h += `<div class="prog-block"><div class="prog-head"><span>${esc(b.titre)}${b._isAtt?' <span style="font-weight:400;font-size:12px">(notes de 1 à 4)</span>':''}</span>
+      <span class="barline" style="min-width:220px"><div class="barwrap"><div class="barfill" style="width:${b._moy!==null?pct(b._moy):0}%;background:${b._moy!==null?barColor(b._moy):'#e2d8cf'}"></div></div><span class="bar-label">${fmt(b._moy, b._max)}</span></span></div>`;
+    b._codes.forEach(c=>{
+      const m = moyOf(c);
+      const srcs = [...new Set(evs.filter(v=>v.code===c).map(e=>e.sourceType))];
+      const nom = COMP[c] ? (COMP[c].titre.split(' - ')[1]||COMP[c].titre) : '';
+      h += `<div class="comp-line"><span class="code">${c}</span><span class="name">${esc(nom.slice(0,80))}</span>
+        ${srcs.map(t=>t==='attitude'
+          ? `<span class="tag" style="background:#7030A0;color:#fff">Attitude</span>`
+          : `<span class="tag ${t==='scenario'?'sc':'st'}">${t==='scenario'?'Classe':'PFMP'}</span>`).join('')}
+        <div class="barline" style="min-width:170px"><div class="barwrap"><div class="barfill" style="width:${pct(m)}%;background:${barColor(m)}"></div></div><span class="bar-label">${fmt(m, b._max)}</span></div></div>`;
     });
     h += `</div>`;
   });
   h += `<div class="card"><h3>Historique des évaluations de ${esc(el.prenom)} ${esc(el.nom)}</h3><table><tr><th>Date</th><th>Origine</th><th>Comp.</th><th>Palier</th></tr>`;
   evs.sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach(v=>{
-    const s = source(v.sourceId, v.sourceType);
-    h += `<tr><td>${esc(v.date)}</td><td>${v.sourceType==='scenario'?'Classe · '+esc(s?s.titre:''):'PFMP '+esc(s?(s.num||''):'')+' · '+esc(s?s.org:'')}</td><td><b>${v.code}</b></td><td class="niv${v.niveau}" style="text-align:center;font-weight:800">${v.niveau}</td></tr>`;
+    let origine = '';
+    if(v.sourceType==='attitude'){ origine = 'Attitude · '+esc(v.periode||''); }
+    else {
+      const s = source(v.sourceId, v.sourceType);
+      origine = v.sourceType==='scenario' ? 'Classe · '+esc(s?s.titre:'') : 'PFMP '+esc(s?(s.num||''):'')+' · '+esc(s?s.org:'');
+    }
+    h += `<tr><td>${esc(v.date)}</td><td>${origine}</td><td><b>${v.code}</b></td><td class="niv${v.niveau}" style="text-align:center;font-weight:800">${v.niveau}</td></tr>`;
   });
   h += `</table></div>`;
   app.innerHTML = h;
@@ -890,11 +915,15 @@ let attEleve = '', attPeriode = 'PFMP 1', attDate = new Date().toISOString().sli
 function attItems(){ return state.bloc5 || ATTITUDES_DEFAUT; }
 
 function reloadBloc5(){
-  // Les attitudes sont reconnues dans COMP (export Excel) mais exclues des chips
-  // des scénarios/PFMP, qui utilisent l'échelle 0-3.
-  if(BLOCS[4]){ BLOCS[4].codes.forEach(c=>{ delete COMP[c]; }); BLOCS[4].codes = []; }
+  // Les attitudes sont présentes dans COMP et dans BLOCS[4].codes (onglet Suivi, impressions),
+  // mais exclues des chips des scénarios/PFMP via chips() (échelle 0-3 inadaptée).
+  const items = attItems();
   Object.keys(COMP).filter(c=>c.indexOf('C5.')===0).forEach(c=>{ delete COMP[c]; });
-  attItems().forEach(a=>{
+  if(BLOCS[4]){
+    BLOCS[4].codes = items.map(a=>a.code);
+    BLOCS[4].titre = 'Bloc 5 : Attitudes Professionnelles & Savoir-Être (Transversal)';
+  }
+  items.forEach(a=>{
     COMP[a.code] = {blocId:4, titre:a.code+' - '+a.titre, ind:a.n3||'',
       d0:a.n1||'', d1:a.n2||'', d2:a.n3||'', d3:a.n4||'', attitude:true};
   });
