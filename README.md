@@ -40,6 +40,15 @@ Points d'attention :
 - ne pas écraser les colonnes G à K de la feuille `Données` (formules automatiques) ;
 - un code non reconnu ou une ligne en doublon est signalé en rouge.
 
+## Onglet « Suivi des compétences » (HTML)
+
+- Affiche, pour l'élève sélectionné, **tous les blocs y compris le bloc 5 Attitudes** : les 10 critères
+  y sont listés avec leurs notes et une barre de progression.
+- Les attitudes sont repérées par un tag violet **« Attitude »** et leurs moyennes sont affichées **sur 4**
+  (ex. `3.0/4`) ; les compétences restent sur 3.
+- La **moyenne globale** est calculée **hors attitudes** pour ne pas mélanger les deux barèmes.
+- L'**historique** des évaluations inclut les attitudes avec leur période (PFMP, scénario, Bilan formation).
+
 ## Enregistrement et confirmation
 
 - **Sauvegarde automatique** : chaque note, attitude ou appréciation est enregistrée dans le navigateur
