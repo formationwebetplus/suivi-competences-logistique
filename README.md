@@ -40,6 +40,23 @@ Points d'attention :
 - ne pas écraser les colonnes G à K de la feuille `Données` (formules automatiques) ;
 - un code non reconnu ou une ligne en doublon est signalé en rouge.
 
+## Tableau de bord, filtres et aide (lecture et ergonomie)
+
+Ces améliorations sont en **lecture seule** : **l'export vers Excel est strictement inchangé** (mêmes colonnes, même format).
+
+- **📊 Tableau de bord** (nouvelle page d'accueil) : effectifs (élèves, scénarios, PFMP, évaluations, attitudes,
+  appréciations), **progression de la classe par bloc** avec barres, **répartition des niveaux**, **points de vigilance**
+  (élèves sans évaluation, élèves sans attitude, PFMP sans appréciation du tuteur, scénarios sans évaluation,
+  compétences jamais travaillées) et **tableau de progression par élève** avec accès direct au suivi.
+- **🔍 Recherche et filtres** : dans l'onglet **Scénarios** (recherche par titre/classe/date/code, filtre Classe,
+  filtre Compétence travaillée, réinitialisation) et dans l'onglet **Élèves** (recherche nom/prénom, filtre Classe).
+  La recherche est instantanée et conserve le curseur dans le champ.
+- **❓ Aide / mode d'emploi intégré** : démarrage guidé en 6 étapes avec liens directs, **8 fiches pratiques**
+  (élèves, scénarios, grille observable, PFMP, attitudes, export Excel, sauvegarde JSON, tableau de bord),
+  **FAQ** reprenant les questions réelles (« Je ne sais pas si c'est enregistré », « Je ne retrouve plus mes données »,
+  « Je vois du code au lieu de l'application », travail à plusieurs enseignants…) et **glossaire**.
+  Rédigé en langage simple, avec des contenus repliables pour ne pas surcharger l'écran.
+
 ## Onglet « Suivi des compétences » (HTML)
 
 - Affiche, pour l'élève sélectionné, **tous les blocs y compris le bloc 5 Attitudes** : les 10 critères

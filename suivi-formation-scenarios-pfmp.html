@@ -88,13 +88,15 @@ tr[data-act]:hover{background:#fff4e8}
   <span class="save-status" style="margin-left:auto;font-size:12px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:6px;white-space:nowrap">💾 Sauvegarde automatique active</span>
 </header>
 <nav>
-  <button data-tab="eleves" data-act="tab" class="active">Élèves</button>
+  <button data-tab="dashboard" data-act="tab" class="active">📊 Tableau de bord</button>
+  <button data-tab="eleves" data-act="tab">Élèves</button>
   <button data-tab="scenarios" data-act="tab">Scénarios (classe)</button>
   <button data-tab="stages" data-act="tab">PFMP & Stages</button>
   <button data-tab="suivi" data-act="tab">Suivi des compétences</button>
   <button data-tab="attitudes" data-act="tab">Attitudes</button>
   <button data-tab="impression" data-act="tab">Impression</button>
   <button data-tab="donnees" data-act="tab">Données (JSON)</button>
+  <button data-tab="aide" data-act="tab">❓ Aide</button>
 </nav>
 <main id="app"></main>
 <div id="printArea"></div>
@@ -281,7 +283,7 @@ function delEleve(id){
 
 // ---------- navigation ----------
 const app = document.getElementById('app');
-let tab = 'eleves';
+let tab = 'dashboard';
 let suiviEleve = null;
 const chipSel = {};
 
@@ -320,6 +322,8 @@ document.addEventListener('click', ev=>{
   else if(act==='exportClasseur'){ exportClasseur(el.dataset.id, el.dataset.type); }
   else if(act==='exportAttitudes'){ exportAttitudes(); }
   else if(act==='saveNow'){ saveNow(); }
+  else if(act==='filterScReset'){ filterSc=''; filterScClasse=''; filterScCode=''; render(); }
+  else if(act==='filterElReset'){ filterEl=''; filterElClasse=''; render(); }
   else if(act==='attEdit'){ attEditCode = el.dataset.code; render(); }
   else if(act==='attSave'){ attSave(); }
   else if(act==='attDel'){ attDel(el.dataset.code); }
@@ -330,12 +334,22 @@ document.addEventListener('click', ev=>{
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
   else if(act==='confirmNo'){ hideConfirm(); }
 });
+document.addEventListener('input', ev=>{
+  const el = ev.target.closest('[data-input]');
+  if(!el) return;
+  const k = el.dataset.input;
+  if(k==='filterSc'){ filterSc = el.value; rerenderKeepFocus('filterScInput'); }
+  else if(k==='filterEl'){ filterEl = el.value; rerenderKeepFocus('filterElInput'); }
+});
 document.addEventListener('change', ev=>{
   const el = ev.target.closest('[data-chg]');
   if(!el) return;
   const k = el.dataset.chg;
   if(k==='gridNiv'){ gridNiv(el, el.dataset.eleve, el.dataset.src, el.dataset.code); }
   else if(k==='attNiv'){ attNiv(el); }
+  else if(k==='filterScClasse'){ filterScClasse = el.value; render(); }
+  else if(k==='filterScCode'){ filterScCode = el.value; render(); }
+  else if(k==='filterElClasse'){ filterElClasse = el.value; render(); }
   else if(k==='appScenario'){ appSet(el.dataset.eleve, el.dataset.src, 'scenario', el.value); }
   else if(k==='appStage'){ const st = state.stages.find(x=>x.id===el.dataset.src); if(st) appSet(st.eleveId, el.dataset.src, 'stage', el.value); }
   else if(k==='attCtx'){
@@ -359,7 +373,9 @@ function toggleChip(ctx, code){
 
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  if(tab==='scenarioGrid') renderScenarioGrid();
+  if(tab==='dashboard') renderDashboard();
+  else if(tab==='aide') renderAide();
+  else if(tab==='scenarioGrid') renderScenarioGrid();
   else if(tab==='scenarioEdit') renderScenarioEdit();
   else if(tab==='stageEval') renderStageEval();
   else if(tab==='stageEdit') renderStageEdit();
@@ -393,8 +409,18 @@ function renderEleves(){
       <div><label>Classe</label><input id="e_classe" list="classes" placeholder="ex : Terminale Pro"><datalist id="classes">${classes.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
       <div style="flex:0"><button class="btn" data-act="addEleve">+ Ajouter</button></div>
     </div></div>
-    <div class="card"><h2>Mes élèves (${state.eleves.length})</h2><div id="listeEleves">`;
-  state.eleves.forEach(e=>{
+    <div class="card"><h2>Mes élèves (${elevesFiltres().length} sur ${state.eleves.length})</h2>
+    <div class="row" style="margin-bottom:12px;align-items:flex-end">
+      <div style="flex:2;min-width:200px"><label>🔍 Rechercher un élève</label>
+        <input id="filterElInput" data-input="filterEl" value="${esc(filterEl)}" placeholder="Nom, prénom…"></div>
+      <div><label>Classe</label><select data-chg="filterElClasse">
+        <option value="">Toutes</option>
+        ${classes.map(c=>`<option value="${esc(c)}" ${c===filterElClasse?'selected':''}>${esc(c)}</option>`).join('')}
+      </select></div>
+      <div style="flex:0"><button class="btn small ghost" data-act="filterElReset">Réinitialiser</button></div>
+    </div>
+    <div id="listeEleves">`;
+  elevesFiltres().forEach(e=>{
     const n = state.evaluations.filter(v=>v.eleveId===e.id).length;
     h += `<span class="eleve-pill">${esc(e.prenom)} ${esc(e.nom)} <small style="color:var(--muted)">· ${esc(e.classe)} · ${n} éval.</small>
       <button class="btn small ghost" data-act="editEleve" data-id="${e.id}">✏️</button>
@@ -484,9 +510,26 @@ function renderScenarios(){
     <h3>Compétences visées (grille observable)</h3>
     <div data-chips="sc"></div>
     <div style="margin-top:10px"><button class="btn" data-act="addScenario">Créer le scénario</button></div></div>`;
-  h += `<div class="card"><h2>Scénarios existants (${state.scenarios.length})</h2>`;
+  const classesSc = [...new Set(state.scenarios.map(s=>s.classe).filter(Boolean))].sort();
+  const codesFiltre = [];
+  BLOCS.forEach((b,bi)=>{ if(bi!==4) b.codes.forEach(c=>codesFiltre.push(c)); });
+  const scFiltres = scenariosFiltres();
+  h += `<div class="card"><h2>Scénarios existants (${scFiltres.length} sur ${state.scenarios.length})</h2>
+    <div class="row" style="margin-bottom:12px;align-items:flex-end">
+      <div style="flex:2;min-width:200px"><label>🔍 Rechercher</label>
+        <input id="filterScInput" data-input="filterSc" value="${esc(filterSc)}" placeholder="Titre, classe, date, code compétence…"></div>
+      <div><label>Classe</label><select data-chg="filterScClasse">
+        <option value="">Toutes</option>
+        ${classesSc.map(c=>`<option value="${esc(c)}" ${c===filterScClasse?'selected':''}>${esc(c)}</option>`).join('')}
+      </select></div>
+      <div style="flex:1;min-width:150px"><label>Compétence travaillée</label><select data-chg="filterScCode">
+        <option value="">Toutes</option>
+        ${codesFiltre.map(c=>`<option value="${esc(c)}" ${c===filterScCode?'selected':''}>${esc(c)}</option>`).join('')}
+      </select></div>
+      <div style="flex:0"><button class="btn small ghost" data-act="filterScReset">Réinitialiser</button></div>
+    </div>`;
   if(!state.scenarios.length) h += `<p style="color:var(--muted)">Aucun scénario. Créez-en un ci-dessus : les compétences cochées formeront la grille observable.</p>`;
-  state.scenarios.forEach(s=>{
+  scFiltres.forEach(s=>{
     const ev = state.evaluations.filter(e=>e.sourceId===s.id&&e.sourceType==='scenario').length;
     const nb = state.eleves.filter(e=>!s.classe || e.classe===s.classe).length;
     h += `<table style="margin-bottom:10px"><tr data-act="openScenario" data-id="${s.id}" title="Cliquez pour ouvrir la grille de la classe"><th style="width:40%">${esc(s.titre)}<br><small style="font-weight:400">${nb} élève${nb>1?'s':''}</small></th><th>${esc(s.classe)}</th><th>${esc(s.date)}</th><th>${s.codes.length} comp.</th><th>${ev} éval.</th>
@@ -495,6 +538,7 @@ function renderScenarios(){
       <button class="btn small ghost" data-act="editScenario" data-id="${s.id}">Modifier</button>
       <button class="btn small danger" data-act="delScenario" data-id="${s.id}">Suppr.</button></th></tr></table>`;
   });
+  if(!scFiltres.length && state.scenarios.length) h += `<p style="color:var(--muted)">Aucun scénario ne correspond à ces filtres. <button class="btn small ghost" data-act="filterScReset">Réinitialiser les filtres</button></p>`;
   h += `</div><p class="click-hint">💡 Cliquez sur une ligne pour ouvrir directement la grille observable de la classe concernée.</p>`;
   app.innerHTML = h;
   chipSel['sc'] = chipSel['sc']||[];
@@ -717,6 +761,256 @@ function stageNiv(sel, sourceId, code){
 }
 
 // ---------- Suivi des compétences ----------
+
+// ==================== TABLEAU DE BORD & FILTRES (lecture seule) ====================
+let filterSc = '', filterScClasse = '', filterScCode = '';
+let filterEl = '', filterElClasse = '';
+
+function evalsAttEleve(id){ return (state.attitudes||[]).filter(a=>a.eleveId===id); }
+function moyCompEleve(id){
+  const l = state.evaluations.filter(v=>v.eleveId===id && v.niveau!==null && v.niveau!==undefined);
+  return l.length ? l.reduce((s,v)=>s+(+v.niveau||0),0)/l.length : null;
+}
+function moyAttEleve(id){
+  const l = evalsAttEleve(id).filter(a=>a.niveau!==null && a.niveau!==undefined);
+  return l.length ? l.reduce((s,a)=>s+(+a.niveau||0),0)/l.length : null;
+}
+function statsBlock(bi){
+  const isAtt = bi===4;
+  const codes = isAtt ? attItems().map(a=>a.code) : BLOCS[bi].codes;
+  const set = new Set(codes);
+  const evs = isAtt
+    ? (state.attitudes||[]).filter(a=>set.has(a.code))
+    : state.evaluations.filter(v=>set.has(v.code));
+  const done = new Set(evs.map(v=>v.code));
+  return {
+    nb: evs.length,
+    moy: evs.length ? evs.reduce((s,v)=>s+(+v.niveau||0),0)/evs.length : null,
+    max: isAtt ? 4 : 3,
+    total: codes.length,
+    couverts: done.size,
+    nonTravailles: codes.filter(c=>!done.has(c))
+  };
+}
+function barHtml(m, max, color){
+  const pct = m===null ? 0 : Math.max(0, Math.min(100, m/max*100));
+  return `<span class="barline" style="min-width:180px"><span class="barwrap"><span class="barfill" style="display:block;width:${pct}%;background:${m===null?'#e2d8cf':(color||barColor(m))}"></span></span>
+    <span class="bar-label">${m===null?'-':(Math.round(m*10)/10).toFixed(1)+'/'+max}</span></span>`;
+}
+function scenariosFiltres(){
+  const q = filterSc.trim().toLowerCase();
+  return state.scenarios.filter(s=>{
+    if(filterScClasse && s.classe!==filterScClasse) return false;
+    if(filterScCode && !(s.codes||[]).includes(filterScCode)) return false;
+    if(!q) return true;
+    const hay = [s.titre, s.classe, s.date, s.desc, (s.codes||[]).join(' ')].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+}
+function elevesFiltres(){
+  const q = filterEl.trim().toLowerCase();
+  return state.eleves.filter(e=>{
+    if(filterElClasse && e.classe!==filterElClasse) return false;
+    if(!q) return true;
+    return (e.nom+' '+e.prenom+' '+e.classe).toLowerCase().includes(q);
+  });
+}
+function rerenderKeepFocus(id){
+  render();
+  const el = document.getElementById(id);
+  if(el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(e){} }
+}
+
+
+// ==================== AIDE / MODE D'EMPLOI ====================
+function aideSection(titre, corps, ouvert){
+  return `<details style="margin-bottom:10px" ${ouvert?'open':''}><summary style="cursor:pointer;font-weight:700;padding:8px 0">${titre}</summary>
+    <div style="padding:6px 0 6px 14px;font-size:13.5px;line-height:1.65">${corps}</div></details>`;
+}
+function aideEtapes(items){
+  return '<ol style="margin:6px 0 6px 20px">' + items.map(i=>`<li style="margin-bottom:6px">${i}</li>`).join('') + '</ol>';
+}
+function renderAide(){
+  let h = `<div class="card"><h2>❓ Aide et mode d'emploi</h2>
+    <p style="font-size:13.5px">Cette application sert à saisir les évaluations de vos élèves (compétences et attitudes),
+    puis à les transmettre au classeur Excel de suivi. <b>Toutes les saisies sont enregistrées automatiquement</b>
+    dans votre navigateur. Pensez à exporter régulièrement une sauvegarde (voir la fiche dédiée).</p>
+    <p><button class="btn" data-act="tab" data-tab="dashboard">📊 Aller au tableau de bord</button></p></div>`;
+
+  h += `<div class="card"><h2>🚀 Je découvre l'application : par où commencer ?</h2>`;
+  h += aideEtapes([
+    `<b>Ajouter mes élèves</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="eleves">Élèves</button> — saisissez Nom, Prénom et Classe, puis « + Ajouter ». Répétez pour chaque élève.`,
+    `<b>Créer un scénario de classe</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="scenarios">Scénarios</button> — donnez un titre, cochez les compétences travaillées, puis « Créer le scénario ».`,
+    `<b>Noter les élèves</b> : cliquez sur « Grille observable » du scénario, puis choisissez un niveau pour chaque élève et chaque compétence.`,
+    `<b>Saisir les attitudes</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="attitudes">Attitudes</button> — choisissez l'élève et la période, puis un niveau de 1 à 4 par critère.`,
+    `<b>Transmettre au classeur Excel</b> : bouton « 📋 Classeur », puis dans Excel feuille Données, case A2, Ctrl+V (fiche détaillée ci-dessous).`,
+    `<b>Sauvegarder</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="donnees">Données</button> → « ⬇ Exporter le JSON ». À faire régulièrement.`
+  ]);
+  h += `</div>`;
+
+  h += `<div class="card"><h2>📘 Fiches pratiques</h2>`;
+  h += aideSection('1. Ajouter et gérer mes élèves', aideEtapes([
+    `Onglet <b>Élèves</b> : remplissez Nom, Prénom, Classe puis cliquez sur « + Ajouter ».`,
+    `Pour modifier : crayon ✏️. Pour supprimer : × (la suppression est définitive).`,
+    `<b>Recherche</b> : utilisez la barre « 🔍 Rechercher un élève » et le filtre Classe pour retrouver rapidement un élève.`,
+    `<b>Important</b> : le nom doit être identique dans le classeur Excel (NOM puis prénom), sinon les notes ne se rattache pas au bon élève.`
+  ]));
+  h += aideSection('2. Créer un scénario de classe', aideEtapes([
+    `Onglet <b>Scénarios (classe)</b> : donnez un <b>titre</b> (ex. « SC1 - L'accueil sécurité »), une classe et une date.`,
+    `Cochez les <b>compétences visées</b> dans la liste (elles formeront la grille observable).`,
+    `Cliquez sur « Créer le scénario ».`,
+    `Pour <b>retrouver un scénario</b> : utilisez la recherche ou les filtres Classe / Compétence travaillée.`,
+    `Pour <b>modifier les compétences</b> d'un scénario : bouton « Modifier ».`
+  ]));
+  h += aideSection('3. Noter dans la grille observable', aideEtapes([
+    `Cliquez sur « Grille observable » du scénario (ou sur sa ligne).`,
+    `Pour chaque élève (colonne) et chaque compétence (ligne), choisissez un niveau : <b>0 Novice, 1 Fonctionnel, 2 Maîtrise, 3 Expertise</b>.`,
+    `Laissez « - » si la compétence n'a pas été observée.`,
+    `En bas de la grille, rédigez si besoin une <b>appréciation du professeur par élève</b> pour justifier le positionnement.`,
+    `Cliquez sur « 💾 Enregistrer » pour forcer une sauvegarde ; un message de confirmation s'affiche. <b>L'enregistrement est de toute façon automatique</b> : l'indicateur « 💾 Enregistré à … » en haut de page donne l'heure de la dernière sauvegarde.`
+  ]));
+  h += aideSection('4. Créer et noter une PFMP', aideEtapes([
+    `Onglet <b>PFMP & Stages</b> : choisissez l'élève, l'entreprise, le tuteur, les dates et le <b>numéro de PFMP</b> (important : il sert de période dans Excel).`,
+    `Cochez les compétences travaillées, puis « Créer la période ».`,
+    `Cliquez sur « Évaluer » : notez chaque compétence, puis rédigez l'<b>appréciation du tuteur</b> en bas de la fiche.`,
+    `Une PFMP sans appréciation du tuteur est signalée dans le <b>tableau de bord</b> (points de vigilance).`
+  ]));
+  h += aideSection('5. Saisir les attitudes professionnelles', aideEtapes([
+    `Onglet <b>Attitudes</b> : choisissez l'<b>élève</b>, la <b>période</b> (PFMP, scénario ou Bilan formation) et la date.`,
+    `Pour chaque critère, choisissez un niveau de <b>1 (Insuffisant) à 4 (Excellent)</b> : le descripteur correspondant s'affiche pour vous aider à décider.`,
+    `Les attitudes ne se notent <b>pas</b> dans les grilles de compétences (qui utilisent l'échelle 0-3).`,
+    `Pour <b>ajouter, modifier ou supprimer un critère</b> : section « Gérer les critères du bloc 5 » en bas de cet écran.`
+  ]));
+  h += aideSection('6. Transmettre les notes au classeur Excel', aideEtapes([
+    `Dans l'application, cliquez sur <b>« 📋 Classeur »</b> (sur le scénario ou la PFMP) ou sur <b>« 📋 Copier les attitudes pour le classeur »</b> (onglet Attitudes). Un message confirme le nombre de lignes copiées.`,
+    `Ouvrez le classeur Excel <b>Suivi_competences_BACPRO_Logistique.xlsx</b> et allez sur la feuille <b>Données</b>.`,
+    `Cliquez sur la <b>case A2</b> (juste sous le mot « Élève »), puis faites <b>Ctrl+V</b> (ou clic droit → Coller).`,
+    `Les colonnes grisées (Code, Compétence, Bloc) se remplissent <b>automatiquement</b> : ne les modifiez pas.`,
+    `Les onglets élèves et le tableau de bord Excel se mettent à jour tout seuls.`,
+    `<b>Si les notes n'apparaissent pas au bon endroit</b> : vérifiez que vous utilisez la dernière version du classeur (feuille Referentiel = 70 éléments) et que les noms des élèves correspondent exactement.`
+  ]));
+  h += aideSection('7. Sauvegarder et restaurer mes données', aideEtapes([
+    `Les données sont stockées <b>dans votre navigateur</b>, pas dans le fichier. Si vous changez de fichier, d'ordinateur ou si vous videz le cache, <b>elles peuvent disparaître</b>.`,
+    `<b>Sauvegarde</b> : onglet <b>Données (JSON)</b> → « ⬇ Exporter le JSON ». Conservez ce fichier (clé USB, nuage de l'établissement).`,
+    `<b>Restauration</b> : onglet Données → « ⬆ Importer un JSON » → sélectionnez votre sauvegarde.`,
+    `<b>À faire régulièrement</b>, et toujours avant de changer de version du fichier HTML.`
+  ]));
+  h += aideSection('8. Consulter le tableau de bord et le suivi', aideEtapes([
+    `Onglet <b>📊 Tableau de bord</b> (page d'accueil) : effectifs, progression par bloc, répartition des niveaux, <b>points de vigilance</b> et progression par élève.`,
+    `Onglet <b>Suivi des compétences</b> : choisissez un élève pour voir le détail de ses compétences <b>et de ses attitudes</b>, avec l'historique.`,
+    `Les <b>points de vigilance</b> signalent les élèves sans évaluation, les PFMP sans appréciation du tuteur et les compétences jamais travaillées.`
+  ]));
+  h += `</div>`;
+
+  h += `<div class="card"><h2>❓ Questions fréquentes</h2>`;
+  h += aideSection('« Je ne sais pas si mes modifications sont enregistrées. »',
+    `<p>Deux preuves : le message <b>« 💾 Modifications enregistrées ✓ »</b> après un clic sur le bouton Enregistrer, et l'indicateur <b>« 💾 Enregistré à HH:MM:SS »</b> en haut de page. L'enregistrement est automatique à chaque saisie ; le bouton sert à forcer et confirmer.</p>`);
+  h += aideSection('« Je ne retrouve plus mes élèves ni mes notes. »',
+    `<p>Les données sont liées au <b>fichier et au navigateur</b> utilisés. Si vous avez rouvert une autre copie du fichier HTML, vos données ne sont pas dedans. Ouvrez le fichier avec lequel vous saisissiez, ou <b>importez votre sauvegarde JSON</b> (onglet Données). C'est pourquoi l'export JSON régulier est essentiel.</p>`);
+  h += aideSection('« Je vois du code au lieu de l’application. »',
+    `<p>Le fichier a été ouvert comme du texte. Faites <b>clic droit → Ouvrir avec → Chrome / Edge / Firefox</b>. Pour le télécharger, préférez le bouton <b>Code → Download ZIP</b> sur GitHub plutôt qu'un lien qui affiche le source.</p>`);
+  h += aideSection('« Un bouton ne fait rien / la page reste vide. »',
+    `<p>Rechargez la page (F5). Si le problème persiste, exportez votre JSON puis signalez le problème avec le message d'erreur affiché dans la console (touche F12 → onglet Console).</p>`);
+  h += aideSection('« Comment imprimer un rapport élève ? »',
+    `<p>Dans le <b>classeur Excel</b> : onglet de l'élève, choisissez la période en <b>cellule C4</b>, puis <b>Ctrl+P</b>. La mise en page est déjà réglée. Dans l'application, l'onglet <b>Impression</b> prépare aussi des documents.</p>`);
+  h += aideSection('« Nous sommes plusieurs enseignants : comment éviter les doublons ? »',
+    `<p>Pour l'instant, l'export n'est pas modifié : convenez d'<b>un classeur Excel central unique</b> sur le nuage de l'établissement (apps.education) et d'une règle simple — par exemple chacun alimente la feuille Données à tour de rôle, ou un référent consolide. Ne multipliez pas les copies du classeur pour les mêmes élèves. Un mode de travail partagé plus abouti pourra être étudié ensuite.</p>`);
+  h += `</div>`;
+
+  h += `<div class="card"><h2>📖 Petit glossaire</h2><table>
+    <tr><th>Terme</th><th>Signification simple</th></tr>
+    <tr><td><b>Scénario</b></td><td>Une activité de formation en classe, avec des compétences travaillées et une grille de notation pour toute la classe.</td></tr>
+    <tr><td><b>PFMP</b></td><td>Période de formation en milieu professionnel (stage en entreprise), suivie pour un élève, avec l'appréciation du tuteur.</td></tr>
+    <tr><td><b>Compétence</b></td><td>Un savoir-faire professionnel évalué de 0 (Novice) à 3 (Expertise), identifié par un code (ex. C1.2.1).</td></tr>
+    <tr><td><b>Attitude</b></td><td>Un savoir-être professionnel évalué de 1 (Insuffisant) à 4 (Excellent), regroupé dans le bloc 5.</td></tr>
+    <tr><td><b>Positionnement</b></td><td>Le niveau attribué à un élève sur une compétence ou une attitude, à un moment donné.</td></tr>
+    <tr><td><b>Bloc</b></td><td>Un regroupement de compétences (6 blocs au total, le bloc 5 étant les attitudes).</td></tr>
+    <tr><td><b>Appréciation</b></td><td>Un commentaire rédigé (professeur ou tuteur) pour justifier un positionnement.</td></tr>
+  </table></div>`;
+  app.innerHTML = h;
+}
+
+function renderDashboard(){
+  const nbEval = state.evaluations.length;
+  const nbAtt = (state.attitudes||[]).length;
+  const nbApp = (state.appreciations||[]).length;
+  let h = `<div class="card"><h2>📊 Tableau de bord de la classe</h2>
+    <p style="font-size:12.5px;color:var(--muted)">Vue d'ensemble en lecture seule. Pour saisir, utilisez les onglets Scénarios, PFMP et Attitudes.</p>
+    <p style="font-size:13px;background:#fff7e6;border:1px solid #f0d9a8;padding:10px 12px;border-radius:8px">🆕 <b>Nouveau ici ?</b> Consultez le <button class="btn small ghost" data-act="tab" data-tab="aide">❓ mode d'emploi</button> : démarrage guidé, fiches pratiques et réponses à vos questions.</p>
+    <div class="summary">
+      <div class="stat"><b>${state.eleves.length}</b><span>élèves</span></div>
+      <div class="stat"><b>${state.scenarios.length}</b><span>scénarios</span></div>
+      <div class="stat"><b>${state.stages.length}</b><span>PFMP / stages</span></div>
+      <div class="stat"><b>${nbEval}</b><span>évaluations compétences</span></div>
+      <div class="stat"><b>${nbAtt}</b><span>notes d'attitudes</span></div>
+      <div class="stat"><b>${nbApp}</b><span>appréciations rédigées</span></div>
+    </div></div>`;
+
+  // progression par bloc
+  h += `<div class="card"><h2>Progression de la classe par bloc</h2>`;
+  BLOCS.forEach((b,bi)=>{
+    const st = statsBlock(bi);
+    h += `<div class="prog-block"><div class="prog-head"><span>${esc(b.titre)}${bi===4?' <span style="font-weight:400;font-size:12px">(notes 1-4)</span>':''}</span>
+      ${barHtml(st.moy, st.max)}
+      <span style="font-size:12px;color:var(--muted);min-width:150px">${st.couverts}/${st.total} éléments travaillés · ${st.nb} notes</span></div></div>`;
+  });
+  h += `</div>`;
+
+  // répartition des niveaux (compétences)
+  const niveaux = [0,0,0,0];
+  state.evaluations.forEach(v=>{ const n=+v.niveau; if(n>=0&&n<=3) niveaux[n]++; });
+  const totalN = niveaux.reduce((a,b)=>a+b,0);
+  h += `<div class="card"><h2>Répartition des niveaux (compétences, ${totalN} notes)</h2>`;
+  ['0 - Novice','1 - Fonctionnel','2 - Maîtrise','3 - Expertise'].forEach((lb,i)=>{
+    const pct = totalN ? Math.round(niveaux[i]/totalN*100) : 0;
+    h += `<div class="prog-block"><div class="prog-head"><span style="min-width:180px">${lb}</span>
+      <span class="barline" style="min-width:220px"><span class="barwrap"><span class="barfill" style="display:block;width:${pct}%;background:${PAL_COLEUR[i]}"></span></span>
+      <span class="bar-label">${niveaux[i]} · ${pct}%</span></span></div></div>`;
+  });
+  h += `</div>`;
+
+  // alertes
+  const sansEval = state.eleves.filter(e=>!state.evaluations.some(v=>v.eleveId===e.id));
+  const sansAtt = state.eleves.filter(e=>!evalsAttEleve(e.id).length);
+  const pfmpSansApp = state.stages.filter(s=>!appGet(s.eleveId, s.id, 'stage'));
+  const scSansEval = state.scenarios.filter(s=>!state.evaluations.some(v=>v.sourceId===s.id&&v.sourceType==='scenario'));
+  const nonTravaillees = [];
+  BLOCS.forEach((b,bi)=>{ if(bi!==4) statsBlock(bi).nonTravailles.forEach(c=>nonTravaillees.push(c)); });
+  h += `<div class="card"><h2>⚠️ Points de vigilance</h2>`;
+  const alertes = [
+    [sansEval.length, `élève(s) sans aucune évaluation compétences`, sansEval.map(e=>e.prenom+' '+e.nom)],
+    [sansAtt.length, `élève(s) sans aucune attitude saisie`, sansAtt.map(e=>e.prenom+' '+e.nom)],
+    [pfmpSansApp.length, `PFMP sans appréciation du tuteur`, pfmpSansApp.map(s=>'PFMP '+(s.num||'')+' · '+eleveNom(s.eleveId))],
+    [scSansEval.length, `scénario(s) sans évaluation`, scSansEval.map(s=>s.titre)],
+    [nonTravaillees.length, `compétences jamais évaluées dans l'année`, nonTravaillees]
+  ];
+  let nbAlertes = 0;
+  alertes.forEach(([n, label, liste])=>{
+    if(!n) return;
+    nbAlertes += n;
+    h += `<div style="margin-bottom:10px"><b style="color:#b91c1c">${n}</b> ${esc(label)} :
+      <span style="font-size:12.5px;color:var(--muted)">${esc(liste.slice(0,12).join(', '))}${liste.length>12?' …':''}</span></div>`;
+  });
+  if(!nbAlertes) h += `<p style="color:#15803d">✅ Aucun point de vigilance : tous les élèves sont suivis, toutes les PFMP ont une appréciation, toutes les compétences ont été travaillées.</p>`;
+  h += `</div>`;
+
+  // tableau des élèves
+  h += `<div class="card"><h2>Progression par élève</h2>
+    <p style="font-size:12px;color:var(--muted)">Moyenne compétences sur 3 (hors attitudes) · moyenne attitudes sur 4. Cliquez sur « Suivi » pour le détail.</p>
+    <table><tr><th>Élève</th><th>Classe</th><th>Évaluations</th><th>Attitudes</th><th>Compétences /3</th><th>Attitudes /4</th><th></th></tr>`;
+  state.eleves.forEach(e=>{
+    const mc = moyCompEleve(e.id), ma = moyAttEleve(e.id);
+    const nbC = state.evaluations.filter(v=>v.eleveId===e.id).length;
+    const nbA = evalsAttEleve(e.id).length;
+    h += `<tr><td><b>${esc(e.prenom)} ${esc(e.nom)}</b></td><td>${esc(e.classe)}</td>
+      <td style="text-align:center">${nbC}</td><td style="text-align:center">${nbA}</td>
+      <td>${barHtml(mc, 3)}</td><td>${barHtml(ma, 4, '#7030A0')}</td>
+      <td><button class="btn small ghost" data-act="voirSuivi" data-id="${e.id}">Suivi →</button></td></tr>`;
+  });
+  h += `</table></div>`;
+  app.innerHTML = h;
+}
+
 function renderSuivi(){
   if(!state.eleves.length){ app.innerHTML = `<div class="card">Ajoutez d'abord des élèves dans l'onglet « Élèves ».</div>`; return; }
   if(!suiviEleve || !eleve(suiviEleve)) suiviEleve = state.eleves[0].id;
