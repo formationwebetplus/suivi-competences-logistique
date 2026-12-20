@@ -348,6 +348,7 @@ document.addEventListener('change', ev=>{
   if(!el) return;
   const k = el.dataset.chg;
   if(k==='gridNiv'){ gridNiv(el, el.dataset.eleve, el.dataset.src, el.dataset.code); }
+  else if(k==='gridAttNiv'){ gridAttNiv(el); }
   else if(k==='attNiv'){ attNiv(el); }
   else if(k==='filterScClasse'){ filterScClasse = el.value; render(); }
   else if(k==='filterScCode'){ filterScCode = el.value; render(); }
@@ -394,7 +395,7 @@ function render(){
 // ---------- Sélecteur de compétences (chips) ----------
 function chips(ctx, selected){
   let h='<div class="chips">';
-  BLOCS.forEach((b,bi)=>{ if(bi===4) return; // attitudes : saisies dans l'onglet Attitudes (échelle 1-4)
+  BLOCS.forEach((b,bi)=>{ if(bi===4) return; // attitudes : saisie dédiée (onglet Attitudes ou section dédiée des scénarios/PFMP), échelle 1-4
     h += `<div style="flex-basis:100%"><b style="font-size:11px;color:var(--muted)">${esc(b.titre)}</b></div>`;
     b.codes.forEach(c=>{ h += `<span class="chip ${selected.includes(c)?'on':''}" data-act="chip" data-ctx="${ctx}" data-code="${c}">${c}</span>`; });
   });
@@ -628,6 +629,20 @@ function renderScenarioGrid(){
     <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
       <span style="font-size:12px;color:var(--muted)">Les appréciations s'enregistrent aussi automatiquement.</span>
     </div></div>`;
+  const periodeSc = appPeriode(s.id, 'scenario');
+  const dateSc = attDateSource(s, 'scenario');
+  h += `<div class="card"><h3>🌟 Attitudes professionnelles sur ce scénario <span style="font-size:13px;font-weight:400">(bloc 5 — notes de 1 à 4)</span></h3>
+    <p style="font-size:12.5px;color:var(--muted)">Saisissez les attitudes <b>ici, sans quitter le scénario</b> : c'est le <b>même enregistrement</b> que l'onglet « Attitudes » (période <b>${esc(periodeSc)}</b>), une note saisie à un endroit apparaît partout.
+    Elles sont <b>incluses dans l'export</b> « 📋 Copier pour le classeur » de ce scénario. Date utilisée pour l'export : <b>${attDateFr(dateSc)}</b> (date du scénario, ou du jour si elle n'est pas renseignée). Enregistrement automatique.</p>
+    ${attDescTableHtml()}
+    <div style="overflow:auto"><table><tr><th style="min-width:240px">Critère d'attitude</th>
+    ${eleves.map(e=>`<th style="text-align:center">${esc(e.prenom)}<br>${esc(e.nom)}</th>`).join('')}</tr>
+    ${attItems().map(a=>`<tr><td><b>[${esc(a.code)}]</b> ${esc(a.titre)}</td>
+      ${eleves.map(e=>`<td style="text-align:center">${attSelectHtml(e.id, periodeSc, a.code, dateSc)}</td>`).join('')}</tr>`).join('')}
+    </table></div>
+    <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
+      <span style="font-size:12px;color:var(--muted)">Les notes d'attitudes s'enregistrent aussi automatiquement.</span>
+    </div></div>`;
   app.innerHTML = h;
 }
 function gridNiv(sel, eleveId, sourceId, code){
@@ -754,6 +769,21 @@ function renderStageEval(){
     <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
       <span style="font-size:12px;color:var(--muted)">L'appréciation s'enregistre aussi automatiquement.</span>
     </div></div>`;
+  const periodeSt = appPeriode(s.id, 'stage');
+  const dateSt = attDateSource(s, 'stage');
+  h += `<div class="card"><h3>🌟 Attitudes professionnelles sur cette PFMP <span style="font-size:13px;font-weight:400">(bloc 5 — notes de 1 à 4)</span></h3>
+    <p style="font-size:12.5px;color:var(--muted)">Saisissez les attitudes <b>ici, sans quitter la PFMP</b> : c'est le <b>même enregistrement</b> que l'onglet « Attitudes » (période <b>${esc(periodeSt)}</b>), une note saisie à un endroit apparaît partout.
+    Elles sont <b>incluses dans l'export</b> « 📋 Copier pour le classeur » de cette PFMP. Date utilisée pour l'export : <b>${attDateFr(dateSt)}</b> (date de fin de PFMP, ou du jour si elle n'est pas renseignée). Enregistrement automatique.</p>
+    ${attDescTableHtml()}
+    <div style="overflow:auto"><table><tr><th style="min-width:220px">Critère d'attitude</th><th style="width:180px">Niveau</th><th>Descripteur du niveau choisi</th></tr>
+    ${attItems().map(a=>{ const n = attGet(s.eleveId, periodeSt, a.code);
+      return `<tr><td><b>[${esc(a.code)}]</b> ${esc(a.titre)}</td>
+        <td>${attSelectHtml(s.eleveId, periodeSt, a.code, dateSt, 'stgattdesc_'+a.code)}</td>
+        <td style="font-size:12px;color:var(--muted)" id="stgattdesc_${esc(a.code)}">${esc(n?(a['n'+n]||''):'')}</td></tr>`; }).join('')}
+    </table></div>
+    <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
+      <span style="font-size:12px;color:var(--muted)">Les notes d'attitudes s'enregistrent aussi automatiquement.</span>
+    </div></div>`;
   app.innerHTML = h;
 }
 function stageNiv(sel, sourceId, code){
@@ -844,7 +874,7 @@ function renderAide(){
     `<b>Ajouter mes élèves</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="eleves">Élèves</button> — saisissez Nom, Prénom et Classe, puis « + Ajouter ». Répétez pour chaque élève.`,
     `<b>Créer un scénario de classe</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="scenarios">Scénarios</button> — donnez un titre, cochez les compétences travaillées, puis « Créer le scénario ».`,
     `<b>Noter les élèves</b> : cliquez sur « Grille observable » du scénario, puis choisissez un niveau pour chaque élève et chaque compétence.`,
-    `<b>Saisir les attitudes</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="attitudes">Attitudes</button> — choisissez l'élève et la période, puis un niveau de 1 à 4 par critère.`,
+    `<b>Saisir les attitudes</b> : directement dans le scénario ou la PFMP (section « 🌟 Attitudes professionnelles »), ou dans l'onglet <button class="btn small ghost" data-act="tab" data-tab="attitudes">Attitudes</button> — un niveau de 1 à 4 par critère, au choix.`,
     `<b>Transmettre au classeur Excel</b> : bouton « 📋 Classeur », puis dans Excel feuille Données, case A2, Ctrl+V (fiche détaillée ci-dessous).`,
     `<b>Sauvegarder</b> : onglet <button class="btn small ghost" data-act="tab" data-tab="donnees">Données</button> → « ⬇ Exporter le JSON ». À faire régulièrement.`
   ]);
@@ -869,22 +899,27 @@ function renderAide(){
     `Pour chaque élève (colonne) et chaque compétence (ligne), choisissez un niveau : <b>0 Novice, 1 Fonctionnel, 2 Maîtrise, 3 Expertise</b>.`,
     `Laissez « - » si la compétence n'a pas été observée.`,
     `En bas de la grille, rédigez si besoin une <b>appréciation du professeur par élève</b> pour justifier le positionnement.`,
+    `Toujours sur cette page, la section <b>« 🌟 Attitudes professionnelles »</b> permet de noter les attitudes (1 à 4) pour chaque élève, sans changer d'onglet.`,
     `Cliquez sur « 💾 Enregistrer » pour forcer une sauvegarde ; un message de confirmation s'affiche. <b>L'enregistrement est de toute façon automatique</b> : l'indicateur « 💾 Enregistré à … » en haut de page donne l'heure de la dernière sauvegarde.`
   ]));
   h += aideSection('4. Créer et noter une PFMP', aideEtapes([
     `Onglet <b>PFMP & Stages</b> : choisissez l'élève, l'entreprise, le tuteur, les dates et le <b>numéro de PFMP</b> (important : il sert de période dans Excel).`,
     `Cochez les compétences travaillées, puis « Créer la période ».`,
-    `Cliquez sur « Évaluer » : notez chaque compétence, puis rédigez l'<b>appréciation du tuteur</b> en bas de la fiche.`,
+    `Cliquez sur « Évaluer » : notez chaque compétence, rédigez l'<b>appréciation du tuteur</b> et les <b>attitudes professionnelles</b> (section « 🌟 ») en bas de la fiche.`,
     `Une PFMP sans appréciation du tuteur est signalée dans le <b>tableau de bord</b> (points de vigilance).`
   ]));
   h += aideSection('5. Saisir les attitudes professionnelles', aideEtapes([
-    `Onglet <b>Attitudes</b> : choisissez l'<b>élève</b>, la <b>période</b> (PFMP, scénario ou Bilan formation) et la date.`,
-    `Pour chaque critère, choisissez un niveau de <b>1 (Insuffisant) à 4 (Excellent)</b> : le descripteur correspondant s'affiche pour vous aider à décider.`,
+    `<b>Au plus simple</b> : ouvrez le scénario ou la PFMP et descendez jusqu'à la section <b>« 🌟 Attitudes professionnelles »</b> — les compétences, les appréciations et les attitudes sont ainsi réunies au même endroit.`,
+    `<b>Ou bien</b> onglet <b>Attitudes</b> : choisissez l'<b>élève</b>, la <b>période</b> (PFMP, scénario ou Bilan formation) et la date.`,
+    `<b>C'est le même enregistrement dans les deux endroits</b> : une note saisie dans un scénario apparaît dans l'onglet Attitudes, et inversement. Choisissez l'endroit qui vous convient.`,
+    `Pour chaque critère, choisissez un niveau de <b>1 (Insuffisant) à 4 (Excellent)</b> : le descripteur correspondant s'affiche pour vous aider à décider (bouton « 📖 Descripteurs des niveaux » dans les scénarios et PFMP).`,
     `Les attitudes ne se notent <b>pas</b> dans les grilles de compétences (qui utilisent l'échelle 0-3).`,
-    `Pour <b>ajouter, modifier ou supprimer un critère</b> : section « Gérer les critères du bloc 5 » en bas de cet écran.`
+    `Dans un scénario / une PFMP, la <b>date exportée</b> est la date du scénario ou la date de fin de PFMP (ou la date du jour si elle n'est pas renseignée) ; dans l'onglet Attitudes, c'est la date choisie.`,
+    `Pour <b>ajouter, modifier ou supprimer un critère</b> : section « Gérer les critères du bloc 5 » en bas de l'onglet Attitudes.`
   ]));
   h += aideSection('6. Transmettre les notes au classeur Excel', aideEtapes([
     `Dans l'application, cliquez sur <b>« 📋 Classeur »</b> (sur le scénario ou la PFMP) ou sur <b>« 📋 Copier les attitudes pour le classeur »</b> (onglet Attitudes). Un message confirme le nombre de lignes copiées.`,
+    `L'export d'un <b>scénario ou d'une PFMP inclut automatiquement les compétences, les attitudes et l'appréciation</b> de cette période : un seul bouton suffit.`,
     `Ouvrez le classeur Excel <b>Suivi_competences_BACPRO_Logistique.xlsx</b> et allez sur la feuille <b>Données</b>.`,
     `Cliquez sur la <b>case A2</b> (juste sous le mot « Élève »), puis faites <b>Ctrl+V</b> (ou clic droit → Coller).`,
     `Les colonnes grisées (Code, Compétence, Bloc) se remplissent <b>automatiquement</b> : ne les modifiez pas.`,
@@ -1247,6 +1282,40 @@ function attNiv(el){
   if(desc) desc.textContent = (n && a) ? (a['n'+n]||'') : '';
 }
 
+// ----- Saisie des attitudes directement dans les scenarios et les PFMP -----
+// Meme enregistrement que l'onglet Attitudes : cle = (eleve, periode, code),
+// avec la periode calculee par appPeriode() pour que l'export classeur les inclue.
+function attDateSource(s, sourceType){
+  const d = sourceType==='stage' ? (s.fin || s.debut) : s.date;
+  return d || new Date().toISOString().slice(0,10);
+}
+function attDateFr(iso){
+  return iso ? iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4) : '';
+}
+function attSelectHtml(eleveId, periode, code, date, descId){
+  const n = attGet(eleveId, periode, code);
+  let h = `<select class="niv niv${n}" data-chg="gridAttNiv" data-eleve="${eleveId}" data-periode="${esc(periode)}" data-date="${esc(date)}" data-code="${esc(code)}"${descId?` data-desc="${descId}"`:''}>`;
+  h += `<option value="" ${n===''?'selected':''}>-</option>`;
+  NIVEAUX_ATT.forEach((lb,i)=>{ h += `<option value="${i+1}" ${+n===i+1?'selected':''}>${esc(lb)}</option>`; });
+  return h+'</select>';
+}
+function attDescTableHtml(){
+  return `<details style="margin:10px 0"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">📖 Descripteurs des niveaux (cliquez pour afficher et vous aider à noter)</summary>
+    <div style="overflow:auto"><table style="margin-top:8px"><tr><th>Critère</th>${NIVEAUX_ATT.map(lb=>`<th>${esc(lb)}</th>`).join('')}</tr>
+    ${attItems().map(a=>`<tr><td><b>[${esc(a.code)}]</b> ${esc(a.titre)}</td>${[1,2,3,4].map(n=>`<td style="font-size:12px;color:var(--muted);min-width:180px">${esc(a['n'+n]||'')}</td>`).join('')}</tr>`).join('')}
+    </table></div></details>`;
+}
+function gridAttNiv(el){
+  const n = el.value==='' ? null : +el.value;
+  attSet(el.dataset.eleve, el.dataset.periode, el.dataset.code, n, el.dataset.date);
+  el.className = 'niv niv' + (el.value||'');
+  if(el.dataset.desc){
+    const a = attItems().find(x=>x.code===el.dataset.code);
+    const desc = document.getElementById(el.dataset.desc);
+    if(desc) desc.textContent = (n && a) ? (a['n'+n]||'') : '';
+  }
+}
+
 function renderAttitudes(){
   const items = attItems();
   if(!attEleve && state.eleves.length) attEleve = state.eleves[0].id;
@@ -1254,8 +1323,10 @@ function renderAttitudes(){
     `<option value="${e.id}" ${e.id===attEleve?'selected':''}>${esc(e.nom)} ${esc(e.prenom)}</option>`).join('');
   const perOpts = ATT_PERIODES.map(p=>`<option ${p===attPeriode?'selected':''}>${esc(p)}</option>`).join('');
   let h = `<div class="card"><h2>Attitudes professionnelles (bloc 5) — notes de 1 à 4</h2>
-    <p style="font-size:12.5px;color:var(--muted)">Les attitudes se notent <b>ici</b> et non dans les grilles de compétences
-    (échelle 0-3). Choisissez l'élève et la période, puis le niveau de chaque critère : le descripteur correspondant s'affiche.
+    <p style="font-size:12.5px;color:var(--muted)">Vous pouvez saisir les attitudes <b>ici</b>, ou <b>directement dans chaque scénario et chaque PFMP</b>
+    (section « 🌟 Attitudes professionnelles ») : c'est le <b>même enregistrement</b>, une note saisie à un endroit apparaît partout.
+    Les attitudes ne se notent pas dans les grilles de compétences (échelle 0-3 inadaptée) : elles utilisent l'échelle 1-4 ci-dessous.
+    Choisissez l'élève et la période, puis le niveau de chaque critère : le descripteur correspondant s'affiche.
     Les notes sont enregistrées automatiquement.</p>
     <div class="row">
       <div style="flex:2"><label>Élève</label><select id="att_eleve" data-chg="attCtx">${eleveOpts}</select></div>
