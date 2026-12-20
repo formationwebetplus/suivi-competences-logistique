@@ -40,6 +40,15 @@ Points d'attention :
 - ne pas écraser les colonnes G à K de la feuille `Données` (formules automatiques) ;
 - un code non reconnu ou une ligne en doublon est signalé en rouge.
 
+## Appréciations (professeur / tuteur)
+
+- **Scénarios** : dans la grille observable, une zone **« 💬 Appréciations du professeur »** permet de rédiger
+  un commentaire **par élève** pour justifier son positionnement.
+- **PFMP** : en bas de la fiche, une zone **« 💬 Appréciation du tuteur de l'entreprise »** (avec le nom du tuteur).
+- Enregistrement automatique. À l'export, le commentaire est placé dans la **colonne Commentaire** du classeur,
+  et apparaît dans le **rapport de l'élève** (colonne Commentaire) pour la période concernée.
+- Une appréciation rédigée sans note associée est tout de même exportée (ligne avec code et note vides).
+
 ## Attitudes professionnelles (bloc 5)
 
 - **10 critères** notés de **1 (Insuffisant) à 4 (Excellent)**, codes `C5.1.1` à `C5.1.10` :

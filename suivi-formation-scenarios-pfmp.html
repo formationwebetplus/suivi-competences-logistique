@@ -194,7 +194,7 @@ tr[data-act]:hover{background:#fff4e8}
 
 // ---------- État & persistance ----------
 const LS_KEY = 'suivi_logistique_v1';
-let state = { eleves: [], scenarios: [], stages: [], evaluations: [], attitudes: [], bloc5: null };
+let state = { eleves: [], scenarios: [], stages: [], evaluations: [], attitudes: [], appreciations: [], bloc5: null };
 function loadState(){ try{ const s = localStorage.getItem(LS_KEY); if(s) state = JSON.parse(s);}catch(e){} }
 function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -308,7 +308,7 @@ document.addEventListener('click', ev=>{
   else if(act==='attReset'){ attReset(); }
   else if(act==='attCancel'){ attEditCode = null; render(); }
   else if(act==='importBtn'){ document.getElementById('imp').click(); }
-  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[],attitudes:[],bloc5:null}; reloadBloc5(); saveState(); render(); }); }
+  else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[],attitudes:[],appreciations:[],bloc5:null}; reloadBloc5(); saveState(); render(); }); }
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
   else if(act==='confirmNo'){ hideConfirm(); }
 });
@@ -318,6 +318,8 @@ document.addEventListener('change', ev=>{
   const k = el.dataset.chg;
   if(k==='gridNiv'){ gridNiv(el, el.dataset.eleve, el.dataset.src, el.dataset.code); }
   else if(k==='attNiv'){ attNiv(el); }
+  else if(k==='appScenario'){ appSet(el.dataset.eleve, el.dataset.src, 'scenario', el.value); }
+  else if(k==='appStage'){ const st = state.stages.find(x=>x.id===el.dataset.src); if(st) appSet(st.eleveId, el.dataset.src, 'stage', el.value); }
   else if(k==='attCtx'){
     attEleve = document.getElementById('att_eleve').value;
     attPeriode = document.getElementById('att_periode').value;
@@ -551,6 +553,12 @@ function renderScenarioGrid(){
     h += `</tr>`;
   });
   h += `</table><p style="font-size:11.5px;color:var(--muted);margin-top:8px">Chaque positionnement alimente automatiquement le suivi de compétences de l'élève (calcul par moyenne des évaluations).</p></div>`;
+  h += `<div class="card"><h3>💬 Appréciations du professeur</h3>
+    <p style="font-size:12.5px;color:var(--muted)">Un commentaire par élève pour justifier son positionnement sur ce scénario.
+    Il est exporté dans la colonne <b>Commentaire</b> du classeur Excel. Enregistrement automatique.</p>
+    <div class="row">${eleves.map(e=>`<div style="flex:1;min-width:230px"><label>${esc(e.prenom)} ${esc(e.nom)}</label>
+      <textarea rows="3" data-chg="appScenario" data-eleve="${e.id}" data-src="${s.id}"
+        placeholder="Appréciation du professeur pour ${esc(e.prenom)}…">${esc(appGet(e.id, s.id, 'scenario'))}</textarea></div>`).join('')}</div></div>`;
   app.innerHTML = h;
 }
 function gridNiv(sel, eleveId, sourceId, code){
@@ -668,6 +676,11 @@ function renderStageEval(){
     h += `</select></td><td style="color:var(--muted);font-size:12px">${esc(det)}</td></tr>`;
   });
   h += `</table></div>`;
+  h += `<div class="card"><h3>💬 Appréciation du tuteur de l'entreprise${s.tuteur?' — '+esc(s.tuteur):''}</h3>
+    <p style="font-size:12.5px;color:var(--muted)">Commentaire rédigée par le tuteur pour justifier le positionnement de ${esc(eleveNom(s.eleveId))} sur cette PFMP.
+    Il est exporté dans la colonne <b>Commentaire</b> du classeur Excel. Enregistrement automatique.</p>
+    <textarea rows="4" data-chg="appStage" data-src="${s.id}"
+      placeholder="Appréciation du tuteur de l'entreprise…">${esc(appGet(s.eleveId, s.id, 'stage'))}</textarea></div>`;
   app.innerHTML = h;
 }
 function stageNiv(sel, sourceId, code){
@@ -967,6 +980,27 @@ function attReset(){
   });
 }
 
+
+// ==================== APPRÉCIATIONS (professeur / tuteur) ====================
+function appGet(eleveId, sourceId, sourceType){
+  const a = (state.appreciations||[]).find(x=>x.eleveId===eleveId && x.sourceId===sourceId && x.sourceType===sourceType);
+  return a ? a.texte : '';
+}
+function appSet(eleveId, sourceId, sourceType, texte){
+  if(!state.appreciations) state.appreciations = [];
+  const ex = state.appreciations.find(x=>x.eleveId===eleveId && x.sourceId===sourceId && x.sourceType===sourceType);
+  if(!texte || !texte.trim()){ if(ex) state.appreciations.splice(state.appreciations.indexOf(ex),1); }
+  else if(ex){ ex.texte = texte; ex.date = new Date().toISOString().slice(0,10); }
+  else state.appreciations.push({id:uid(), eleveId, sourceId, sourceType, texte, date:new Date().toISOString().slice(0,10)});
+  saveState();
+}
+function appPeriode(sourceId, sourceType){
+  const s = source(sourceId, sourceType);
+  if(sourceType==='stage') return 'PFMP ' + (s && s.num ? String(s.num).trim() : '?');
+  const idx = state.scenarios.findIndex(x=>x.id===sourceId);
+  return 'Scénario ' + (idx+1);
+}
+
 function attitudeRows(filterFn){
   return state.attitudes.filter(filterFn || (()=>true)).map(a=>{
     const e = eleve(a.eleveId); if(!e) return null;
@@ -1011,22 +1045,27 @@ function exportClasseur(sourceId, sourceType){
   let periodeFiltre = null;
   if(sourceId){
     evals = evals.filter(v=>v.sourceId===sourceId && v.sourceType===sourceType);
-    const s = source(sourceId, sourceType);
-    if(sourceType==='stage'){ periodeFiltre = 'PFMP ' + (s && s.num ? String(s.num).trim() : '?'); }
-    else { const idx = state.scenarios.findIndex(x=>x.id===sourceId); periodeFiltre = 'Scénario ' + (idx+1); }
+    periodeFiltre = appPeriode(sourceId, sourceType);
   }
   const rows = evals.map(v=>{
     const e = eleve(v.eleveId); if(!e) return null;
-    const s = source(v.sourceId, v.sourceType);
-    let periode = '';
-    if(v.sourceType==='stage'){ periode = 'PFMP ' + (s && s.num ? String(s.num).trim() : '?'); }
-    else { const idx = state.scenarios.findIndex(x=>x.id===v.sourceId); periode = 'Scénario ' + (idx+1); }
     const d = v.date ? v.date.slice(8,10)+'/'+v.date.slice(5,7)+'/'+v.date.slice(0,4) : '';
     const nom = (e.nom+' '+e.prenom).trim();
-    return [nom, periode, d, v.code, v.niveau, ''].join('\t');
+    const commentaire = appGet(v.eleveId, v.sourceId, v.sourceType);
+    return [nom, appPeriode(v.sourceId, v.sourceType), d, v.code, v.niveau, commentaire].join('\t');
   }).filter(Boolean);
   const attRows = attitudeRows(a=>!periodeFiltre || a.periode===periodeFiltre);
-  const all = rows.concat(attRows);
+  // appréciations sans évaluation associée : exportées avec code et note vides
+  const appRows = (state.appreciations||[]).filter(a=>{
+    const inFilter = !sourceId || (a.sourceId===sourceId && a.sourceType===sourceType);
+    const hasEval = state.evaluations.some(v=>v.eleveId===a.eleveId && v.sourceId===a.sourceId && v.sourceType===a.sourceType);
+    return inFilter && !hasEval;
+  }).map(a=>{
+    const e = eleve(a.eleveId); if(!e) return null;
+    const d = a.date ? a.date.slice(8,10)+'/'+a.date.slice(5,7)+'/'+a.date.slice(0,4) : '';
+    return [(e.nom+' '+e.prenom).trim(), appPeriode(a.sourceId, a.sourceType), d, '', '', a.texte].join('\t');
+  }).filter(Boolean);
+  const all = rows.concat(attRows).concat(appRows);
   if(!all.length){ alert('Aucune évaluation à exporter ici. Commencez par noter des compétences ou des attitudes.'); return; }
   copyTsv(all.join('\r\n'), all.length+' ligne(s) copiée(s)');
 }
@@ -1042,7 +1081,7 @@ function importJSON(inp){
   const r = new FileReader();
   r.onload = ()=>{ try{ const d = JSON.parse(r.result);
     if(!d.eleves) throw 0;
-    state = {eleves:d.eleves||[],scenarios:d.scenarios||[],stages:d.stages||[],evaluations:d.evaluations||[],attitudes:d.attitudes||[],bloc5:d.bloc5===undefined?null:d.bloc5}; reloadBloc5();
+    state = {eleves:d.eleves||[],scenarios:d.scenarios||[],stages:d.stages||[],evaluations:d.evaluations||[],attitudes:d.attitudes||[],appreciations:d.appreciations||[],bloc5:d.bloc5===undefined?null:d.bloc5}; reloadBloc5();
     saveState(); render();
   }catch(e){ alert('Fichier JSON invalide.'); } };
   r.readAsText(f);
@@ -1051,6 +1090,7 @@ function importJSON(inp){
 // ---------- init ----------
 loadState();
 if(!state.attitudes) state.attitudes = [];
+if(!state.appreciations) state.appreciations = [];
 if(state.bloc5 === undefined) state.bloc5 = null;
 reloadBloc5();
 if(!state.eleves.length){
