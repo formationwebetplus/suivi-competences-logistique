@@ -4,62 +4,83 @@
 
 1. Téléchargez les **deux** fichiers de ce dépôt (bouton *Code → Download ZIP*, ou cliquez sur chaque
    fichier puis sur l'icône ⬇ *Download raw file*).
-2. **Supprimez les anciennes copies** de ces fichiers sur votre ordinateur pour ne pas rouvrir une ancienne version.
-3. Ouvrez le fichier HTML dans votre navigateur pour saisir scénarios / PFMP et notes.
-4. Dans le HTML : **Données → 📋 Copier pour le classeur de suivi**, puis dans Excel :
-   feuille **Données**, case **A2**, **Ctrl+V**.
+2. **Supprimez les anciennes copies** sur votre ordinateur pour ne pas rouvrir une ancienne version.
+3. Ouvrez le fichier **HTML** dans votre navigateur : saisissez compétences (scénarios / PFMP) et
+   **attitudes** (onglet *Attitudes*).
+4. Cliquez sur **📋 Classeur** (sur le scénario / la PFMP) ou **📋 Copier les attitudes pour le classeur**,
+   puis dans Excel : feuille **Données**, case **A2**, **Ctrl+V**.
 
-**Comment vérifier que vous avez le bon classeur ?** Ouvrez la feuille `Données` : la ligne 1 doit être
-`Élève | Période | Date | Compétence (code OU libellé…) | Note (0-3) | Commentaire | Code (auto) | Compétence (auto) | Bloc (auto)`.
-Si vous voyez à la place `Indicateur (choisir dans la liste…)` puis `Code (automatique)` en colonnes E et F,
-c'est **l'ancien classeur** : retéléchargez celui-ci. La feuille `Referentiel` doit contenir **61 compétences** (6 blocs).
+**Comment vérifier que vous avez les bons fichiers ?**
+- Classeur, feuille `Données`, ligne 1 :
+  `Élève | Période | Date | Compétence / attitude (code OU libellé…) | Note | Commentaire | Code (auto) | …`
+  et feuille `Referentiel` = **70 compétences** (6 blocs, dont 10 attitudes dans le bloc 5).
+- HTML : l'onglet **Attitudes** doit apparaître dans la barre de navigation, et le bouton **📋 Classeur**
+  sur chaque scénario / PFMP.
 
-Deux outils complémentaires qui partagent **le même référentiel de compétences** (61 compétences,
-6 blocs) :
+Deux outils complémentaires qui partagent **le même référentiel** (70 éléments, 6 blocs) :
 
 | Fichier | Rôle |
 |---|---|
-| [`suivi-formation-scenarios-pfmp.html`](suivi-formation-scenarios-pfmp.html) | Application de saisie (à ouvrir dans un navigateur) : élèves, scénarios de classe, PFMP, évaluations des compétences. Données sauvegardées dans le navigateur. |
+| [`suivi-formation-scenarios-pfmp.html`](suivi-formation-scenarios-pfmp.html) | Application de saisie (navigateur) : élèves, scénarios, PFMP, compétences **et attitudes professionnelles**. Gestion des critères du bloc 5. Données sauvegardées dans le navigateur (export JSON régulier recommandé). |
 | [`Suivi_competences_BACPRO_Logistique.xlsx`](Suivi_competences_BACPRO_Logistique.xlsx) | Classeur Excel de suivi : tableau de bord, onglets par élève, rapports imprimables. **Aucune macro.** |
 
 ## Chaîne de travail : saisie HTML → copier-coller → Excel
 
-1. **Saisir** dans l'application HTML (onglet *Données* : export JSON régulier pour sauvegarde).
-2. Dans l'onglet **Données** de l'application, cliquer sur **« 📋 Copier pour le classeur de suivi »**.
-   Les évaluations sont copiées au format `Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire`.
-3. Dans le classeur Excel, feuille **Données**, cliquer en case **A2** puis **Ctrl+V**.
-4. Les colonnes calculées (code, compétence, bloc) se remplissent seules : **onglets élèves,
-   rapports et tableau de bord se mettent à jour automatiquement**.
+1. **Compétences** : grille observable des scénarios / fiches PFMP → bouton **📋 Classeur**.
+2. **Attitudes** : onglet **Attitudes** (élève + période + note de 1 à 4, descripteur affiché) →
+   bouton **📋 Copier les attitudes pour le classeur**.
+3. Dans Excel, feuille **Données**, case **A2** → **Ctrl+V**. Format collé :
+   `Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire`.
+4. Les colonnes grisées (code, compétence, bloc) se calculent seules : **onglets élèves, rapports et
+   tableau de bord se mettent à jour automatiquement**.
 
 Points d'attention :
 - les **noms des élèves** doivent être identiques dans les deux outils (NOM puis prénom, cf. feuille `Liste`) ;
-- la période exportée est **« PFMP N »** (numéro de la PFMP) ou **« Scénario N »** (position du scénario
-  dans la liste de l'application) — ajuster la colonne B si nécessaire (liste déroulante) ;
-- ne pas écrasez les colonnes G à K de la feuille `Données` (formules automatiques) ;
+- périodes exportées : **« PFMP N »**, **« Scénario N »** (position dans la liste) ou **« Bilan formation »** ;
+- ne pas écraser les colonnes G à K de la feuille `Données` (formules automatiques) ;
 - un code non reconnu ou une ligne en doublon est signalé en rouge.
+
+## Attitudes professionnelles (bloc 5)
+
+- **10 critères** notés de **1 (Insuffisant) à 4 (Excellent)**, codes `C5.1.1` à `C5.1.10` :
+  intérêt pour le travail, autonomie et initiative, qualité et rigueur, activité et priorités,
+  compréhension des procédures, organisation et méthode, communication et sociabilité,
+  comportement et savoir-être, ponctualité et assiduité, respect des consignes de sécurité.
+- **HTML** : onglet **Attitudes** pour la saisie, et section **« Gérer les critères du bloc 5 »**
+  pour **ajouter / modifier / supprimer** des critères (codes attribués automatiquement) ou rétablir
+  les valeurs par défaut.
+- **Excel** : feuille `Attitudes` = grille complète avec les descripteurs de chaque niveau ;
+  bloc 5 en **violet** dans les rapports et synthèses, **progression calculée sur 4**.
+  Les moyennes globales sont calculées **hors attitudes** pour ne pas mélanger les deux barèmes.
+- Les attitudes ne sont pas proposées dans les grilles de compétences (barème 0-3) : elles se notent
+  dans l'onglet dédié. L'export d'un scénario / d'une PFMP inclut automatiquement les attitudes
+  saisies pour la même période.
 
 ## Contenu du classeur (22 feuilles)
 
 | Feuille | Rôle |
 |---|---|
-| **Tableau de bord** | Sélecteur d'élève : progression par bloc (6 blocs) avec barres de progression, graphique, répartition des niveaux. Vue classe comparative avec accès direct aux onglets élèves. |
+| **Tableau de bord** | Sélecteur d'élève : progression par bloc avec barres de progression, graphique, répartition des niveaux. Vue classe comparative avec accès direct aux onglets élèves. |
 | **Mode d'emploi** | Instructions détaillées (import HTML et saisie manuelle). |
-| **Liste** | Paramètres : élèves, périodes (Scénario 1-8, PFMP 1-6), échelle 0 = Novice → 3 = Expertise. |
+| **Liste** | Paramètres : élèves, périodes (Scénario 1-8, PFMP 1-6, Bilan formation), échelle compétences 0-3 et échelle attitudes 1-4. |
 | **Données** | Saisie / collage des évaluations. Colonnes A-F à remplir, G-K calculées automatiquement. |
-| **Referentiel** | Les 61 compétences des 6 blocs (alignées sur l'application HTML), avec indicateurs et descripteurs Novice → Expertise. |
-| **Attitudes** | Libellés de la grille des attitudes professionnelles. |
-| **16 onglets élèves** | Synthèse par bloc + graphique, rapport détaillé filtrable par période (cellule **C4**), attitudes professionnelles (PFMP 1 à 6 + bilan, score moyen), appréciation générale. |
+| **Referentiel** | Les 70 éléments des 6 blocs, avec barème, indicateurs et descripteurs de chaque niveau. |
+| **Attitudes** | Grille de référence des 10 critères avec les descripteurs des 4 niveaux. |
+| **16 onglets élèves** | Synthèse par bloc + graphique, rapport détaillé filtrable par période (cellule **C4**), bloc attitudes en violet, appréciation générale. |
 
 ## Impression des rapports par élève et par date
 
-Onglet élève → choisir la période en **C4** (`Scénario 3`, `PFMP 2`, … ou `Toutes (dernière note)`) →
-`Ctrl+P`. Zone d'impression, paysage, ajustement à la page et pagination sont pré-reglés.
+Onglet élève → choisir la période en **C4** (`Scénario 3`, `PFMP 2`, `Bilan formation`, … ou
+`Toutes (dernière note)`) → `Ctrl+P`. Zone d'impression, paysage, ajustement à la page et pagination
+sont pré-reglés.
 
 ## Notes techniques
 
 - Classeur généré par script Python (`openpyxl`), sans macro VBA : compatible Excel et LibreOffice.
-- Validé par recalcul automatisé (`formulas`) : saisie par code ou par libellé, tolérance à la casse
-  des noms, filtrage par période, détection des codes inconnus, et **test d'intégration complet**
-  du copier-coller produit par l'application HTML.
-- Fonction d'export HTML testée avec Node.js (format TSV conforme).
+- Validé par recalcul automatisé (`formulas`) : compétences et attitudes, barèmes 0-3 et 1-4,
+  filtrage par période (y compris Bilan formation), globales hors attitudes, détection des codes inconnus.
+- Application HTML testée avec Node.js + jsdom : saisie des attitudes, ajout / modification /
+  suppression des critères du bloc 5, exports par scénario / PFMP / global, persistance après réouverture.
+- **Test d'intégration complet** : le texte produit par les boutons du HTML est collé dans le classeur
+  puis recalculé — notes, niveaux et progressions conformes.
 - Capacité de saisie pré-formatée : 1 000 lignes dans `Données` (extensible en recopiant les formules).
