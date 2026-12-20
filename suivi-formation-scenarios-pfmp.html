@@ -85,6 +85,7 @@ tr[data-act]:hover{background:#fff4e8}
 <header>
   <h1>Suivi de formation - Bac Pro Métiers de la logistique</h1>
   <span class="sub">Scénarios en classe & PFMP / stages · progression par compétences</span>
+  <span class="save-status" style="margin-left:auto;font-size:12px;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:6px;white-space:nowrap">💾 Sauvegarde automatique active</span>
 </header>
 <nav>
   <button data-tab="eleves" data-act="tab" class="active">Élèves</button>
@@ -196,7 +197,23 @@ tr[data-act]:hover{background:#fff4e8}
 const LS_KEY = 'suivi_logistique_v1';
 let state = { eleves: [], scenarios: [], stages: [], evaluations: [], attitudes: [], appreciations: [], bloc5: null };
 function loadState(){ try{ const s = localStorage.getItem(LS_KEY); if(s) state = JSON.parse(s);}catch(e){} }
-function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+function saveState(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
+    const d = new Date();
+    document.querySelectorAll('.save-status').forEach(el=>{
+      el.textContent = '💾 Enregistré à ' + d.toLocaleTimeString('fr-FR');
+    });
+  }catch(e){}
+}
+function saveNow(){
+  saveState();
+  classeurToast('💾 Modifications enregistrées ✓');
+}
+function saveButtonHtml(){
+  return `<button class="btn" data-act="saveNow">💾 Enregistrer les modifications</button>
+    <span class="save-status" style="font-size:12px;color:var(--muted)">💾 Sauvegarde automatique active</span>`;
+}
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 const PALIERS = ['0 - Novice','1 - Fonctionnel','2 - Maîtrise','3 - Expertise'];
 const PAL_COLEUR = ['#e07878','#d9a13b','#3fa96f','#4f7fd9'];
@@ -302,6 +319,7 @@ document.addEventListener('click', ev=>{
   else if(act==='export') exportJSON();
   else if(act==='exportClasseur'){ exportClasseur(el.dataset.id, el.dataset.type); }
   else if(act==='exportAttitudes'){ exportAttitudes(); }
+  else if(act==='saveNow'){ saveNow(); }
   else if(act==='attEdit'){ attEditCode = el.dataset.code; render(); }
   else if(act==='attSave'){ attSave(); }
   else if(act==='attDel'){ attDel(el.dataset.code); }
@@ -531,6 +549,7 @@ function renderScenarioGrid(){
     <div style="display:flex;gap:8px">
       <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="scenario">📋 Copier pour le classeur</button>
       <button class="btn ghost" data-act="editScenario" data-id="${s.id}">✏️ Modifier le scénario</button>
+      <button class="btn" data-act="saveNow">💾 Enregistrer</button>
       <button class="btn ghost" data-act="backSc">← Retour</button>
     </div></div>
     <p style="color:var(--muted);font-size:13px;margin-top:6px">${esc(s.classe)} ${s.date?('· '+esc(s.date)):''} ${esc(s.desc)}</p></div>`;
@@ -558,7 +577,10 @@ function renderScenarioGrid(){
     Il est exporté dans la colonne <b>Commentaire</b> du classeur Excel. Enregistrement automatique.</p>
     <div class="row">${eleves.map(e=>`<div style="flex:1;min-width:230px"><label>${esc(e.prenom)} ${esc(e.nom)}</label>
       <textarea rows="3" data-chg="appScenario" data-eleve="${e.id}" data-src="${s.id}"
-        placeholder="Appréciation du professeur pour ${esc(e.prenom)}…">${esc(appGet(e.id, s.id, 'scenario'))}</textarea></div>`).join('')}</div></div>`;
+        placeholder="Appréciation du professeur pour ${esc(e.prenom)}…">${esc(appGet(e.id, s.id, 'scenario'))}</textarea></div>`).join('')}</div>
+    <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
+      <span style="font-size:12px;color:var(--muted)">Les appréciations s'enregistrent aussi automatiquement.</span>
+    </div></div>`;
   app.innerHTML = h;
 }
 function gridNiv(sel, eleveId, sourceId, code){
@@ -661,6 +683,7 @@ function renderStageEval(){
     <div style="display:flex;gap:8px">
       <button class="btn ghost" data-act="exportClasseur" data-id="${s.id}" data-type="stage">📋 Copier pour le classeur</button>
       <button class="btn ghost" data-act="editStage" data-id="${s.id}">✏️ Modifier la période</button>
+      <button class="btn" data-act="saveNow">💾 Enregistrer</button>
       <button class="btn ghost" data-act="backSt">← Retour</button>
     </div></div>
     <p style="color:var(--muted);font-size:13px;margin-top:6px">${esc(s.org)} ${s.tuteur?('· Tuteur : '+esc(s.tuteur)):''} ${s.debut?('· du '+esc(s.debut)+' au '+esc(s.fin)):''}</p></div>
@@ -680,7 +703,10 @@ function renderStageEval(){
     <p style="font-size:12.5px;color:var(--muted)">Commentaire rédigée par le tuteur pour justifier le positionnement de ${esc(eleveNom(s.eleveId))} sur cette PFMP.
     Il est exporté dans la colonne <b>Commentaire</b> du classeur Excel. Enregistrement automatique.</p>
     <textarea rows="4" data-chg="appStage" data-src="${s.id}"
-      placeholder="Appréciation du tuteur de l'entreprise…">${esc(appGet(s.eleveId, s.id, 'stage'))}</textarea></div>`;
+      placeholder="Appréciation du tuteur de l'entreprise…">${esc(appGet(s.eleveId, s.id, 'stage'))}</textarea>
+    <div class="row" style="margin-top:10px;align-items:center">${saveButtonHtml()}
+      <span style="font-size:12px;color:var(--muted)">L'appréciation s'enregistre aussi automatiquement.</span>
+    </div></div>`;
   app.innerHTML = h;
 }
 function stageNiv(sel, sourceId, code){
@@ -910,6 +936,9 @@ function renderAttitudes(){
       <div style="flex:2"><label>Élève</label><select id="att_eleve" data-chg="attCtx">${eleveOpts}</select></div>
       <div style="flex:2"><label>Période</label><select id="att_periode" data-chg="attCtx">${perOpts}</select></div>
       <div><label>Date</label><input type="date" id="att_date" value="${attDate}" data-chg="attCtx"></div>
+    </div>
+    <div class="row" style="margin-top:12px;align-items:center">${saveButtonHtml()}
+      <span style="font-size:12px;color:var(--muted)">Les notes s'enregistrent aussi <b>automatiquement</b> à chaque changement ; ce bouton force une sauvegarde et la confirme.</span>
     </div></div>`;
   h += `<div class="card"><table><tr><th style="min-width:220px">Critère</th><th style="width:180px">Niveau</th><th>Descripteur du niveau choisi</th></tr>`;
   items.forEach(a=>{
@@ -922,6 +951,7 @@ function renderAttitudes(){
       <td style="font-size:12px;color:var(--muted)" id="attdesc_${esc(a.code)}">${esc(n?(a['n'+n]||''):'')}</td></tr>`;
   });
   h += `</table><div class="row" style="margin-top:12px;align-items:center">
+      ${saveButtonHtml()}
       <button class="btn" data-act="exportAttitudes">📋 Copier les attitudes pour le classeur</button>
       <span style="font-size:12px;color:var(--muted)">Exporte les attitudes de l'élève et de la période affichés.
       Dans Excel : feuille <b>Données</b>, case <b>A2</b>, puis <b>Ctrl+V</b>.</span>
