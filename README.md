@@ -104,8 +104,11 @@ Ces améliorations sont en **lecture seule** : **l'export vers Excel est stricte
 - **Liste « Période » modifiable** : dans l'onglet Attitudes, elle se remplit **automatiquement** avec vos
   scénarios et PFMP (avec leur intitulé, regroupés par catégorie), conserve les périodes de base
   (PFMP 1-6, Scénario 1-8, Bilan formation) et les périodes déjà utilisées. La carte **« Gérer les périodes »**
-  permet d'**ajouter ou retirer vos propres périodes** (une période avec des notes saisies ne peut pas être
-  retirée). Une période personnalisée est exportée vers Excel avec ce nom : ajoutez-la aussi dans la feuille
+  permet d'**ajouter**, de **renommer** (bouton **✏️ Modifier le nom**) et de **retirer** vos propres périodes :
+  lors d'un renommage, les notes déjà saisies sont **transférées automatiquement** vers le nouveau nom
+  (avec confirmation), et une période avec des notes ne peut pas être retirée. Pour renommer un scénario ou
+  une PFMP, modifiez son titre ou son numéro dans l'onglet dédié : la liste se met à jour toute seule.
+  Une période personnalisée est exportée vers Excel avec ce nom : ajoutez-la aussi dans la feuille
   `Liste` du classeur si vous voulez filtrer les rapports par cette période.
   Et section **« Gérer les critères du bloc 5 »** (onglet Attitudes) pour **ajouter / modifier / supprimer**
   des critères (codes attribués automatiquement) ou rétablir les valeurs par défaut.
@@ -161,6 +164,9 @@ sont pré-reglés.
 - Liste « Période » de l'onglet Attitudes testée avec jsdom (30 contrôles) : périodes automatiques avec
   intitulés, regroupement par catégorie, ajout / retrait de périodes personnalisées, refus des doublons et
   des suppressions de périodes utilisées, export avec période personnalisée, persistance.
+- Renommage des périodes testé avec jsdom (29 contrôles) : bouton Modifier, édition en ligne, annulation,
+  refus des noms vides et des doublons, **transfert des notes vers le nouveau nom** avec confirmation,
+  renommage sans notes appliqué directement, notes retrouvées après renommage.
 - **Test d'intégration complet** : le texte produit par les boutons du HTML est collé dans le classeur
   puis recalculé — notes, niveaux et progressions conformes.
 - Capacité de saisie pré-formatée : 1 000 lignes dans `Données` (extensible en recopiant les formules).

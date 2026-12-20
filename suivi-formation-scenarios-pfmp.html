@@ -333,6 +333,9 @@ document.addEventListener('click', ev=>{
   else if(act==='attCancel'){ attEditCode = null; render(); }
   else if(act==='attPeriodeAdd'){ attPeriodeAdd(); }
   else if(act==='attPeriodeDel'){ attPeriodeDel(el.dataset.periode); }
+  else if(act==='attPeriodeEdit'){ attPeriodeEditOld = el.dataset.periode; render(); }
+  else if(act==='attPeriodeRenameSave'){ attPeriodeRenameSave(el.dataset.periode); }
+  else if(act==='attPeriodeRenameCancel'){ attPeriodeEditOld = ''; render(); }
   else if(act==='importBtn'){ document.getElementById('imp').click(); }
   else if(act==='reset'){ showConfirm('Voulez-vous vraiment tout effacer (élèves, scénarios, PFMP, évaluations) ?', ()=>{ state={eleves:[],scenarios:[],stages:[],evaluations:[],attitudes:[],appreciations:[],bloc5:null,periodesPerso:[]}; reloadBloc5(); saveState(); render(); }); }
   else if(act==='confirmYes'){ const cb=confirmCb; hideConfirm(); if(cb) cb(); }
@@ -913,7 +916,7 @@ function renderAide(){
   h += aideSection('5. Saisir les attitudes professionnelles', aideEtapes([
     `<b>Au plus simple</b> : ouvrez le scénario ou la PFMP et descendez jusqu'à la section <b>« 🌟 Attitudes professionnelles »</b> — les compétences, les appréciations et les attitudes sont ainsi réunies au même endroit.`,
     `<b>Ou bien</b> onglet <b>Attitudes</b> : choisissez l'<b>élève</b>, la <b>période</b> (PFMP, scénario ou Bilan formation) et la date.`,
-    `La liste <b>« Période » se remplit toute seule</b> avec vos scénarios et vos PFMP (avec leur intitulé). Pour <b>ajouter ou retirer vos propres périodes</b>, utilisez la carte <b>« Gérer les périodes »</b> en bas de l'onglet Attitudes.`,
+    `La liste <b>« Période » se remplit toute seule</b> avec vos scénarios et vos PFMP (avec leur intitulé). Pour <b>ajouter, modifier le nom ou retirer vos propres périodes</b>, utilisez la carte <b>« Gérer les périodes »</b> en bas de l'onglet Attitudes : le bouton <b>✏️ Modifier le nom</b> transfert automatiquement les notes déjà saisies vers le nouveau nom.`,
     `<b>C'est le même enregistrement dans les deux endroits</b> : une note saisie dans un scénario apparaît dans l'onglet Attitudes, et inversement. Choisissez l'endroit qui vous convient.`,
     `Pour chaque critère, choisissez un niveau de <b>1 (Insuffisant) à 4 (Excellent)</b> : le descripteur correspondant s'affiche pour vous aider à décider (bouton « 📖 Descripteurs des niveaux » dans les scénarios et PFMP).`,
     `Les attitudes ne se notent <b>pas</b> dans les grilles de compétences (qui utilisent l'échelle 0-3).`,
@@ -1292,6 +1295,25 @@ function attPeriodeDel(p){
     saveState(); render();
   });
 }
+let attPeriodeEditOld = '';
+function attPeriodeRenameSave(oldName){
+  const inp = document.getElementById('att_rename_periode');
+  const v = (inp ? inp.value : '').trim();
+  if(!v) return alert('Saisissez un nouveau nom pour la période.');
+  if(v === oldName){ attPeriodeEditOld = ''; render(); return; }
+  if(attPeriodesList().some(p=>p.value!==oldName && p.value.toLowerCase()===v.toLowerCase()))
+    return alert('« ' + v + ' » existe déjà dans la liste.');
+  const nb = (state.attitudes||[]).filter(a=>a.periode===oldName).length;
+  const apply = ()=>{
+    state.periodesPerso = (state.periodesPerso||[]).map(p=>p===oldName ? v : p);
+    (state.attitudes||[]).forEach(a=>{ if(a.periode===oldName) a.periode = v; });
+    if(attPeriode===oldName) attPeriode = v;
+    attPeriodeEditOld = '';
+    saveState(); render();
+  };
+  if(nb) showConfirm('La période « ' + oldName + ' » contient ' + nb + ' note(s) d\'attitudes : elles seront transférées vers « ' + v + ' ». Continuer ?', apply);
+  else apply();
+}
 
 function attItems(){ return state.bloc5 || ATTITUDES_DEFAUT; }
 
@@ -1424,11 +1446,21 @@ function renderAttitudes(){
       <div style="flex:0"><button class="btn" data-act="attPeriodeAdd">➕ Ajouter la période</button></div>
     </div>
     <h3>Vos périodes personnalisées (${perso.length})</h3>
-    ${perso.length ? `<table><tr><th>Période</th><th style="width:200px">Action</th></tr>
-      ${perso.map(p=>`<tr><td><b>${esc(p)}</b></td>
-        <td><button class="btn small danger" data-act="attPeriodeDel" data-periode="${esc(p)}">🗑 Retirer de la liste</button></td></tr>`).join('')}
+    ${perso.length ? `<table><tr><th>Période</th><th style="width:300px">Actions</th></tr>
+      ${perso.map(p=> attPeriodeEditOld===p
+        ? `<tr><td colspan="2"><div class="row" style="align-items:end">
+            <div style="flex:2"><label>Nouveau nom pour « ${esc(p)} »</label>
+              <input id="att_rename_periode" value="${esc(p)}"></div>
+            <div style="flex:0"><button class="btn" data-act="attPeriodeRenameSave" data-periode="${esc(p)}">💾 Enregistrer le nouveau nom</button>
+            <button class="btn ghost" data-act="attPeriodeRenameCancel">Annuler</button></div>
+          </div></td></tr>`
+        : `<tr><td><b>${esc(p)}</b></td>
+        <td><button class="btn small ghost" data-act="attPeriodeEdit" data-periode="${esc(p)}">✏️ Modifier le nom</button>
+        <button class="btn small danger" data-act="attPeriodeDel" data-periode="${esc(p)}">🗑 Retirer de la liste</button></td></tr>`).join('')}
     </table>` : `<p style="font-size:12.5px;color:var(--muted)">Aucune période personnalisée pour le moment.</p>`}
-    <p style="font-size:12px;color:var(--muted)">Une période ne peut pas être retirée si des attitudes y sont déjà saisies (pour ne pas perdre vos notes).</p>
+    <p style="font-size:12px;color:var(--muted)">✏️ <b>Modifier le nom</b> : les notes déjà saisies pour cette période sont <b>transférées automatiquement</b> vers le nouveau nom (une confirmation vous le rappelle).
+    Une période ne peut pas être retirée si des attitudes y sont déjà saisies (pour ne pas perdre vos notes).<br>
+    Pour changer le nom d'un <b>scénario</b> ou d'une <b>PFMP</b>, modifiez directement son <b>titre</b> ou son <b>numéro</b> dans l'onglet Scénarios / PFMP : la liste se mettra à jour toute seule.</p>
   </div>`;
   h += `<div class="card"><h2>Gérer les critères du bloc 5</h2>
     <p style="font-size:12.5px;color:var(--muted)">Ajoutez, modifiez ou supprimez des critères d'attitudes.
