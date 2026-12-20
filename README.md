@@ -29,10 +29,11 @@ Deux outils complémentaires qui partagent **le même référentiel** (70 élém
 ## Chaîne de travail : saisie HTML → copier-coller → Excel
 
 1. **Compétences** : grille observable des scénarios / fiches PFMP → bouton **📋 Classeur**.
-2. **Attitudes** : onglet **Attitudes** (élève + période + note de 1 à 4, descripteur affiché) →
-   bouton **📋 Copier les attitudes pour le classeur**.
+2. **Attitudes** : onglet **Attitudes** *ou* section **« 🌟 Attitudes professionnelles »** du scénario / de la PFMP
+   (même enregistrement) → elles sont **incluses automatiquement** dans le bouton **📋 Classeur** de la période.
 3. Dans Excel, feuille **Données**, case **A2** → **Ctrl+V**. Format collé :
    `Élève (NOM Prénom) | Période | Date | Code | Note | Commentaire`.
+   **Un seul bouton par scénario / PFMP exporte les compétences, les attitudes et l'appréciation de la période.**
 4. Les colonnes grisées (code, compétence, bloc) se calculent seules : **onglets élèves, rapports et
    tableau de bord se mettent à jour automatiquement**.
 
@@ -94,15 +95,20 @@ Ces améliorations sont en **lecture seule** : **l'export vers Excel est stricte
   intérêt pour le travail, autonomie et initiative, qualité et rigueur, activité et priorités,
   compréhension des procédures, organisation et méthode, communication et sociabilité,
   comportement et savoir-être, ponctualité et assiduité, respect des consignes de sécurité.
-- **HTML** : onglet **Attitudes** pour la saisie, et section **« Gérer les critères du bloc 5 »**
-  pour **ajouter / modifier / supprimer** des critères (codes attribués automatiquement) ou rétablir
-  les valeurs par défaut.
+- **HTML** : onglet **Attitudes** pour la saisie, **ou directement dans chaque scénario et chaque PFMP**,
+  dans la section **« 🌟 Attitudes professionnelles »** placée sous les compétences et les appréciations.
+  C'est le **même enregistrement** : une note saisie à un endroit apparaît partout, vous choisissez donc
+  l'endroit qui vous convient. Dans un scénario / une PFMP, la **date exportée** est la date du scénario ou
+  la date de fin de PFMP (ou la date du jour si elle n'est pas renseignée) ; un bouton **« 📖 Descripteurs
+  des niveaux »** affiche les 4 descripteurs pour vous aider à noter.
+  Et section **« Gérer les critères du bloc 5 »** (onglet Attitudes) pour **ajouter / modifier / supprimer**
+  des critères (codes attribués automatiquement) ou rétablir les valeurs par défaut.
 - **Excel** : feuille `Attitudes` = grille complète avec les descripteurs de chaque niveau ;
   bloc 5 en **violet** dans les rapports et synthèses, **progression calculée sur 4**.
   Les moyennes globales sont calculées **hors attitudes** pour ne pas mélanger les deux barèmes.
 - Les attitudes ne sont pas proposées dans les grilles de compétences (barème 0-3) : elles se notent
-  dans l'onglet dédié. L'export d'un scénario / d'une PFMP inclut automatiquement les attitudes
-  saisies pour la même période.
+  dans l'onglet dédié **ou** dans la section « 🌟 Attitudes professionnelles » de chaque scénario / PFMP.
+  L'export d'un scénario / d'une PFMP inclut automatiquement les attitudes saisies pour la même période.
 
 ## Contenu du classeur (22 feuilles)
 
@@ -143,6 +149,9 @@ sont pré-reglés.
   vigilance et bandeau de chaque onglet élève.
 - Application HTML testée avec Node.js + jsdom : saisie des attitudes, ajout / modification /
   suppression des critères du bloc 5, exports par scénario / PFMP / global, persistance après réouverture.
+- Saisie des attitudes dans les scénarios et PFMP testée avec jsdom (45 contrôles) : présence des sections,
+  enregistrement avec la bonne période et la bonne date, **synchronisation dans les deux sens** avec
+  l'onglet Attitudes, descripteurs, effacement, et présence des attitudes dans les exports classeur.
 - **Test d'intégration complet** : le texte produit par les boutons du HTML est collé dans le classeur
   puis recalculé — notes, niveaux et progressions conformes.
 - Capacité de saisie pré-formatée : 1 000 lignes dans `Données` (extensible en recopiant les formules).
