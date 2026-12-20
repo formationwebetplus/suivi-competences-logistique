@@ -40,6 +40,17 @@ Points d'attention :
 - ne pas écraser les colonnes G à K de la feuille `Données` (formules automatiques) ;
 - un code non reconnu ou une ligne en doublon est signalé en rouge.
 
+## Enregistrement et confirmation
+
+- **Sauvegarde automatique** : chaque note, attitude ou appréciation est enregistrée dans le navigateur
+  dès sa saisie. Un indicateur **« 💾 Enregistré à HH:MM:SS »** est visible **en haut de page** et sur les
+  écrans de saisie, et se met à jour à chaque enregistrement.
+- **Bouton « 💾 Enregistrer les modifications »** présent sur l'écran **Attitudes** (en haut et en bas),
+  dans la **grille observable** et dans la **fiche PFMP**, y compris dans les sections d'appréciations :
+  il force une sauvegarde et affiche une **confirmation** (« 💾 Modifications enregistrées ✓ »).
+- Pensez à **Données → ⬇ Exporter le JSON** pour une sauvegarde externe (changement d'ordinateur, nettoyage
+  du navigateur).
+
 ## Appréciations (professeur / tuteur)
 
 - **Scénarios** : dans la grille observable, une zone **« 💬 Appréciations du professeur »** permet de rédiger
