@@ -101,6 +101,12 @@ Ces améliorations sont en **lecture seule** : **l'export vers Excel est stricte
   l'endroit qui vous convient. Dans un scénario / une PFMP, la **date exportée** est la date du scénario ou
   la date de fin de PFMP (ou la date du jour si elle n'est pas renseignée) ; un bouton **« 📖 Descripteurs
   des niveaux »** affiche les 4 descripteurs pour vous aider à noter.
+- **Liste « Période » modifiable** : dans l'onglet Attitudes, elle se remplit **automatiquement** avec vos
+  scénarios et PFMP (avec leur intitulé, regroupés par catégorie), conserve les périodes de base
+  (PFMP 1-6, Scénario 1-8, Bilan formation) et les périodes déjà utilisées. La carte **« Gérer les périodes »**
+  permet d'**ajouter ou retirer vos propres périodes** (une période avec des notes saisies ne peut pas être
+  retirée). Une période personnalisée est exportée vers Excel avec ce nom : ajoutez-la aussi dans la feuille
+  `Liste` du classeur si vous voulez filtrer les rapports par cette période.
   Et section **« Gérer les critères du bloc 5 »** (onglet Attitudes) pour **ajouter / modifier / supprimer**
   des critères (codes attribués automatiquement) ou rétablir les valeurs par défaut.
 - **Excel** : feuille `Attitudes` = grille complète avec les descripteurs de chaque niveau ;
@@ -152,6 +158,9 @@ sont pré-reglés.
 - Saisie des attitudes dans les scénarios et PFMP testée avec jsdom (45 contrôles) : présence des sections,
   enregistrement avec la bonne période et la bonne date, **synchronisation dans les deux sens** avec
   l'onglet Attitudes, descripteurs, effacement, et présence des attitudes dans les exports classeur.
+- Liste « Période » de l'onglet Attitudes testée avec jsdom (30 contrôles) : périodes automatiques avec
+  intitulés, regroupement par catégorie, ajout / retrait de périodes personnalisées, refus des doublons et
+  des suppressions de périodes utilisées, export avec période personnalisée, persistance.
 - **Test d'intégration complet** : le texte produit par les boutons du HTML est collé dans le classeur
   puis recalculé — notes, niveaux et progressions conformes.
 - Capacité de saisie pré-formatée : 1 000 lignes dans `Données` (extensible en recopiant les formules).
