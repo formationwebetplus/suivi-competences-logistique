@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WMS Pédagogique — Scénario 1 : Réception complète & inventaire</title>
+<title>WMS Pédagogique — 1 - La réception avec litige</title>
 <style>
 :root{
 --ground:#f3f5f8;--surface:#ffffff;--raised:#f5f7fa;--active:#e7eaef;--border:#e4e7ec;--rule:#eef0f3;--control:#c9ced6;
@@ -172,7 +172,7 @@ hr.sep{border:0;border-top:1px solid var(--rule);margin:12px 0}
 'use strict';
 /* =========================================================
    WMS PÉDAGOGIQUE — Bac Pro Métiers de la logistique
-   Scénario 1 : Val de Loire E-Logistique — Réception complète & inventaire
+   1 - La réception avec litige : Val de Loire E-Logistique
    Conforme aux Spécifications Ingénieur V6 (moteur commun des 6 scénarios)
    - Parcours en 5 temps, e-mail professeur obligatoire (Temps 1)
    - Missions filtrées par rôle (Temps 3), quiz ciblés (Temps 4)
@@ -198,7 +198,7 @@ const BAREME=[
 const badge=n=>(n==null||n==='')?'<span class="tag">Non positionné</span>':'<span class="bb" style="background:'+BAREME[n].couleur+';color:'+(n===2?'#1a1500':'#ffffff')+'" title="'+esc(BAREME[n].desc)+'">'+BAREME[n].txt+' '+n+' · '+BAREME[n].nom+'</span>';
 const legendBareme=()=>'<div class="legend">'+BAREME.map(b=>'<span>'+tip('<b>'+b.txt+' '+b.n+' = '+b.nom+'</b><br>'+esc(b.desc))+' <span class="bb" style="background:'+b.couleur+';color:'+(b.n===2?'#1a1500':'#fff')+'">'+b.n+' · '+b.nom+'</span></span>').join('')+'</div>';
 
-/* ---------- Référentiel du scénario 1 (cahier des charges) ---------- */
+/* ---------- Référentiel de l’activité (cahier des charges) ---------- */
 const COMPS={
 'C1.3.1':{lib:'Planifier les moyens humains et matériels nécessaires',sav:'Collecter les données et planifier les ressources pour la réception.',b4:false},
 'C1.3.2':{lib:'Adapter l’organisation de l’activité de réception selon les aléas',sav:'Réagir face à un retard de livraison ou une indisponibilité de quai.',b4:false},
@@ -451,7 +451,7 @@ function infographieOrganisation(){
   'Il <b>découle du planning des quais</b> : il consiste à <b>affecter un ou plusieurs collaborateurs</b> aux opérations de réception planifiées. Pour chaque collaborateur, on détermine son <b>taux d’engagement</b>.'+
   formule('📊 TAUX D’ENGAGEMENT = (durée de travail effectif × 100) ÷ durée totale de présence',
    'Il permet d’<b>évaluer la répartition du travail entre les collaborateurs</b>. <b>Exemple</b> : 18 h de travail effectif sur 24 h de présence → 18 ÷ 24 × 100 = <b>75 %</b>.')));
- H.push(bloc(VERT,'🔗 Lien avec le scénario 1 (mission M1)',
+ H.push(bloc(VERT,'🔗 Lien avec l’activité (mission M1)',
   'Dans l’application, le <b>chef d’équipe réception</b> utilise ces notions pour <b>ordonnancer les 6 livraisons sur les 4 quais</b> (C1.3.1) et pour <b>réorganiser le planning face à l’aléa « retard de camion »</b> (C1.3.2) : décaler un créneau, c’est préserver les temps fixes, variables et la marge des autres réceptions.'));
  H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir de la fiche Ressource 1 « Les types de plannings » du manuel (Dossier 5 · Organiser la réception). Les exemples chiffrés illustrent les formules du manuel.</div>');
  H.push('</div>');
@@ -515,7 +515,7 @@ function infographieMoyens(){
   '<div style="margin-top:4px"><b>Le gerbage d’une charge en palettier avec un chariot à mât rétractable (catégorie 5)</b> :</div>'+
   etapes(['Se positionner correctement face au palettier, immobiliser le chariot (point mort, frein à main), puis lever les fourches à hauteur de dépose en mettant le mât droit.','Avancer lentement les roues jusqu’au palettier, mettre le frein de parking, sortir le mât, déposer la charge, puis rentrer le mât.','Regarder en arrière, puis reculer avant de baisser les fourches à 20 cm du sol.'])+
   puce('<b>Le dégerbage</b> d’une charge est l’<b>opération inverse</b> du gerbage.')));
- H.push(bloc(TEAL,'🔗 Lien avec le scénario 1 (mission M5)',
+ H.push(bloc(TEAL,'🔗 Lien avec l’activité (mission M5)',
   'Dans l’application, le <b>cariste / magasinier</b> met en œuvre ces notions dans la mission <b>M5 « Supports, CACES R489 &amp; transfert stockage »</b> : choisir le <b>support de charge</b> et l’<b>engin adapté</b> à la charge (C1.5.1, C4.1.1), effectuer les <b>contrôles de prise de poste</b> (C4.1.2), transférer et stocker les produits en respectant l’adressage et la rotation <b>FIFO</b>, puis saisir les informations dans le <b>WMS</b> (C1.6.1).'));
  H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir des fiches Ressources 1 à 5 du manuel (Dossier 7 · Prévoir les moyens matériels, p. 75) : Ressource 1 « Les matériels de saisie et de contrôle », Ressource 2 « Les supports de charge », Ressource 3 « Les matériels de manutention », Ressource 4 « Les mesures à effectuer avant la conduite », Ressource 5 « Les manœuvres d’un engin de manutention ».</div>');
  H.push('</div>');
@@ -558,11 +558,17 @@ const DOCS_E2=[
 
 /* ---------- État ---------- */
 let S=null,F=null,page='home',temps=1;
-function seed(){return{t:1,role:null,missionActive:null,found:[],lastHot:null,q1:'',missions:{},qcm:{},bilan:'',trace:'',fiches:[],traceOk:false,restart2:false}}
+function seed(){return{t:1,role:null,missionActive:null,roleData:{},found:[],lastHot:null,q1:'',missions:{},qcm:{},bilan:'',trace:'',fiches:[],traceOk:false,restart2:false}}
 function dflState(){return{eleve:'',anonyme:false,profEmail:'',scen:seed(),classes:[],evals:{},resultats:{},envois:[]}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scen){S=d;return}}catch(e){}S=dflState()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function migrateState(s){s.roleData=s.roleData||{};if(s.role&&!s.roleData[s.role])s.roleData[s.role]={t:s.t||2,qcm:s.qcm||{},bilan:s.bilan||'',trace:s.trace||'',traceOk:!!s.traceOk,quizOk:(s.t||0)>=5};return s}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scen){S=migrateState(d);return}}catch(e){}S=dflState()}
+function save(){const s=st();if(s.role&&s.roleData&&s.roleData[s.role]){const rs=s.roleData[s.role];rs.t=s.t;s.qcm=rs.qcm;s.bilan=rs.bilan;s.trace=rs.trace;s.traceOk=rs.traceOk}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function st(){return S.scen}
+function roleState(id){const s=st(),key=id||s.role;if(!key)return null;s.roleData=s.roleData||{};if(!s.roleData[key]){const legacy=key===s.role;s.roleData[key]={t:legacy?s.t:2,qcm:legacy?s.qcm||{}:{},bilan:legacy?s.bilan||'':'',trace:legacy?s.trace||'':'',traceOk:legacy?!!s.traceOk:false,quizOk:legacy?(s.t||0)>=5:false}}return s.roleData[key]}
+function roleTermine(id){const r=ROLES.find(x=>x.id===id),rs=roleState(id);return!!(r&&rs&&r.missions.every(missionDone)&&rs.quizOk&&rs.traceOk)}
+function rolesTermines(){return ROLES.filter(r=>roleTermine(r.id))}
+function allRolesTermines(){return rolesTermines().length===ROLES.length}
+function majResultatsRoles(){const e=eleveKey(),res=S.resultats[e];if(!res)return;res.rolesTermines=rolesTermines().map(r=>r.id);res.role=st().role;save()}
 function flash(t,k){F={t,k};render()}
 function eleveKey(){return S.anonyme?'Assistant(e) logistique':(S.eleve||'(anonyme)')}
 function role(){return ROLES.find(r=>r.id===st().role)||null}
@@ -597,12 +603,12 @@ function removeDropped(zone,v){const s=st();
 
 /* ---------- Navigation ---------- */
 function vNav(){$('#nav').innerHTML=
-'<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="8.5" y="3" width="11" height="8" fill="var(--accent)" opacity=".85"/><rect x="3" y="12" width="10.5" height="8" fill="var(--box1)"/><rect x="14.5" y="12" width="10.5" height="8" fill="var(--box2)"/><rect x="2" y="21" width="24" height="2" fill="var(--text)"/></svg><div><b>WMS Pédagogique</b><small>Bac Pro ML · Scénario 1</small></div></div>'+
+'<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="8.5" y="3" width="11" height="8" fill="var(--accent)" opacity=".85"/><rect x="3" y="12" width="10.5" height="8" fill="var(--box1)"/><rect x="14.5" y="12" width="10.5" height="8" fill="var(--box2)"/><rect x="2" y="21" width="24" height="2" fill="var(--text)"/></svg><div><b>WMS Pédagogique</b><small>Bac Pro ML · 1 - La réception avec litige</small></div></div>'+
 '<div class="grp">Accueil</div>'+
 '<button class="nav'+(page==='home'?' on':'')+'" onclick="go(\'home\')">'+ic('<path d="M2.5 7L8 2.5 13.5 7v6.5h-11z"/>')+'<span>Accueil & identification</span></button>'+
 '<button class="nav'+(page==='aide'?' on':'')+'" onclick="go(\'aide\')">'+ic('<circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/>')+'<span>Mode d’emploi</span></button>'+
-'<div class="grp">Scénario 1 · 5 temps</div>'+
-'<button class="nav'+(page==='scen'?' on':'')+'" onclick="goScen()">'+ic('<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M5.5 6h5M5.5 9h5"/>')+'<span>Val de Loire E-Logistique</span>'+(st().traceOk?'<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">✓</span>':'')+'</button>'+
+'<div class="grp">1 - La réception avec litige</div>'+
+'<button class="nav'+(page==='scen'?' on':'')+'" onclick="goScen()">'+ic('<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M5.5 6h5M5.5 9h5"/>')+'<span>Val de Loire E-Logistique</span>'+(allRolesTermines()?'<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">✓</span>':'')+'</button>'+
 '<div class="grp">Ressources</div>'+
 '<button class="nav" onclick="toggleDrawer()">'+ic('<path d="M3 3h10v10H3zM5.5 6h5M5.5 9h5"/>')+'<span>Fiches ressources</span></button>'+
 '<button class="nav'+(page==='dossier'?' on':'')+'" onclick="go(\'dossier\')">'+ic('<path d="M2 4h5l1.5 2H14v7H2z"/>')+'<span>Dossier documentaire (E2)</span></button>'+
@@ -622,7 +628,7 @@ function renderDrawer(){const s=st();$('#drawer-b').innerHTML=FICHES.map(f=>{
 function markFiche(id){const s=st();if(!s.fiches.includes(id))s.fiches.push(id);const e=eleveKey();if(S.resultats[e]){S.resultats[e].fiches=S.resultats[e].fiches||[];if(!S.resultats[e].fiches.includes(id))S.resultats[e].fiches.push(id)}save();renderDrawer();flash('Fiche consultée : elle sera jointe à votre synthèse.','ok')}
 
 /* ---------- Accueil / Temps 1 : identification ---------- */
-function vHome(){return topbar()+fl()+'<div class="hero"><h1>WMS Pédagogique — Scénario 1</h1><p class="lead">Val de Loire E-Logistique — Réception complète & inventaire. Plateau technique du Bac Pro Métiers de la logistique : parcours en 5 temps, missions par rôle, aléas, quiz et positionnement selon le barème officiel (0 = Novice ⚫ → 3 = Expertise 🟢).</p>'+
+function vHome(){return topbar()+fl()+'<div class="hero"><h1>WMS Pédagogique — 1 - La réception avec litige</h1><p class="lead">Val de Loire E-Logistique. Plateau technique du Bac Pro Métiers de la logistique : parcours en 5 temps, missions par rôle, aléas, quiz et positionnement selon le barème officiel (0 = Novice ⚫ → 3 = Expertise 🟢).</p>'+
 '<div class="hcells">'+
 '<div class="cell"><h3>Accès élève — Temps 1 : identification</h3><p>Présentation du contexte, puis saisie obligatoire de votre identité et de l’e-mail de votre professeur (transmission des résultats au Temps 5).</p>'+
 '<label class="f">Prénom et nom<input id="hn" value="'+esc(S.eleve)+'" placeholder="Ex. Léa Martin"></label>'+
@@ -646,11 +652,11 @@ function enterPr(){if($('#hp').value!=='1234')return flash('Code enseignant inco
 
 /* ---------- Mode d’emploi (V6 §1) ---------- */
 function vAide(){return topbar()+fl()+'<div class="card">'+ch('Mode d’emploi — Élève & Enseignant','Disponible à tout moment depuis l’accueil et l’en-tête de l’application.')+
-'<div class="mn"><b>1 · Le déroulé en 5 temps</b><ul class="sub"><li><b>Temps 1 — Accueil & identification :</b> contexte + saisie de votre nom (ou anonymat « Assistant(e) logistique ») et de l’e-mail du professeur (obligatoire, mémorisé).</li><li><b>Temps 2 — Choix du rôle :</b> sélection obligatoire d’un rôle (cartes cliquables). Bouton « Changer de rôle » disponible ensuite.</li><li><b>Temps 3 — Missions & aléas :</b> vous ne voyez que les missions de VOTRE rôle, avec documents, fiches ressources et interactions. Vos réponses sont enregistrées sans correction immédiate et seront reprises en classe.</li><li><b>Temps 4 — Quiz & bilan :</b> QCM interactif ciblé sur votre rôle, réponses enregistrées sans correction immédiate et phrase-bilan.</li><li><b>Temps 5 — Restitution :</b> trace écrite, synthèse, export du dossier (.doc) et bouton « Envoyer mes résultats au professeur ».</li></ul></div>'+
-'<div class="mn"><b>2 · Choisir son rôle</b><p class="sub">Au Temps 2, lisez la consigne de chaque carte (Chef d’équipe, Réceptionnaire documents, Agent de contrôle qualité, Cariste/magasinier) puis cliquez sur « Prendre ce rôle ». Vous pouvez en changer via le bouton « Changer de rôle » au Temps 3 : les missions affichées s’adaptent.</p></div>'+
+'<div class="mn"><b>1 · Le déroulé en 5 temps</b><ul class="sub"><li><b>Temps 1 — Accueil & identification :</b> contexte + saisie de votre nom (ou anonymat « Assistant(e) logistique ») et de l’e-mail du professeur (obligatoire, mémorisé).</li><li><b>Temps 2 — Choix du rôle :</b> choisissez successivement les quatre rôles (cartes cliquables). Chacun possède ses missions, son QCM et sa trace écrite.</li><li><b>Temps 3 — Missions & aléas :</b> vous ne voyez que les missions de VOTRE rôle, avec documents, fiches ressources et interactions. Vos réponses sont enregistrées sans correction immédiate et seront reprises en classe.</li><li><b>Temps 4 — Quiz & bilan :</b> QCM interactif ciblé sur votre rôle, réponses enregistrées sans correction immédiate et phrase-bilan.</li><li><b>Temps 5 — Restitution :</b> trace écrite propre à chaque rôle, export .doc du rôle affiché, PDF global des quatre rôles et bouton « Choisir un autre rôle ».</li></ul></div>'+
+'<div class="mn"><b>2 · Choisir son rôle</b><p class="sub">Au Temps 2, lisez la consigne de chaque carte (Chef d’équipe, Réceptionnaire documents, Agent de contrôle qualité, Cariste/magasinier) puis cliquez sur « Prendre ce rôle ». Vous pouvez en changer via le bouton « Changer de rôle » au Temps 3 ou « Choisir un autre rôle » après la trace au Temps 5. Le PDF global est proposé lorsque les quatre rôles sont terminés.</p></div>'+
 '<div class="mn"><b>3 · Consulter les fiches ressources</b><p class="sub">Le bouton « 📚 Fiches ressources » (en-tête, menu ou bouton flottant sur mobile) ouvre le tiroir : mémo métier, sécurité Bloc 4 (CACES R489), modèles BL/CMR/FDS annotés, aides au calcul et flashcards de sigles. Marquez les fiches consultées : elles seront jointes à votre synthèse.</p></div>'+
 '<div class="mn"><b>4 · Utiliser les activités interactives</b><p class="sub">Cliquez sur les pastilles de l’image, choisissez une décision face à un aléa, glissez-déposez les éléments (ou cliquez l’élément puis sa destination sur mobile), complétez les textes, remettez les étapes dans l’ordre et répondez au QCM. Vos réponses sont enregistrées sans indication de réussite ; la correction est faite en classe.</p></div>'+
-'<div class="mn"><b>5 · Enregistrer, exporter et envoyer sa trace</b><p class="sub">La sauvegarde est automatique à chaque étape (aucune perte, même en rotation d’écran). Au Temps 5 : complétez votre trace écrite, exportez votre dossier (.doc, ouvrable dans Word/LibreOffice) ou imprimez-le, puis cliquez sur « Envoyer mes résultats au professeur » : votre messagerie s’ouvre avec la synthèse pré-remplie à l’adresse saisie au Temps 1.</p></div>'+
+'<div class="mn"><b>5 · Enregistrer, exporter et envoyer sa trace</b><p class="sub">La sauvegarde est automatique à chaque étape (aucune perte, même en rotation d’écran). Au Temps 5 : complétez la trace du rôle affiché, exportez son dossier (.doc, ouvrable dans Word/LibreOffice) ou imprimez-le. Après les quatre rôles, le bouton « Télécharger tous mes dossiers (PDF) » regroupera les missions, QCM et traces. Le bouton d’envoi ouvre votre messagerie avec la synthèse du rôle affiché.</p></div>'+
 '<div class="mn"><b>6 · Barème de positionnement (enseignant)</b><p class="sub">Chaque compétence est positionnée de 0 à 3 : '+BAREME.map(b=>b.txt+' <b>'+b.n+' = '+b.nom+'</b>').join(' · ')+'. Le professeur positionne manuellement chaque case de la grille après la correction en classe.</p>'+legendBareme()+'</div>'+
 '</div>'}
 
@@ -659,7 +665,7 @@ function vStepper(){const s=st(),names=['1 · Accueil','2 · Rôle','3 · Missio
 return '<div class="stepper">'+names.map((n,i)=>{const v=i+1;return '<button class="step'+(v===temps?' on':v<s.t?' done':'')+'"'+(v>s.t?' disabled':'')+' onclick="setT('+v+')"><b>Temps '+n+'</b>'+(v<s.t?'Terminé ✓':v===temps?'En cours':'À venir')+'</button>'}).join('')+'</div>'}
 function vScen(){const s=st(),r=role();
 return topbar()+vStepper()+fl()+
-'<div class="card"><div class="ch"><h2>Scénario 1 — Val de Loire E-Logistique : réception complète & inventaire</h2><p class="sub">Réception du lundi matin · 4 quais (dont 1 messagerie) · Bloc 4 CACES R489 inclus</p></div>'+
+'<div class="card"><div class="ch"><h2>1 - La réception avec litige — Val de Loire E-Logistique</h2><p class="sub">Réception du lundi matin · 4 quais (dont 1 messagerie) · Bloc 4 CACES R489 inclus</p></div>'+
 (r?'<p><span class="tag acc">Votre rôle : '+esc(r.lib)+'</span></p><p class="sub mt">'+esc(r.msg)+'</p><p class="codes mt">'+r.comps.map(chip).join('')+'</p>':'')+'</div>'+
 ({1:vT1,2:vT2,3:vT3,4:vT4,5:vT5}[temps]||vT1)()}
 
@@ -684,14 +690,14 @@ function valT1(){const s=st(),v=$('#q1').value.trim();if(v.length<10)return flas
 s.q1=v;s.t=Math.max(s.t,2);temps=2;save();flash('Accroche validée. Choisissez maintenant votre rôle.','ok');render()}
 
 /* Temps 2 : choix du rôle (obligatoire) */
-function vT2(){const s=st();
-return '<div class="card">'+ch('Temps 2 · Entrée dans l’apprentissage — choix du rôle','La sélection d’un rôle est obligatoire : au Temps 3, vous ne verrez que les missions de votre poste (activité par rôle).')+
+function vT2(){const s=st(),done=rolesTermines().length;
+return '<div class="card">'+ch('Temps 2 · Entrée dans l’apprentissage — choix du rôle','Choisissez un rôle, terminez ses missions, son QCM et sa trace, puis revenez ici pour en choisir un autre. Progression : '+done+' / '+ROLES.length+' rôles terminés. Le PDF global sera disponible quand les quatre rôles seront terminés.')+
 '<div class="mn"><b>Contexte de l’entreprise</b>Plateforme logistique de 8 000 m² près de Tours, 4 quais de réception (dont 1 dédié messagerie), stockage sec en 3 zones. Activité e-commerce.</div>'+
 '<div class="mn"><b>Situation professionnelle</b>Vous êtes affecté(e) à l’équipe réception du lundi matin. Selon votre rôle : ordonnancement des quais, accueil conducteur, contrôles/litiges ou moyens matériels et inventaire tournant.</div>'+
-'<h3 class="mt">Choisissez votre rôle '+tip('Chaque rôle correspond à un poste du plateau technique, avec ses missions et ses compétences filtrées.')+'</h3>'+
-'<div class="hcells mt">'+ROLES.map(r=>'<div class="cell"'+(s.role===r.id?' style="outline:2px solid var(--accent)"':'')+'><h3>'+esc(r.lib)+'</h3><p>'+esc(r.msg)+'</p><p class="sub">Missions : <b>'+r.missions.join(' · ')+'</b></p><p class="codes">'+r.comps.map(chip).join('')+'</p><button class="b alt sm mt" onclick="pickRole(\''+r.id+'\')">'+(s.role===r.id?'Rôle choisi ✓':'Prendre ce rôle')+'</button></div>').join('')+'</div>'+
+'<h3 class="mt">Choisissez votre rôle '+tip('Chaque rôle correspond à un poste du plateau technique, avec ses missions, son QCM et sa trace écrite.')+'</h3>'+
+'<div class="hcells mt">'+ROLES.map(r=>{const termine=roleTermine(r.id);return '<div class="cell"'+(s.role===r.id?' style="outline:2px solid var(--accent)"':'')+'><h3>'+esc(r.lib)+(termine?' <span class="tag ok">Terminé ✓</span>':'')+'</h3><p>'+esc(r.msg)+'</p><p class="sub">Missions : <b>'+r.missions.join(' · ')+'</b></p><p class="codes">'+r.comps.map(chip).join('')+'</p><button class="b alt sm mt" onclick="pickRole(\''+r.id+'\')">'+(s.role===r.id?'Rôle choisi ✓':termine?'Revoir ce rôle':'Prendre ce rôle')+'</button></div>'}).join('')+'</div>'+
 '<div class="foot mt"><button class="b" onclick="valT2()"'+(!s.role?' disabled':'')+'>Démarrer mes missions (Temps 3) →</button>'+(!s.role?'<small>Choisissez d’abord un rôle.</small>':'')+'</div></div>'}
-function pickRole(id){const s=st(),r=ROLES.find(x=>x.id===id);s.role=id;s.missionActive=r?r.missions[0]:null;save();render()}
+function pickRole(id){const s=st(),r=ROLES.find(x=>x.id===id);if(!r)return;if(s.role&&s.role!==id)roleState(s.role).t=s.t;const rs=roleState(id);s.role=id;s.missionActive=r.missions[0];s.t=rs.t||2;temps=2;save();render()}
 function valT2(){const s=st();if(!s.role)return flash('Choisissez un rôle.','bad');s.t=Math.max(s.t,3);temps=3;save();flash('C’est parti : réalisez les missions de votre poste.','ok');render()}
 
 /* Temps 3 : missions filtrées par rôle */
@@ -710,7 +716,7 @@ if(allDone)h+='<button class="b" onclick="valT3()">Passer au quiz & au bilan →
 else if(!(next&&missionDone(current)))h+='<small>Renseignez et enregistrez vos réponses pour continuer.</small>';
 h+='</div>';
 return h}
-function changeRole(){const s=st();s.role=null;s.missionActive=null;temps=2;save();render()}
+function changeRole(){const s=st();if(s.role)roleState(s.role).t=s.t;s.role=null;s.missionActive=null;s.t=2;temps=2;save();render()}
 function renderMission(mid){const m=MISSIONS[mid],s=st(),stt=s.missions[mid]||{};
  const done=missionDone(mid);
  let inner='';
@@ -864,45 +870,48 @@ function valT3(){const r=role();if(!r)return flash('Choisissez un rôle.','bad')
  const s=st();s.t=Math.max(s.t,4);temps=4;save();flash('Missions terminées. Place au quiz & au bilan (Temps 4).','ok');render()}
 
 /* Temps 4 : QCM ciblé + phrase-bilan */
-function vT4(){const s=st(),r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
- const qs=QCM[r.id];
+function vT4(){const r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
+ const rs=roleState(),qs=QCM[r.id];
  let h='<div class="card">'+ch('Temps 4 · Quiz & bilan — questions ciblées sur votre rôle','Répondez à chaque question. Vos choix sont enregistrés sans correction immédiate et pourront être modifiés avant la validation.')+
- qs.map((q,i)=>{const a=s.qcm[i];return '<div class="qcm"><p class="qq">'+(i+1)+'. '+esc(q.q)+'</p>'+
+ qs.map((q,i)=>{const a=rs.qcm[i];return '<div class="qcm"><p class="qq">'+(i+1)+'. '+esc(q.q)+'</p>'+
  q.o.map((o,j)=>'<button class="opt'+(a===j?' picked':'')+'" onclick="ans('+i+','+j+')">'+esc(o)+'</button>').join('')+
  (a!=null?'<p class="sub">Réponse enregistrée. Vous pouvez la modifier.</p>':'')+'</div>'}).join('');
- const answered=Object.keys(s.qcm).length;
- h+='<label class="f mt"><b>Phrase-bilan (ciblée sur votre rôle)</b><br>'+esc(BILAN[r.id])+'<textarea id="t4b" rows="2" placeholder="En une phrase…">'+esc(s.bilan)+'</textarea></label>'+
+ const answered=Object.keys(rs.qcm).length;
+ h+='<label class="f mt"><b>Phrase-bilan (ciblée sur votre rôle)</b><br>'+esc(BILAN[r.id])+'<textarea id="t4b" rows="2" placeholder="En une phrase…">'+esc(rs.bilan)+'</textarea></label>'+
  '<div class="foot"><button class="b" onclick="valT4()">Valider le quiz & le bilan → Temps 5</button>'+(answered?'<span class="tag">Réponses enregistrées : '+answered+' / '+qs.length+'</span>':'')+'</div></div>';
  return h}
-function ans(i,j){const s=st();s.qcm[i]=j;save();flash('Réponse enregistrée. Vous pouvez la modifier avant de valider le quiz.','')}
-function valT4(){const s=st(),r=role(),qs=QCM[r.id];
- if(Object.keys(s.qcm).length<qs.length)return flash('Répondez à toutes les questions du quiz.','bad');
+function ans(i,j){roleState().qcm[i]=j;save();flash('Réponse enregistrée. Vous pouvez la modifier avant de valider le quiz.','')}
+function valT4(){const s=st(),r=role(),rs=roleState(),qs=QCM[r.id];
+ if(Object.keys(rs.qcm).length<qs.length)return flash('Répondez à toutes les questions du quiz.','bad');
  const b=$('#t4b').value.trim();if(b.length<10)return flash('Écrivez votre phrase-bilan (au moins une phrase).','bad');
- s.bilan=b;s.t=Math.max(s.t,5);temps=5;
- const e=eleveKey();S.resultats[e]=S.resultats[e]||{missions:{},fiches:[]};S.resultats[e].qcmGood=qs.filter((q,i)=>s.qcm[i]===q.r).length;S.resultats[e].qcmTotal=qs.length;S.resultats[e].role=r.id;
+ rs.bilan=b;rs.quizOk=true;rs.t=5;s.t=Math.max(s.t,5);temps=5;
+ const e=eleveKey(),res=S.resultats[e]=S.resultats[e]||{missions:{},fiches:[]},good=qs.filter((q,i)=>rs.qcm[i]===q.r).length;
+ res.qcmGood=good;res.qcmTotal=qs.length;res.role=r.id;res.roles=res.roles||{};res.roles[r.id]={qcmGood:good,qcmTotal:qs.length};
  save();flash('Quiz et bilan enregistrés. Construisez votre restitution (Temps 5).','ok');render()}
 
 /* Temps 5 : restitution, export & envoi prof */
-function syntheseHTML(){const s=st(),r=role(),e=eleveKey(),qs=r?QCM[r.id]:[],answered=Object.keys(s.qcm).length;
+function syntheseHTML(){const s=st(),r=role(),rs=roleState(),e=eleveKey(),qs=r?QCM[r.id]:[],answered=Object.keys(rs.qcm).length;
  return '<div class="mn"><b>Identité</b>'+esc(e)+(S.anonyme?' <span class="tag">Anonymat E2</span>':'')+'<br><b>Rôle</b> : '+esc(r?r.lib:'—')+'<br><b>Professeur destinataire</b> : '+esc(S.profEmail)+'</div>'+
  '<div class="mn"><b>Missions terminées</b><ul class="sub">'+(r?r.missions.map(m=>'<li>'+esc(MISSIONS[m].titre)+' : '+(missionDone(m)?'terminée':'non terminée')+' — <span class="codes">'+MISSIONS[m].comps.map(chip).join('')+'</span></li>').join(''):'<li>Aucune</li>')+'</ul></div>'+
- '<div class="mn"><b>Quiz</b> : '+answered+' / '+qs.length+' réponses enregistrées<br><b>Phrase-bilan</b> : '+esc(s.bilan||'—')+'<br>Les réponses seront reprises en classe.</div>'+
+ '<div class="mn"><b>Quiz</b> : '+answered+' / '+qs.length+' réponses enregistrées<br><b>Phrase-bilan</b> : '+esc(rs.bilan||'—')+'<br>Les réponses seront reprises en classe.</div>'+
  '<div class="mn"><b>Fiches ressources consultées</b> : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?esc(f.t):id}).join(' · '):'aucune')+'</div>'}
-function vT5(){const s=st(),r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
- let h='<div class="card">'+ch('Temps 5 · Restitution, export & envoi au professeur','Votre synthèse est générée automatiquement. Complétez votre trace écrite personnelle, puis exportez votre dossier ou envoyez vos résultats.')+
+function vT5(){const r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
+ const s=st(),rs=roleState(),done=rolesTermines().length,all=allRolesTermines();
+ let h='<div class="card">'+ch('Temps 5 · Restitution, export & envoi au professeur','Votre synthèse est générée automatiquement. Complétez votre trace écrite personnelle, puis choisissez un autre rôle ou exportez vos documents.')+
  syntheseHTML()+
- '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(s.trace)+'</textarea></label>'+
- '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button>'+(s.traceOk?'<span class="tag ok">Trace enregistrée — scénario terminé</span>':'')+'</div></div>'+
- (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément des infographies de synthèse du manuel : les étapes de la réception, l’organisation de la réception (plannings) et les moyens matériels — aussi consultables dans les fiches 📚, catégorie « Synthèses de manuel ».')+
- '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer mes résultats au professeur</button><button class="b alt" onclick="exportDoc()">⬇ Exporter mon dossier (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
+ '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(rs.trace)+'</textarea></label>'+
+ '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button><button class="b alt" onclick="chooseAnotherRole()">Choisir un autre rôle</button>'+(rs.traceOk?'<span class="tag ok">Trace enregistrée — rôle terminé</span>':'')+(rs.traceOk?(all?'<button class="b" onclick="downloadGlobalPdf()">⬇ Télécharger tous mes dossiers (PDF)</button>':'<small>PDF global : '+done+' / '+ROLES.length+' rôles terminés.</small>'):'')+'</div></div>'+
+ (rs.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez les exports. L’export .doc concerne le rôle affiché ; le PDF global regroupera les quatre rôles lorsqu’ils seront tous terminés.')+
+ '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer les résultats de ce rôle</button><button class="b alt" onclick="exportDoc()">⬇ Exporter ce rôle (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
  return h}
-function valT5(){const s=st();const v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
- s.trace=v;s.traceOk=true;s.t=5;save();flash('Trace écrite enregistrée. Vous pouvez maintenant exporter ou envoyer vos résultats.','ok');render()}
+function valT5(){const s=st(),rs=roleState(),v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
+ rs.trace=v;rs.traceOk=true;rs.t=5;s.t=5;save();majResultatsRoles();flash('Trace écrite enregistrée. Vous pouvez choisir un autre rôle ou télécharger le PDF global si les quatre rôles sont terminés.','ok')}
+function chooseAnotherRole(){const s=st(),rs=roleState();if(!rs)return;const zone=$('#t5trace');if(zone){const v=zone.value.trim();if(v.length<20)return flash('Enregistrez d’abord votre trace écrite avant de changer de rôle.','bad');rs.trace=v;rs.traceOk=true}rs.t=5;s.t=5;save();majResultatsRoles();s.role=null;s.missionActive=null;s.t=2;temps=2;F=null;save();render()}
 function restartScen(){const s=st();if(s.restart2){S.scen=seed();temps=1;save();F=null;render();return}
  s.restart2=true;flash('Cliquez encore pour confirmer la remise à zéro du scénario.','warn');render()}
 function aleaResponse(aid,mid){const m=st().missions[mid]||{},i=m['alea_'+aid];return i!=null?ALEAS[aid].choices[i].t:'—'}
-function reponsesMissions(){
- const r=role(),s=st();if(!r)return[];const out=[],add=(titre,lignes)=>out.push({titre,lignes});
+function reponsesMissions(roleId=st().role){
+ const r=ROLES.find(x=>x.id===roleId),s=st();if(!r)return[];const out=[],add=(titre,lignes)=>out.push({titre,lignes});
  if(r.id==='chef'){const m=s.missions.M1||{};add('M1 · Ordonnancement des quais',ORDO.map(b=>[b.bl,(m.ordo||{})[b.bl]]).concat([['Décision pour l’aléa 1',aleaResponse('a1','M1')]]))}
  if(r.id==='receptionnaire'){const m=s.missions.M2||{},docs=DOCS_M2.filter(d=>(m.drop||[]).includes(d.id)).map(d=>d.t).join(' ; '),marks=CMR_TOKENS.filter(t=>(m.mark||[]).includes(t.id)).map(t=>t.t).join(' ; ');add('M2 · Accueil conducteur et documents',[['Documents placés dans la sacoche',docs],['Mentions sélectionnées sur la CMR',marks],['Décision pour l’aléa 2',aleaResponse('a2','M2')]])}
  if(r.id==='qualite'){
@@ -923,51 +932,58 @@ function reponsesMissions(){
 }
 function formatResponse(v){return esc(rempli(v)?v:'—').replace(/\n/g,'<br>')}
 function responseSection(sec){return '<div class="mn"><b>'+esc(sec.titre)+'</b><div class="tbl"><table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin-top:4px">'+sec.lignes.map(row=>'<tr><th style="border:1px solid #e4e7ec;background:#f5f7fa;text-align:left;width:42%;vertical-align:top">'+esc(row[0])+'</th><td style="border:1px solid #e4e7ec;vertical-align:top">'+formatResponse(row[1])+'</td></tr>').join('')+'</table></div></div>'}
-function reponsesMissionsHTML(){return reponsesMissions().map(responseSection).join('')}
-function reponsesMissionsTexte(){const L=[];reponsesMissions().forEach(sec=>{L.push(sec.titre);sec.lignes.forEach(row=>L.push(' - '+row[0]+' : '+(rempli(row[1])?String(row[1]):'—')));L.push('')});return L.join('\n')}
-function syntheseTexte(){const s=st(),r=role(),e=eleveKey(),qs=r?QCM[r.id]:[],L=[];
- L.push('WMS PÉDAGOGIQUE — SCÉNARIO 1 : VAL DE LOIRE E-LOGISTIQUE (RÉCEPTION & INVENTAIRE)');
- L.push('Élève : '+e+(S.anonyme?' (anonymat E2)':''));
+function reponsesMissionsHTML(roleId=st().role){return reponsesMissions(roleId).map(responseSection).join('')}
+function reponsesMissionsTexte(roleId=st().role){const L=[];reponsesMissions(roleId).forEach(sec=>{L.push(sec.titre);sec.lignes.forEach(row=>L.push(' - '+row[0]+' : '+(rempli(row[1])?String(row[1]):'—')));L.push('')});return L.join('\n')}
+function syntheseTexte(roleId=st().role,withHeader=true){const s=st(),r=ROLES.find(x=>x.id===roleId),rs=roleState(roleId),e=eleveKey(),qs=r?QCM[r.id]:[],L=[];
+ if(withHeader){L.push('WMS PÉDAGOGIQUE — 1 - LA RÉCEPTION AVEC LITIGE');L.push('Élève : '+e+(S.anonyme?' (anonymat E2)':''));L.push('Date : '+new Date().toLocaleString('fr-FR'));L.push('')}
  L.push('Rôle : '+(r?r.lib:'—'));
- L.push('Date : '+new Date().toLocaleString('fr-FR'));
- L.push('');
  L.push('MISSIONS :');
  (r?r.missions:[]).forEach(m=>L.push(' - '+MISSIONS[m].titre+' : '+(missionDone(m)?'terminée':'non terminée')+' ('+MISSIONS[m].comps.join(', ')+')'));
  L.push('');
- L.push('RÉPONSES AUX MISSIONS :');L.push(reponsesMissionsTexte());
+ L.push('RÉPONSES AUX MISSIONS :');L.push(reponsesMissionsTexte(roleId));
  L.push('QUIZ :');
- qs.forEach((q,i)=>L.push(' - '+q.q+' : '+(q.o[s.qcm[i]]||'—')));
- L.push('Phrase-bilan : '+(s.bilan||'—'));
- L.push('');
- L.push('FICHES CONSULTÉES : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?f.t:id}).join(' ; '):'aucune'));
- L.push('');
- L.push('TRACE ÉCRITE :');L.push(s.trace||'—');
+ qs.forEach((q,i)=>L.push(' - '+q.q+' : '+(q.o[rs.qcm[i]]||'—')));
+ L.push('Phrase-bilan : '+(rs.bilan||'—'));
+ L.push('TRACE ÉCRITE :');
+ L.push(rs.trace||'—');
+ if(withHeader){L.push('');L.push('FICHES CONSULTÉES : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?f.t:id}).join(' ; '):'aucune'))}
  return L.join('\n')}
-function sendProf(){const s=st();if(!s.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
+function syntheseGlobaleTexte(){const s=st(),L=['WMS PÉDAGOGIQUE — 1 - LA RÉCEPTION AVEC LITIGE','Élève : '+eleveKey()+(S.anonyme?' (anonymat E2)':''),'Date : '+new Date().toLocaleString('fr-FR'),'Rôles terminés : '+rolesTermines().length+' / '+ROLES.length,''];
+ ROLES.forEach(r=>{L.push(syntheseTexte(r.id,false));L.push('')});
+ L.push('FICHES CONSULTÉES : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?f.t:id}).join(' ; '):'aucune'));
+ return L.join('\n')}
+function sendProf(){const rs=roleState();if(!rs||!rs.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.profEmail))return flash('E-mail du professeur manquant ou invalide : retournez au Temps 1.','bad');
- const sujet='WMS Scénario 1 — Résultats de '+eleveKey();
+ const sujet='WMS 1 - La réception avec litige — Résultats de '+eleveKey();
  const body=syntheseTexte();
- const res=S.resultats[eleveKey()]||{};
- S.envois.push({date:new Date().toISOString(),eleve:eleveKey(),role:role()?role().lib:'',score:(res.qcmGood||0)+'/'+(res.qcmTotal||0),synthese:body});
+ const r=role(),qs=r?QCM[r.id]:[],good=qs.filter((q,i)=>rs.qcm[i]===q.r).length;
+ S.envois.push({date:new Date().toISOString(),eleve:eleveKey(),role:r?r.lib:'',score:good+'/'+qs.length,synthese:body});
  save();
  window.location.href='mailto:'+S.profEmail+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(body);
  flash('Votre messagerie s’ouvre avec la synthèse pré-remplie. Une copie est archivée dans le tableau de bord (résultats reçus).','ok');render()}
-function exportDoc(){const s=st();if(!s.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
- const html='<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>Dossier élève — WMS Scénario 1</title></head><body style="font-family:Arial,sans-serif;font-size:14px">'+
- '<h1>WMS Pédagogique — Scénario 1 : Val de Loire E-Logistique</h1>'+syntheseHTML()+
+function exportDoc(){const s=st(),rs=roleState();if(!rs||!rs.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
+ const html='<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>Dossier élève — 1 - La réception avec litige</title></head><body style="font-family:Arial,sans-serif;font-size:14px">'+
+ '<h1>WMS Pédagogique — 1 - La réception avec litige</h1>'+syntheseHTML()+
  '<h3>Réponses aux missions</h3>'+reponsesMissionsHTML()+
- '<h3>Trace écrite personnelle</h3><p>'+esc(s.trace).replace(/\n/g,'<br>')+'</p>'+
- '<h3>Réponses au quiz</h3>'+(role()?QCM[role().id].map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>Réponse enregistrée : '+esc(q.o[st().qcm[i]]||'—')+'</p>').join(''):'')+
+ '<h3>Trace écrite personnelle</h3><p>'+esc(rs.trace).replace(/\n/g,'<br>')+'</p>'+
+ '<h3>Réponses au quiz</h3>'+(role()?QCM[role().id].map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>Réponse enregistrée : '+esc(q.o[rs.qcm[i]]||'—')+'</p>').join(''):'')+
  '<h2 style="color:#1a56c4">Compléments — Synthèses du manuel</h2>'+
  '<p>Documents joints à votre dossier : les infographies de synthèse du manuel (Dossiers 4 « Réceptionner les produits », 5 « Organiser la réception » et 7 « Prévoir les moyens matériels »), à conserver dans votre classeur. D’autres synthèses de manuel pourront s’y ajouter.</p>'+
  SYNTHESES_MANUEL.map(s=>s.fn()).join('')+
  '</body></html>';
  const blob=new Blob(['﻿',html],{type:'application/msword'});const a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='dossier-wms-scenario1-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.doc';a.click();
+ a.href=URL.createObjectURL(blob);a.download='dossier-reception-litige-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.doc';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);flash('Dossier .doc exporté (ouvrable dans Word ou LibreOffice).','ok')}
+function pdfText(value){return String(value==null?'':value).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/[•·]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/[✓✔]/g,'OK').replace(/[✗✘]/g,'X').replace(/€/g,'EUR').replace(/œ/g,'oe').replace(/Œ/g,'OE').replace(/\u00a0/g,' ').split('').filter(ch=>{const code=ch.charCodeAt(0);return ch==='\n'||ch==='\r'||ch==='\t'||(code>=32&&code<=255)}).join('')}
+function pdfEscape(value){return pdfText(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function pdfWrap(value,max=92){const lines=[];String(value).split('\n').forEach(paragraph=>{if(!paragraph.trim()){lines.push('');return}let line='';paragraph.split(/\s+/).forEach(word=>{if(!word)return;if((line+' '+word).trim().length>max&&line){lines.push(line);line=word}else line=(line+' '+word).trim();while(line.length>max){lines.push(line.slice(0,max));line=line.slice(max)}});if(line)lines.push(line)});return lines}
+function buildPdf(text){const lines=pdfWrap(text),pages=[];for(let i=0;i<lines.length;i+=48)pages.push(lines.slice(i,i+48));if(!pages.length)pages.push(['']);const objects=[];objects[1]='<< /Type /Catalog /Pages 2 0 R >>';objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';objects[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';const kids=[];
+ pages.forEach((pageLines,i)=>{const pageId=5+i*2,contentId=pageId+1;kids.push(pageId+' 0 R');objects[pageId]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+contentId+' 0 R >>';let stream='BT\n50 800 Td\n';pageLines.forEach((line,j)=>{stream+=(i===0&&j===0?'/F2 14 Tf\n18 TL\n':'/F1 9 Tf\n13 TL\n')+'('+pdfEscape(line)+') Tj\nT*\n'});stream+='ET';objects[contentId]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'});
+ objects[2]='<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>';let pdf='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offsets=[0];for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}const xref=pdf.length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';const bytes=new Uint8Array(pdf.length);for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;return new Blob([bytes],{type:'application/pdf'})}
+function downloadGlobalPdf(){if(!allRolesTermines())return flash('Le PDF global sera disponible lorsque les quatre rôles seront terminés.','bad');const blob=buildPdf(syntheseGlobaleTexte()),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dossier-global-reception-litige-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);flash('PDF global téléchargé avec les quatre rôles.','ok')}
 
 /* ---------- Dossier documentaire E2 ---------- */
-function vDossier(){return topbar()+fl()+'<div class="card">'+ch('Dossier documentaire — Modèle E2 (Doc 1 à 8)','Annexes du scénario 1. Consigne d’anonymat : les documents rendus sont signés « Assistant(e) logistique » si vous avez coché l’anonymat au Temps 1.')+
+function vDossier(){return topbar()+fl()+'<div class="card">'+ch('Dossier documentaire — Modèle E2 (Doc 1 à 8)','Annexes — 1 - La réception avec litige. Consigne d’anonymat : les documents rendus sont signés « Assistant(e) logistique » si vous avez coché l’anonymat au Temps 1.')+
 '<p class="sub">Statut de rendu : une annexe est « rendue » quand les réponses de la mission associée sont enregistrées.</p>'+
 DOCS_E2.map(d=>{const done=d.mission?missionDone(d.mission):true;
  return '<div class="mn"><b>'+d.code+' — '+esc(d.t)+'</b> '+(d.mission?'<span class="tag '+(done?'ok':'warn')+'">'+(done?'Rendu ✓':'Annexe interactive à rendre ('+d.mission+')')+'</span>':'<span class="tag">Document de contexte</span>')+'<div class="mt">'+d.html+'</div></div>'}).join('')+
@@ -983,12 +999,12 @@ function kpi(l,v){return '<div class="kpi"><span>'+l+'</span><b>'+v+'</b></div>'
 function allEleves(){return[...new Set(S.classes.flatMap(c=>c.eleves).concat(Object.keys(S.resultats)).concat(S.eleve||S.anonyme?[eleveKey()]:[]))]}
 function vClasses(){return '<div class="card">'+ch('Mes classes','Créez vos classes et ajoutez vos élèves.')+
 (S.classes.map((c,ci)=>'<div class="role"><div class="row"><b>'+esc(c.n)+'</b><button class="b alt sm" onclick="delClasse('+ci+')">Supprimer</button></div>'+
-'<div class="tbl"><table><tr><th>Élève</th><th>Progression scénario 1</th><th>Positionnement</th></tr>'+
+'<div class="tbl"><table><tr><th>Élève</th><th>Progression — réception avec litige</th><th>Positionnement</th></tr>'+
 (c.eleves.length?c.eleves.map(e=>'<tr><td>'+esc(e)+'</td><td>'+progTxt(e)+'</td><td>'+posTxt(e)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">Aucun élève.</td></tr>')+
 '</table></div><div class="row mt"><label class="f">Ajouter un élève<input id="ne'+ci+'" placeholder="Prénom Nom" onkeydown="if(event.key===\'Enter\')addEleve('+ci+')"></label><button class="b alt sm" onclick="addEleve('+ci+')">Ajouter</button></div></div>').join('')||'<p class="empty">Aucune classe pour l’instant.</p>')+
 '<div class="row"><label class="f">Nom de la nouvelle classe<input id="ncn" placeholder="Ex. : Terminale ML 2026-2027"></label><button class="b" onclick="newClasse()">Créer la classe</button></div></div>'}
 function progTxt(e){const r=S.resultats[e];if(!r)return '<span class="tag">Non démarré</span>';
- const done=Object.keys(r.missions||{}).length;return '<span class="tag warn">'+done+' mission(s) terminée(s)</span> '+(r.qcmTotal?'<span class="tag acc">Quiz '+r.qcmGood+'/'+r.qcmTotal+'</span>':'')}
+ const done=Object.keys(r.missions||{}).length,roles=(r.rolesTermines||[]).length;return '<span class="tag warn">'+done+' mission(s) terminée(s)</span> <span class="tag acc">'+roles+' / '+ROLES.length+' rôles</span> '+(r.qcmTotal?'<span class="tag acc">Dernier quiz '+r.qcmGood+'/'+r.qcmTotal+'</span>':'')}
 function posTxt(e){const evs=Object.keys(S.evals).filter(k=>k.indexOf(e+'|')===0);if(!evs.length)return '<span class="tag">Non évalué</span>';
  return evs.map(k=>{const c=k.split('|')[1];return badge(S.evals[k])+' <span class="code">'+c+'</span>'}).join(' ')}
 function newClasse(){const n=$('#ncn').value.trim();if(!n)return flash('Donnez un nom à la classe.','bad');S.classes.push({id:'c'+Date.now(),n:n,eleves:[]});save();F=null;render()}
