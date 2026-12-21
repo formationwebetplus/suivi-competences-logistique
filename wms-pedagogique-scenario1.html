@@ -177,9 +177,9 @@ hr.sep{border:0;border-top:1px solid var(--rule);margin:12px 0}
    - Missions filtrées par rôle (Temps 3), quiz ciblés (Temps 4)
    - Restitution, export .doc et envoi au professeur (Temps 5)
    - Barème officiel 0–3 : Noir / Rouge / Jaune / Vert
-   - Interactions type H5P natives : hotspots, branching scenario,
-     drag & drop (alternative clic-clic), drag the words, mark the words,
-     fill in the blanks, sequencing, QCM, flashcards
+   - Interactions pédagogiques natives : image à points chauds, décisions
+     avec conséquences, glisser-déposer (alternative clic-clic), textes à
+     compléter, remise en ordre, QCM, flashcards
    - Fiches ressources (tiroir) & Dossier documentaire E2 (Doc 1 à 8)
    - 100 % responsive, sauvegarde automatique localStorage
    ========================================================= */
@@ -221,12 +221,12 @@ const ROLES=[
  {id:'cariste',lib:'Cariste / magasinier',msg:'Vous vérifiez l’engin (CACES R489), transférez et stockez les produits, saisissez les réceptions et participez à l’inventaire.',missions:['M5','M6'],comps:['C1.5.1','C1.6.1','C1.6.2','C4.1.1','C4.1.2']}
 ];
 const MISSIONS={
- M1:{role:'chef',titre:'M1 · Ordonnancement des quais',comps:['C1.3.1','C1.3.2'],alea:'a1',h5p:'Course Presentation + Branching Scenario'},
- M2:{role:'receptionnaire',titre:'M2 · Accueil conducteur & documents',comps:['C1.3.3','C1.3.2'],alea:'a2',h5p:'Drag the Words + Mark the Words + Branching Scenario'},
- M3:{role:'qualite',titre:'M3 · Procédure de réception & contrôles',comps:['C1.4.1'],h5p:'Fill in the Blanks'},
- M4:{role:'qualite',titre:'M4 · Dossier litige & indemnité',comps:['C1.4.2'],h5p:'Fill in the Blanks + Document Tool'},
- M5:{role:'cariste',titre:'M5 · Supports, CACES R489 & transfert stockage',comps:['C1.5.1','C1.6.1','C4.1.1','C4.1.2'],alea:'a3',h5p:'Sequencing + Fill in the Blanks + Drag and Drop + Branching Scenario'},
- M6:{role:'cariste',titre:'M6 · Inventaire tournant zone A',comps:['C1.6.2'],h5p:'Fill in the Blanks'}
+ M1:{role:'chef',titre:'M1 · Ordonnancement des quais',comps:['C1.3.1','C1.3.2'],alea:'a1'},
+ M2:{role:'receptionnaire',titre:'M2 · Accueil conducteur & documents',comps:['C1.3.3','C1.3.2'],alea:'a2'},
+ M3:{role:'qualite',titre:'M3 · Procédure de réception & contrôles',comps:['C1.4.1']},
+ M4:{role:'qualite',titre:'M4 · Dossier litige & indemnité',comps:['C1.4.2']},
+ M5:{role:'cariste',titre:'M5 · Supports, CACES R489 & transfert stockage',comps:['C1.5.1','C1.6.1','C4.1.1','C4.1.2'],alea:'a3'},
+ M6:{role:'cariste',titre:'M6 · Inventaire tournant zone A',comps:['C1.6.2']}
 };
 
 /* ---------- Données métier ---------- */
@@ -557,7 +557,7 @@ const DOCS_E2=[
 
 /* ---------- État ---------- */
 let S=null,F=null,page='home',temps=1;
-function seed(){return{t:1,role:null,found:[],lastHot:null,q1:'',missions:{},qcm:{},bilan:'',trace:'',fiches:[],traceOk:false,restart2:false}}
+function seed(){return{t:1,role:null,missionActive:null,found:[],lastHot:null,q1:'',missions:{},qcm:{},bilan:'',trace:'',fiches:[],traceOk:false,restart2:false}}
 function dflState(){return{eleve:'',anonyme:false,profEmail:'',scen:seed(),classes:[],evals:{},resultats:{},envois:[]}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scen){S=d;return}}catch(e){}S=dflState()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -648,7 +648,7 @@ function vAide(){return topbar()+fl()+'<div class="card">'+ch('Mode d’emploi �
 '<div class="mn"><b>1 · Le déroulé en 5 temps</b><ul class="sub"><li><b>Temps 1 — Accueil & identification :</b> contexte + saisie de votre nom (ou anonymat « Assistant(e) logistique ») et de l’e-mail du professeur (obligatoire, mémorisé).</li><li><b>Temps 2 — Choix du rôle :</b> sélection obligatoire d’un rôle (cartes cliquables). Bouton « Changer de rôle » disponible ensuite.</li><li><b>Temps 3 — Missions & aléas :</b> vous ne voyez que les missions de VOTRE rôle, avec documents, fiches ressources et interactions. Les missions des autres rôles sont masquées.</li><li><b>Temps 4 — Quiz & bilan :</b> QCM interactif ciblé sur votre rôle, score, correction expliquée et phrase-bilan.</li><li><b>Temps 5 — Restitution :</b> trace écrite, synthèse, export du dossier (.doc) et bouton « Envoyer mes résultats au professeur ».</li></ul></div>'+
 '<div class="mn"><b>2 · Choisir son rôle</b><p class="sub">Au Temps 2, lisez la consigne de chaque carte (Chef d’équipe, Réceptionnaire documents, Agent de contrôle qualité, Cariste/magasinier) puis cliquez sur « Prendre ce rôle ». Vous pouvez en changer via le bouton « Changer de rôle » au Temps 3 : les missions affichées s’adaptent.</p></div>'+
 '<div class="mn"><b>3 · Consulter les fiches ressources</b><p class="sub">Le bouton « 📚 Fiches ressources » (en-tête, menu ou bouton flottant sur mobile) ouvre le tiroir : mémo métier, sécurité Bloc 4 (CACES R489), modèles BL/CMR/FDS annotés, aides au calcul et flashcards de sigles. Marquez les fiches consultées : elles seront jointes à votre synthèse.</p></div>'+
-'<div class="mn"><b>4 · Utiliser les activités interactives (type H5P)</b><p class="sub">Image à points chauds (cliquez sur les pastilles), scénario à embranchements (aléas : choisissez la décision et observez la conséquence), glisser-déposer (ou clic puis clic sur mobile), mots à glisser, mots à cliquer (Mark the Words), textes à trous (Fill in the Blanks), remise en ordre (Sequencing) et QCM corrigé.</p></div>'+
+'<div class="mn"><b>4 · Utiliser les activités interactives</b><p class="sub">Cliquez sur les pastilles de l’image, choisissez une décision face à un aléa et observez sa conséquence, glissez-déposez les éléments (ou cliquez l’élément puis sa destination sur mobile), complétez les textes, remettez les étapes dans l’ordre et répondez au QCM corrigé.</p></div>'+
 '<div class="mn"><b>5 · Enregistrer, exporter et envoyer sa trace</b><p class="sub">La sauvegarde est automatique à chaque étape (aucune perte, même en rotation d’écran). Au Temps 5 : complétez votre trace écrite, exportez votre dossier (.doc, ouvrable dans Word/LibreOffice) ou imprimez-le, puis cliquez sur « Envoyer mes résultats au professeur » : votre messagerie s’ouvre avec la synthèse pré-remplie à l’adresse saisie au Temps 1.</p></div>'+
 '<div class="mn"><b>6 · Barème de positionnement (enseignant)</b><p class="sub">Chaque compétence est positionnée de 0 à 3 : '+BAREME.map(b=>b.txt+' <b>'+b.n+' = '+b.nom+'</b>').join(' · ')+'. Le professeur peut modifier manuellement chaque case de la grille ; un pré-positionnement est proposé à partir des scores de l’élève.</p>'+legendBareme()+'</div>'+
 '</div>'}
@@ -671,7 +671,7 @@ const HOTSPOTS=[
  {x:85,y:64,t:'Terminal WMS',d:'Le WMS affiche le stock théorique. Il faudra saisir les réceptions (C1.6.1) et le comparer au réel lors de l’inventaire tournant (M6).'}
 ];
 function vT1(){const s=st();
-return '<div class="card">'+ch('Temps 1 · Accueil et accroche','Observez le quai de réception de Val de Loire E-Logistique. Cliquez sur les pastilles pour explorer la situation (interaction type H5P « Image Hotspots »).')+
+return '<div class="card">'+ch('Temps 1 · Accueil et accroche','Observez le quai de réception de Val de Loire E-Logistique. Cliquez sur les pastilles pour explorer la situation.')+
 '<div class="hotwrap">'+svgWarehouse()+HOTSPOTS.map((h,i)=>'<button class="hot'+(s.found.includes(i)?' found':'')+'" style="left:'+h.x+'%;top:'+h.y+'%" onclick="hot('+i+')" aria-label="Point '+(i+1)+' : '+esc(h.t)+'">'+(s.found.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'+
 '<div id="hotdetail" class="mt">'+(s.lastHot!=null?'<div class="exp ok"><b>'+esc(HOTSPOTS[s.lastHot].t)+'.</b> '+esc(HOTSPOTS[s.lastHot].d)+'</div>':'<p class="empty">Cliquez sur les pastilles numérotées de l’image pour explorer la situation.</p>')+'</div>'+
 '<hr class="sep"><p><b>Selon vous, que doit-on vérifier avant de décharger un camion au quai ?</b></p>'+
@@ -690,19 +690,26 @@ return '<div class="card">'+ch('Temps 2 · Entrée dans l’apprentissage — ch
 '<h3 class="mt">Choisissez votre rôle '+tip('Chaque rôle correspond à un poste du plateau technique, avec ses missions et ses compétences filtrées.')+'</h3>'+
 '<div class="hcells mt">'+ROLES.map(r=>'<div class="cell"'+(s.role===r.id?' style="outline:2px solid var(--accent)"':'')+'><h3>'+esc(r.lib)+'</h3><p>'+esc(r.msg)+'</p><p class="sub">Missions : <b>'+r.missions.join(' · ')+'</b></p><p class="codes">'+r.comps.map(chip).join('')+'</p><button class="b alt sm mt" onclick="pickRole(\''+r.id+'\')">'+(s.role===r.id?'Rôle choisi ✓':'Prendre ce rôle')+'</button></div>').join('')+'</div>'+
 '<div class="foot mt"><button class="b" onclick="valT2()"'+(!s.role?' disabled':'')+'>Démarrer mes missions (Temps 3) →</button>'+(!s.role?'<small>Choisissez d’abord un rôle.</small>':'')+'</div></div>'}
-function pickRole(id){st().role=id;save();render()}
+function pickRole(id){const s=st(),r=ROLES.find(x=>x.id===id);s.role=id;s.missionActive=r?r.missions[0]:null;save();render()}
 function valT2(){const s=st();if(!s.role)return flash('Choisissez un rôle.','bad');s.t=Math.max(s.t,3);temps=3;save();flash('C’est parti : réalisez les missions de votre poste.','ok');render()}
 
 /* Temps 3 : missions filtrées par rôle */
+function activeMission(){const r=role();if(!r)return null;const s=st();if(r.missions.includes(s.missionActive))return s.missionActive;return r.missions.find(id=>!missionDone(id))||r.missions[0]}
+function goMission(id){const r=role();if(!r||!r.missions.includes(id))return;st().missionActive=id;F=null;save();render();const card=$('#mission-active');if(card&&card.scrollIntoView)card.scrollIntoView({block:'start'})}
 function vT3(){const r=role();if(!r)return '<div class="card">'+ch('Temps 3 · Missions','Choisissez d’abord un rôle au Temps 2.')+'<div class="foot"><button class="b alt" onclick="setT(2)">← Retour au choix du rôle</button></div></div>';
-let h='<div class="card">'+ch('Temps 3 · Vos missions & aléas','Mode « activité par rôle » : seules les missions de votre poste sont affichées. Les fiches ressources restent accessibles à tout moment (bouton 📚).')+
-'<p>Missions de votre rôle : <b>'+r.missions.map(m=>m+(missionDone(m)?' ✓':'')).join(' · ')+'</b></p>'+
+const current=activeMission(),index=r.missions.indexOf(current),next=r.missions[index+1],allDone=r.missions.every(missionDone);
+let h='<div class="card">'+ch('Temps 3 · Vos missions & aléas','Une mission à la fois : validez-la pour afficher son statut « Validée ✓ », puis passez à la suivante. Les fiches ressources restent accessibles à tout moment (bouton 📚).')+
+'<p>Mission '+(index+1)+' sur '+r.missions.length+' · '+r.missions.map(m=>m+(missionDone(m)?' ✓':'')).join(' · ')+'</p>'+
 '<div class="foot"><button class="b alt sm" onclick="changeRole()">🔄 Changer de rôle</button><button class="b alt sm" onclick="toggleDrawer()">📚 Fiches ressources</button><button class="b alt sm" onclick="go(\'dossier\')">📁 Dossier documentaire</button></div></div>';
-r.missions.forEach(mid=>{h+=renderMission(mid)});
-const allDone=r.missions.every(missionDone);
-h+='<div class="foot" style="justify-content:center"><button class="b" onclick="valT3()">Valider mes missions → Temps 4 (quiz & bilan)</button>'+(allDone?' <span class="tag ok">Toutes vos missions sont validées</span>':' <small>Validez chaque mission (pastilles vertes) pour continuer.</small>')+'</div>';
+h+=renderMission(current);
+h+='<div class="foot" style="justify-content:center">';
+if(index>0)h+='<button class="b alt" onclick="goMission(\''+r.missions[index-1]+'\')">← Mission précédente ('+r.missions[index-1]+')</button>';
+if(next&&missionDone(current))h+='<button class="b" onclick="goMission(\''+next+'\')">Mission suivante ('+next+') →</button>';
+if(allDone)h+='<button class="b" onclick="valT3()">Passer au quiz & au bilan → Temps 4</button><span class="tag ok">Toutes vos missions sont validées</span>';
+else if(!(next&&missionDone(current)))h+='<small>Validez chaque mission pour continuer.</small>';
+h+='</div>';
 return h}
-function changeRole(){st().role=null;temps=2;save();render()}
+function changeRole(){const s=st();s.role=null;s.missionActive=null;temps=2;save();render()}
 function renderMission(mid){const m=MISSIONS[mid],s=st(),stt=s.missions[mid]||{};
  const done=missionDone(mid);
  let inner='';
@@ -712,10 +719,10 @@ function renderMission(mid){const m=MISSIONS[mid],s=st(),stt=s.missions[mid]||{}
  else if(mid==='M4')inner=vM4(stt);
  else if(mid==='M5')inner=vM5(stt);
  else if(mid==='M6')inner=vM6(stt);
- return '<div class="card"><div class="ch"><h2>'+esc(m.titre)+(done?' <span class="tag ok">Validée ✓</span>':'')+'</h2><p class="sub">Compétences : <span class="codes">'+m.comps.map(chip).join('')+'</span> · Interaction : '+esc(m.h5p||'')+'</p></div>'+inner+'</div>'}
+ return '<div class="card" id="mission-active"><div class="ch"><h2>'+esc(m.titre)+(done?' <span class="tag ok">Validée ✓</span>':'')+'</h2><p class="sub">Compétences : <span class="codes">'+m.comps.map(chip).join('')+'</span></p></div>'+inner+'</div>'}
 function aleaBloc(aid,mid,stt){const a=ALEAS[aid];const chosen=stt['alea_'+aid];
  let h='<div class="mn" style="border-left-color:var(--signal)"><b>⚠ '+esc(a.titre)+'</b><p class="sub mt">'+esc(a.txt)+'</p>';
- if(chosen==null){h+='<div class="seq">'+a.choices.map((c,i)=>'<button class="opt" onclick="ansAlea(\''+aid+'\',\''+mid+'\','+i+')">'+esc(c.t)+'</button>').join('')+'</div><p class="sub mt">Interaction type H5P « Branching Scenario » : chaque décision a une conséquence.</p>'}
+ if(chosen==null){h+='<div class="seq">'+a.choices.map((c,i)=>'<button class="opt" onclick="ansAlea(\''+aid+'\',\''+mid+'\','+i+')">'+esc(c.t)+'</button>').join('')+'</div><p class="sub mt">Chaque décision a une conséquence.</p>'}
  else{const c=a.choices[chosen];h+='<div class="exp '+(c.ok?'ok':'bad')+'"><b>Votre décision :</b> '+esc(c.t)+'<br><b>Conséquence :</b> '+esc(c.fb)+'</div>';
  if(!c.ok)h+='<div class="foot"><button class="b alt sm" onclick="retryAlea(\''+aid+'\',\''+mid+'\')">Reprendre la décision</button></div>'}
  return h+'</div>'}
@@ -747,11 +754,11 @@ function valM1(){const s=st(),m=s.missions.M1=s.missions.M1||{};m.ordo=m.ordo||{
 /* M2 — Accueil conducteur (réceptionnaire) */
 function vM2(m){m.drop=m.drop||[];m.mark=m.mark||[];
  const pool=DOCS_M2.filter(d=>!m.drop.includes(d.id));
- let h='<p class="sub">Le conducteur du BL-2401 se présente au quai. <b>Glissez les documents à collecter</b> dans la sacoche (ou cliquez le document puis la zone) — interaction type H5P « Drag the Words ».</p>'+
+ let h='<p class="sub">Le conducteur du BL-2401 se présente au quai. <b>Glissez les documents à collecter</b> dans la sacoche (ou cliquez le document puis la zone).</p>'+
  '<div class="row" id="docpool">'+(pool.map(d=>'<span class="drag'+(selDrag===d.id?' sel':'')+'" draggable="true" ondragstart="dgStart(event,\''+d.id+'\')" onclick="dgClick(\''+d.id+'\')">'+esc(d.t)+'</span>').join('')||'<span class="empty">Tous les documents sont dans la sacoche.</span>')+'</div>'+
  '<div class="mt"><b>Sacoche du réceptionnaire :</b></div>'+
  '<div class="dropzone fill mt" data-zone="docs" data-ph="Déposez ici les documents à collecter" ondragover="dgOver(event)" ondragleave="dgOut(event)" ondrop="dgDrop(event,this)" onclick="dzClick(this)">'+m.drop.map(id=>{const d=DOCS_M2.find(x=>x.id===id);return '<span class="drag placed" onclick="removeDropped(\'docs\',\''+id+'\');event.stopPropagation()" title="Cliquer pour retirer">'+esc(d.t)+'</span>'}).join('')+'</div>'+
- '<hr class="sep"><p><b>Mark the Words :</b> voici une lettre de voiture (Doc 4). <b>Cliquez uniquement sur les mentions obligatoires</b> d’une CMR.</p>'+
+ '<hr class="sep"><p><b>Lettre de voiture (Doc 4) :</b> <b>cliquez uniquement sur les mentions obligatoires</b> d’une CMR.</p>'+
  '<div class="mt">'+CMR_TOKENS.map(t=>'<span class="tok'+(m.mark.includes(t.id)?' picked':'')+'" onclick="tokCMR('+t.id+')">'+esc(t.t)+'</span>').join('')+'</div>';
  h+=aleaBloc('a2','M2',m);
  h+='<div class="foot"><button class="b" onclick="valM2()">Valider l’accueil (M2)</button>'+(m.done?'<span class="tag ok">M2 validée</span>':'')+'</div>';
@@ -767,7 +774,7 @@ function valM2(){const s=st(),m=s.missions.M2=s.missions.M2||{};m.drop=m.drop||[
 
 /* M3 — Contrôles (qualité) */
 function vM3(m){m.ctrl=m.ctrl||{};
- let h='<p class="sub">Pour chaque livraison, lisez le constat puis <b>renseignez le contrôle dans le WMS</b> — interaction type H5P « Fill in the Blanks ». Le contrôle est quantitatif (comptage) et qualitatif (avaries, température, lot).</p>';
+ let h='<p class="sub">Pour chaque livraison, lisez le constat puis <b>renseignez le contrôle dans le WMS</b>. Le contrôle est quantitatif (comptage) et qualitatif (avaries, température, lot).</p>';
  CTRL.forEach(c=>{const r=m.ctrl[c.id]||{};
  h+='<div class="mn"><b>'+c.id+' — '+esc(c.art)+'</b> <span class="tag">Prévu : '+c.prev+' colis</span><p class="sub mt">'+esc(c.note)+'</p><div class="row mt">'+
  '<label class="f">Colis comptés<input type="number" min="0" value="'+(r.q!=null?r.q:'')+'" onchange="setCtrl(\'M3\',\''+c.id+'\',\'q\',this.value)"></label>'+
@@ -808,15 +815,15 @@ function valM4(){const s=st(),m=s.missions.M4=s.missions.M4||{};
 /* M5 — Supports, R489, transfert & saisie WMS (cariste) */
 function vM5(m){m.seq=m.seq||[];m.emp=m.emp||{};m.rot=m.rot||{};
  let h='<p class="sub">Mission complète du cariste/magasinier : prise de poste R489, adéquation engin/charge, aléa panne, stockage FIFO et saisie WMS.</p>';
- h+='<div class="mn"><b>a) Prise de poste chariot — remettez les étapes dans l’ordre (C4.1.2)</b><p class="sub">Interaction type H5P « Sequencing » : cliquez les étapes dans le bon ordre (clic sur une étape placée pour la retirer).</p>'+
+ h+='<div class="mn"><b>a) Prise de poste chariot — remettez les étapes dans l’ordre (C4.1.2)</b><p class="sub">Cliquez les étapes dans le bon ordre (clic sur une étape placée pour la retirer).</p>'+
  '<div class="row">'+SEQ_SHUFFLED.map(i=>m.seq.includes(i)?'':'<span class="drag" onclick="seqAdd('+i+')">'+esc(SEQ_POSTE[i])+'</span>').join('')+'</div>'+
  '<div class="seq"><b>Votre ordre :</b>'+(m.seq.length?m.seq.map((v,k)=>'<span class="drag placed" onclick="seqDel('+k+')">'+(k+1)+'. '+esc(SEQ_POSTE[v])+'</span>').join(''):'<span class="empty">Cliquez les étapes ci-dessus dans l’ordre chronologique.</span>')+'</div></div>';
  h+='<div class="mn"><b>b) Plaque de charge & adéquation engin/charge (C4.1.1)</b><p class="sub">Doc 6 — '+esc(PLAQUE.modele+' : '+PLAQUE.caps)+'.</p>'+
- '<div class="row"><label class="f">Palette A : 1 200 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqA\',this.value)"><option value="">— choisir —</option><option'+(m.plaqA==='oui'?' selected':'')+'>oui</option><option'+(m.plaqA==='non'?' selected':'')+'>non</option></select></label>'+
- '<label class="f">Palette B : 1 800 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqB\',this.value)"><option value="">— choisir —</option><option'+(m.plaqB==='oui'?' selected':'')+'>oui</option><option'+(m.plaqB==='non'?' selected':'')+'>non</option></select></label>'+
- '<label class="f">Pour la palette B, quel engin choisir ?<select onchange="setM5(\'plaqC\',this.value)"><option value="">— choisir —</option><option'+(m.plaqC==='t'?' selected':'')+'>Transpalette 2 000 kg</option><option'+(m.plaqC==='c'?' selected':'')+'>Chariot 2 500 kg à 500 mm</option><option'+(m.plaqC==='f'?' selected':'')+'>Chariot 1 000 kg</option></select></label></div></div>';
+ '<div class="row"><label class="f">Palette A : 1 200 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqA\',this.value)"><option value="">— choisir —</option><option value="oui"'+(m.plaqA==='oui'?' selected':'')+'>oui</option><option value="non"'+(m.plaqA==='non'?' selected':'')+'>non</option></select></label>'+
+ '<label class="f">Palette B : 1 800 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqB\',this.value)"><option value="">— choisir —</option><option value="oui"'+(m.plaqB==='oui'?' selected':'')+'>oui</option><option value="non"'+(m.plaqB==='non'?' selected':'')+'>non</option></select></label>'+
+ '<label class="f">Pour la palette B, quel engin choisir ?<select onchange="setM5(\'plaqC\',this.value)"><option value="">— choisir —</option><option value="t"'+(m.plaqC==='t'?' selected':'')+'>Transpalette 2 000 kg</option><option value="c"'+(m.plaqC==='c'?' selected':'')+'>Chariot 2 500 kg à 500 mm</option><option value="f"'+(m.plaqC==='f'?' selected':'')+'>Chariot 1 000 kg</option></select></label></div></div>';
  h+='<div class="mn"><b>c) Choix du support de stockage (C1.5.1)</b><p class="sub">Consigne du site : le stock de réserve utilise des palettes Europe consignées, suivies au registre.</p>'+
- '<label class="f">Pour stocker les cartons e-commerce en réserve, quel support utilisez-vous ?<select onchange="setM5(\'sup\',this.value)"><option value="">— choisir —</option><option'+(m.sup==='eur'?' selected':'')+'>Palette Europe 120×80 consignée</option><option'+(m.sup==='ind'?' selected':'')+'>Palette industrielle 120×100</option><option'+(m.sup==='sol'?' selected':'')+'>Directement au sol</option></select></label></div>';
+ '<label class="f">Pour stocker les cartons e-commerce en réserve, quel support utilisez-vous ?<select onchange="setM5(\'sup\',this.value)"><option value="">— choisir —</option><option value="eur"'+(m.sup==='eur'?' selected':'')+'>Palette Europe 120×80 consignée</option><option value="ind"'+(m.sup==='ind'?' selected':'')+'>Palette industrielle 120×100</option><option value="sol"'+(m.sup==='sol'?' selected':'')+'>Directement au sol</option></select></label></div>';
  h+=aleaBloc('a3','M5',m);
  h+='<div class="mn"><b>d) Transfert et stockage FIFO (C1.5.1)</b><p class="sub">Glissez chaque palette vers son emplacement (ou cliquez la palette puis l’emplacement). Cliquez une palette placée pour la retirer.</p>'+
  STOCK1.map(a=>'<div class="mn"><b>'+a.sku+' — '+esc(a.des)+'</b><p class="sub">Stock existant : '+esc(a.deja)+'</p>'+
@@ -847,7 +854,7 @@ function valM5(){const s=st(),m=s.missions.M5=s.missions.M5||{};
 /* M6 — Inventaire (cariste) */
 function vM6(m){m.inv=m.inv||{};
  let h='<p class="sub">Inventaire tournant du lundi matin. <b>Délimitez la zone</b>, puis saisissez le comptage physique et calculez les écarts (fiche aide au calcul 📚). Constats du comptage : A-01-01 → 30 colis ; A-02-01 → 24 colis ; A-03-02 → 57 colis.</p>'+
- '<label class="f">Zone délimitée pour l’inventaire<select onchange="setM6zone(this.value)"><option value="">— choisir —</option><option'+(m.zone==='A'?' selected':'')+'>Zone A (consigne du chef d’équipe : inventaire tournant zone A)</option><option'+(m.zone==='B'?' selected':'')+'>Zone B</option><option'+(m.zone==='C'?' selected':'')+'>Zone C</option></select></label>'+
+ '<label class="f">Zone délimitée pour l’inventaire<select onchange="setM6zone(this.value)"><option value="">— choisir —</option><option value="A"'+(m.zone==='A'?' selected':'')+'>Zone A (consigne du chef d’équipe : inventaire tournant zone A)</option><option value="B"'+(m.zone==='B'?' selected':'')+'>Zone B</option><option value="C"'+(m.zone==='C'?' selected':'')+'>Zone C</option></select></label>'+
  INV1.map(x=>{const r=m.inv[x.emp]||{};return '<div class="mn"><b>'+x.emp+' — '+esc(x.sku)+'</b> Stock informatique : <b>'+x.theo+'</b><div class="row mt">'+
  '<label class="f">Comptage physique<input type="number" min="0" value="'+(r.q!=null?r.q:'')+'" onchange="setInv(\'q\',\''+x.emp+'\',this.value)"></label>'+
  '<label class="f">Écart calculé (compté − théorique)<input type="number" value="'+(r.g!=null?r.g:'')+'" onchange="setInv(\'g\',\''+x.emp+'\',this.value)"></label>'+
@@ -871,7 +878,7 @@ function valT3(){const r=role();if(!r)return flash('Choisissez un rôle.','bad')
 /* Temps 4 : QCM ciblé + phrase-bilan */
 function vT4(){const s=st(),r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
  const qs=QCM[r.id];
- let h='<div class="card">'+ch('Temps 4 · Quiz & bilan — questions ciblées sur votre rôle','Répondez à chaque question : le score, le statut ✓/✗ et une explication s’affichent immédiatement (interaction type H5P « Question Set »).')+
+ let h='<div class="card">'+ch('Temps 4 · Quiz & bilan — questions ciblées sur votre rôle','Répondez à chaque question : le score, le statut ✓/✗ et une explication s’affichent immédiatement.')+
  qs.map((q,i)=>{const a=s.qcm[i];return '<div class="qcm"><p class="qq">'+(i+1)+'. '+esc(q.q)+'</p>'+
  q.o.map((o,j)=>{let cls='opt';if(a!=null){if(j===q.r)cls+=' right';else if(j===a)cls+=' wrong'}return '<button class="'+cls+'" '+(a!=null?'disabled':'')+' onclick="ans('+i+','+j+')">'+esc(o)+'</button>'}).join('')+
  (a!=null?'<div class="exp '+(a===q.r?'ok':'bad')+'">'+(a===q.r?'✓ Juste. ':'✗ Bonne réponse : '+esc(q.o[q.r])+' — ')+esc(q.e)+'</div>':'')+'</div>'}).join('');
@@ -901,7 +908,7 @@ function vT5(){const s=st(),r=role();if(!r)return '<div class="card"><p class="e
  syntheseHTML()+
  '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(s.trace)+'</textarea></label>'+
  '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button>'+(s.traceOk?'<span class="tag ok">Trace enregistrée — scénario terminé</span>':'')+'</div></div>'+
- (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément des infographies de synthèse du manuel : les étapes de la réception et l’organisation de la réception (plannings) — aussi consultables dans les fiches 📚, catégorie « Synthèses de manuel ».')+
+ (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément des infographies de synthèse du manuel : les étapes de la réception, l’organisation de la réception (plannings) et les moyens matériels — aussi consultables dans les fiches 📚, catégorie « Synthèses de manuel ».')+
  '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer mes résultats au professeur</button><button class="b alt" onclick="exportDoc()">⬇ Exporter mon dossier (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
  return h}
 function valT5(){const s=st();const v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
