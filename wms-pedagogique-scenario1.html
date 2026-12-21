@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WMS Pédagogique — Scénario 1 : Réception complète & inventaire</title>
+<style>
+:root{
+--ground:#f3f5f8;--surface:#ffffff;--raised:#f5f7fa;--active:#e7eaef;--border:#e4e7ec;--rule:#eef0f3;--control:#c9ced6;
+--text:#11151b;--muted:#566070;--primary:#11151b;--on-primary:#ffffff;--accent:#1a56c4;--on-accent:#ffffff;
+--signal:#ffc400;--on-signal:#1a1500;
+--ok-bg:#dcfae5;--ok-ink:#04250e;--bad:#c4242a;--bad-bg:#ffedea;--bad-ink:#831c1e;--warn-bg:#fff6d6;--warn-ink:#7a4a00;--warn-line:#f0d98c;
+--box1:#d6ab74;--box2:#e6c591;--steel:#aab2bd;
+--n0:#222222;--n1:#DC2626;--n2:#EAB308;--n3:#16A34A;
+--sans:"IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--ground:#0b0d10;--surface:#13161a;--raised:#1a1e23;--active:#252a31;--border:#242930;--rule:#1c2026;--control:#3d444d;
+--text:#f1f3f5;--muted:#a7afb9;--primary:#f1f3f5;--on-primary:#0b0d10;--accent:#7aa7ff;--on-accent:#0b0d10;
+--signal:#ffc400;--on-signal:#1a1500;
+--ok-bg:#15291f;--ok-ink:#6fd7a0;--bad:#f0707a;--bad-bg:#2e1a1d;--bad-ink:#f58c95;--warn-bg:#2c2510;--warn-ink:#f0c955;--warn-line:#4a3d14;
+--box1:#b98f5c;--box2:#d1ae78;--steel:#4b535d;color-scheme:dark}}
+:root[data-theme="dark"]{
+--ground:#0b0d10;--surface:#13161a;--raised:#1a1e23;--active:#252a31;--border:#242930;--rule:#1c2026;--control:#3d444d;
+--text:#f1f3f5;--muted:#a7afb9;--primary:#f1f3f5;--on-primary:#0b0d10;--accent:#7aa7ff;--on-accent:#0b0d10;
+--signal:#ffc400;--on-signal:#1a1500;
+--ok-bg:#15291f;--ok-ink:#6fd7a0;--bad:#f0707a;--bad-bg:#2e1a1d;--bad-ink:#f58c95;--warn-bg:#2c2510;--warn-ink:#f0c955;--warn-line:#4a3d14;
+--box1:#b98f5c;--box2:#d1ae78;--steel:#4b535d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ground);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+h1{font-size:1.45rem;line-height:1.25}
+h2{font-size:1.1rem}
+h3{font-size:1rem}
+small{color:var(--muted)}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--surface);border-right:1px solid var(--border);padding:14px 10px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:4px 6px 12px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.brand b{font-size:.95rem;display:block;line-height:1.2}
+.brand small{font-size:.72rem}
+.grp{margin:14px 0 4px;padding:0 6px;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+aside button.nav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:8px 9px;color:var(--text);font-size:.88rem}
+aside button.nav:hover{background:var(--raised)}
+aside button.nav.on{background:var(--active);font-weight:600}
+aside button.nav svg{flex:none}
+.badge{margin-left:auto;background:var(--accent);color:var(--on-accent);border-radius:99px;font-size:.68rem;padding:1px 7px;font-weight:600}
+.burger{display:none}
+main{padding:18px 20px 60px;max-width:1100px}
+@media (max-width:900px){
+.app{grid-template-columns:1fr}
+aside{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-105%);transition:transform .2s;height:100dvh}
+aside.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.burger{display:inline-flex;position:fixed;left:12px;bottom:12px;z-index:50;background:var(--primary);color:var(--on-primary);border:0;border-radius:99px;width:52px;height:52px;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+main{padding:14px 12px 90px}
+.b{min-height:44px}.b.sm{min-height:38px}.hot{width:44px!important;height:44px!important}
+.opt,.drag{min-height:44px;display:inline-flex;align-items:center}
+.cellc{width:44px!important;height:44px!important}
+}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.ch{margin-bottom:10px}
+.ch h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;min-width:0;flex:1}
+.f input,.f select,.f textarea{border:1px solid var(--border);background:var(--raised);border-radius:8px;padding:8px 10px;font-weight:400;width:100%}
+.foot{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.b{background:var(--primary);color:var(--on-primary);border:0;border-radius:9px;padding:9px 15px;font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;gap:7px}
+.b.alt{background:var(--raised);color:var(--text);border:1px solid var(--border)}
+.b.danger{background:var(--bad-bg);color:var(--bad-ink)}
+.b.sm{padding:5px 10px;font-size:.8rem}
+.b:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:600;background:var(--active);color:var(--text)}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.tag.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.tag.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.tag.acc{background:var(--accent);color:var(--on-accent)}
+.flash{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:.88rem;border:1px solid var(--border);background:var(--raised)}
+.flash.ok{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent}
+.flash.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:transparent}
+.flash.warn{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.code{font-family:var(--mono);font-size:.75rem;background:var(--active);border-radius:6px;padding:2px 7px;font-weight:600;cursor:help}
+.codes{display:flex;gap:6px;flex-wrap:wrap}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--rule);padding:8px 9px;text-align:left;vertical-align:middle}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--active);color:var(--muted);font-size:.72rem;font-weight:700;cursor:help;flex:none}
+.tip .tt{display:none;position:absolute;bottom:130%;left:50%;transform:translateX(-50%);background:var(--text);color:var(--surface);padding:8px 11px;border-radius:8px;font-size:.78rem;font-weight:400;width:max-content;max-width:260px;z-index:30;box-shadow:0 4px 14px rgba(0,0,0,.25);text-align:left}
+.tip:hover .tt,.tip:focus .tt{display:block}
+.stepper{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.step{flex:1;min-width:96px;border:1px solid var(--border);background:var(--surface);border-radius:11px;padding:8px 10px;text-align:left;font-size:.76rem}
+.step b{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.step.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.step.done b{color:var(--ok-ink)}
+.step.done{background:var(--ok-bg)}
+.step:disabled{opacity:.55;cursor:not-allowed}
+.hotwrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.hot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid var(--on-accent);background:rgba(26,86,196,.75);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}
+.hot.found{background:rgba(4,120,60,.85)}
+.hotsvg{display:block;width:100%;height:auto}
+.dropzone{border:2px dashed var(--control);border-radius:11px;padding:10px;min-height:56px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--raised)}
+.dropzone.over{border-color:var(--accent);background:var(--active)}
+.drag{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 11px;font-size:.83rem;cursor:grab;user-select:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.drag.sel{outline:2px solid var(--accent)}
+.drag.placed{background:var(--ok-bg);color:var(--ok-ink)}
+.fill:empty::before{content:attr(data-ph);color:var(--muted);font-style:italic}
+.qcm{border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:12px}
+.qcm p.qq{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--border);background:var(--raised);border-radius:9px;padding:9px 12px;margin-bottom:7px;font-size:.86rem}
+.opt:hover{background:var(--active)}
+.opt.right{background:var(--ok-bg);color:var(--ok-ink);border-color:transparent;font-weight:600}
+.opt.wrong{background:var(--bad-bg);color:var(--bad-ink);border-color:transparent}
+.exp{font-size:.82rem;background:var(--raised);border-radius:9px;padding:9px 12px;margin-top:4px}
+.exp.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.exp.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.exp.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.mn{border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:10px 13px;background:var(--raised);margin-bottom:8px}
+.mn b{display:block;font-size:.88rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px}
+.kpi span{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block}
+.kpi b{font-size:1.4rem;display:block;margin:2px 0}
+.role{border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:11px;background:var(--raised)}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:16px}
+.hero h1{font-size:1.6rem;margin-bottom:6px}
+.hero .lead{color:var(--muted);max-width:640px;margin-bottom:14px}
+.hcells{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.cell{border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--surface)}
+.cell h3{margin-bottom:4px}
+.cell p{color:var(--muted);font-size:.85rem;margin-bottom:12px}
+.mono{font-family:var(--mono);font-size:.8rem}
+.center{text-align:center}
+.mt{margin-top:12px}
+hr.sep{border:0;border-top:1px solid var(--rule);margin:12px 0}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--muted);flex-wrap:wrap;margin-top:6px;align-items:center}
+.cellc{width:34px;height:30px;border:0;border-radius:7px;background:var(--active);font-weight:700;font-size:.8rem;color:var(--text)}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bb{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700;color:#fff;white-space:nowrap}
+.tok{display:inline-block;border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:4px 9px;margin:3px;cursor:pointer;font-size:.85rem}
+.tok.picked{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
+.seq{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.seq .drag{cursor:pointer}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,94vw);background:var(--surface);border-left:1px solid var(--border);transform:translateX(105%);transition:transform .2s;z-index:60;overflow:auto;padding:16px}
+.drawer.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.fab{display:none;position:fixed;right:12px;bottom:12px;z-index:50;background:var(--accent);color:var(--on-accent);border:0;border-radius:99px;width:52px;height:52px;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:1.3rem}
+@media (max-width:900px){.fab{display:inline-flex}}
+.kv td:first-child{font-weight:600;width:40%}
+.pre{white-space:pre-wrap;font-size:.82rem;background:var(--raised);border-radius:9px;padding:10px 12px;margin-top:6px}
+@media print{.burger,.stepper,aside,.topbar,.fab,.drawer{display:none!important}.card{break-inside:avoid;border:0}.app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside id="nav"></aside>
+<main id="m"></main>
+</div>
+<div class="drawer" id="drawer" aria-label="Fiches ressources">
+<div class="row" style="justify-content:space-between"><b>Fiches ressources</b><button class="b alt sm" onclick="toggleDrawer()">Fermer ✕</button></div>
+<hr class="sep">
+<div id="drawer-b"></div>
+</div>
+<button class="fab" onclick="toggleDrawer()" aria-label="Ouvrir les fiches ressources">📚</button>
+<button class="burger" id="burger" aria-label="Ouvrir le menu" onclick="document.getElementById('nav').classList.toggle('open')">
+<svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+</button>
+<script>
+'use strict';
+/* =========================================================
+   WMS PÉDAGOGIQUE — Bac Pro Métiers de la logistique
+   Scénario 1 : Val de Loire E-Logistique — Réception complète & inventaire
+   Conforme aux Spécifications Ingénieur V6 (moteur commun des 6 scénarios)
+   - Parcours en 5 temps, e-mail professeur obligatoire (Temps 1)
+   - Missions filtrées par rôle (Temps 3), quiz ciblés (Temps 4)
+   - Restitution, export .doc et envoi au professeur (Temps 5)
+   - Barème officiel 0–3 : Noir / Rouge / Jaune / Vert
+   - Interactions type H5P natives : hotspots, branching scenario,
+     drag & drop (alternative clic-clic), drag the words, mark the words,
+     fill in the blanks, sequencing, QCM, flashcards
+   - Fiches ressources (tiroir) & Dossier documentaire E2 (Doc 1 à 8)
+   - 100 % responsive, sauvegarde automatique localStorage
+   ========================================================= */
+const KEY='wms-pedago-v6-s1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Barème officiel de positionnement (V6 §3) ---------- */
+const BAREME=[
+ {n:0,nom:'Novice',couleur:'#222222',txt:'⚫',desc:'Aucune autonomie, applique des procédures avec aide, n’identifie pas les risques, a besoin d’être guidé pour s’organiser, réalise des tâches simples sans complexité ni aléa, ne contrôle pas son travail, maîtrise partielle de l’environnement physique et numérique (WMS, TMS, ERP…).'},
+ {n:1,nom:'Fonctionnel',couleur:'#DC2626',txt:'🔴',desc:'Autonome sur des tâches simples, applique les procédures, identifie les risques pour lui, bon exécutant, maîtrise partielle de l’environnement numérique, gère la complexité avec des aides, ne gère pas les aléas, peu assuré, ne prend pas d’initiative, a besoin d’être contrôlé.'},
+ {n:2,nom:'Maîtrise',couleur:'#EAB308',txt:'🟡',desc:'Autonome, efficace, fiable, réalise un travail de qualité, maîtrise les normes professionnelles et les codes, maîtrise la sécurité pour lui et/ou pour les autres, maîtrise l’environnement numérique (WMS, TMS, ERP…), gère seul la complexité et certains aléas avec des outils d’aide, rend compte de son activité.'},
+ {n:3,nom:'Expertise',couleur:'#16A34A',txt:'🟢',desc:'Totalement autonome, fiable, efficient, pertinent, assuré, s’auto-évalue, répond à la satisfaction totale du client, maîtrise les normes et les codes, adapte les procédures pour améliorer la sécurité, gère seul la complexité et les aléas, propose des solutions, prend des initiatives, est force de propositions.'}
+];
+const badge=n=>(n==null||n==='')?'<span class="tag">Non positionné</span>':'<span class="bb" style="background:'+BAREME[n].couleur+';color:'+(n===2?'#1a1500':'#ffffff')+'" title="'+esc(BAREME[n].desc)+'">'+BAREME[n].txt+' '+n+' · '+BAREME[n].nom+'</span>';
+const legendBareme=()=>'<div class="legend">'+BAREME.map(b=>'<span>'+tip('<b>'+b.txt+' '+b.n+' = '+b.nom+'</b><br>'+esc(b.desc))+' <span class="bb" style="background:'+b.couleur+';color:'+(b.n===2?'#1a1500':'#fff')+'">'+b.n+' · '+b.nom+'</span></span>').join('')+'</div>';
+
+/* ---------- Référentiel du scénario 1 (cahier des charges) ---------- */
+const COMPS={
+'C1.3.1':{lib:'Planifier les moyens humains et matériels nécessaires',sav:'Collecter les données et planifier les ressources pour la réception.',b4:false},
+'C1.3.2':{lib:'Adapter l’organisation de l’activité de réception selon les aléas',sav:'Réagir face à un retard de livraison ou une indisponibilité de quai.',b4:false},
+'C1.3.3':{lib:'Accueillir et gérer le conducteur en sécurité',sav:'Accueillir professionnellement le conducteur et collecter les documents de transport.',b4:false},
+'C1.4.1':{lib:'Mettre en œuvre les procédures de réception des produits',sav:'Décharger en sécurité et réaliser les contrôles quantitatifs et qualitatifs.',b4:false},
+'C1.4.2':{lib:'Contribuer à l’ouverture d’un dossier litige',sav:'Identifier l’objet du litige et rassembler les éléments de preuve.',b4:false},
+'C1.5.1':{lib:'Transférer et stocker les produits en sécurité',sav:'Acheminer la marchandise vers l’emplacement adapté en respectant la rotation des stocks.',b4:false},
+'C1.6.1':{lib:'Assurer le suivi des flux d’information associés aux flux entrants',sav:'Saisir les informations de réception et actualiser la base de données.',b4:false},
+'C1.6.2':{lib:'Participer aux activités d’inventaire',sav:'Délimiter la zone, compter les produits et expliquer les écarts constatés.',b4:false},
+'C4.1.1':{lib:'Vérifier l’adéquation d’un engin de manutention à l’opération envisagée',sav:'Analyser la plaque de charge et vérifier la capacité du chariot par rapport à la charge.',b4:true},
+'C4.1.2':{lib:'Vérifier le bon fonctionnement des mécanismes et des dispositifs de sécurité',sav:'Effectuer les contrôles visuels et opérationnels de prise de poste.',b4:true}
+};
+const chip=c=>'<span class="code" title="'+esc((COMPS[c]?COMPS[c].lib:'')+(COMPS[c]&&COMPS[c].b4?' — Bloc 4 CACES R489':''))+'">'+c+(COMPS[c]&&COMPS[c].b4?' 🦺':'')+'</span>';
+const tip=t=>'<span class="tip" tabindex="0" role="note">i<span class="tt">'+t+'</span></span>';
+
+/* ---------- Roles & missions (filtrage Temps 2 → Temps 3) ---------- */
+const ROLES=[
+ {id:'chef',lib:'Chef d’équipe réception',msg:'Vous organisez le planning des quais et vous réorganisez face aux aléas.',missions:['M1'],comps:['C1.3.1','C1.3.2']},
+ {id:'receptionnaire',lib:'Réceptionnaire documents',msg:'Vous accueillez le conducteur, collectez et vérifiez les documents de transport.',missions:['M2'],comps:['C1.3.3','C1.3.2']},
+ {id:'qualite',lib:'Agent de contrôle qualité',msg:'Vous réalisez les contrôles quantitatifs et qualitatifs, vous ouvrez les dossiers litiges.',missions:['M3','M4'],comps:['C1.4.1','C1.4.2']},
+ {id:'cariste',lib:'Cariste / magasinier',msg:'Vous vérifiez l’engin (CACES R489), transférez et stockez les produits, saisissez les réceptions et participez à l’inventaire.',missions:['M5','M6'],comps:['C1.5.1','C1.6.1','C1.6.2','C4.1.1','C4.1.2']}
+];
+const MISSIONS={
+ M1:{role:'chef',titre:'M1 · Ordonnancement des quais',comps:['C1.3.1','C1.3.2'],alea:'a1',h5p:'Course Presentation + Branching Scenario'},
+ M2:{role:'receptionnaire',titre:'M2 · Accueil conducteur & documents',comps:['C1.3.3','C1.3.2'],alea:'a2',h5p:'Drag the Words + Mark the Words + Branching Scenario'},
+ M3:{role:'qualite',titre:'M3 · Procédure de réception & contrôles',comps:['C1.4.1'],h5p:'Fill in the Blanks'},
+ M4:{role:'qualite',titre:'M4 · Dossier litige & indemnité',comps:['C1.4.2'],h5p:'Fill in the Blanks + Document Tool'},
+ M5:{role:'cariste',titre:'M5 · Supports, CACES R489 & transfert stockage',comps:['C1.5.1','C1.6.1','C4.1.1','C4.1.2'],alea:'a3',h5p:'Sequencing + Fill in the Blanks + Drag and Drop + Branching Scenario'},
+ M6:{role:'cariste',titre:'M6 · Inventaire tournant zone A',comps:['C1.6.2'],h5p:'Fill in the Blanks'}
+};
+
+/* ---------- Données métier ---------- */
+const QUAIS=[
+ {q:'Quai 1',d:'Quai réfrigéré (0–4 °C)'},
+ {q:'Quai 2',d:'Quai sec standard'},
+ {q:'Quai 3',d:'Quai sec grand volume (chariot élévateur)'},
+ {q:'Quai 4',d:'Quai dédié messagerie (colis unitaires)'}
+];
+const ORDO=[
+ {bl:'BL-2401',tr:'Trans’Berry',art:'Produits frais (yaourts)',pal:6,duree:'09:00',want:'Quai 1',tag:'Frais'},
+ {bl:'BL-2402',tr:'Rout’Express',art:'Colis e-commerce unitaires',pal:4,duree:'09:30',want:'Quai 4',tag:'Messagerie'},
+ {bl:'BL-2403',tr:'Loir Transit',art:'Pâtes fraîches ×30 colis',pal:10,duree:'10:00',want:'Quai 1',tag:'Frais'},
+ {bl:'BL-2404',tr:'Trans’Berry',art:'Sauces tomate ×40 colis',pal:8,duree:'11:00',want:'Quai 2',tag:''},
+ {bl:'BL-2405',tr:'Rout’Express',art:'Boissons (gros volume)',pal:12,duree:'13:30',want:'Quai 3',tag:'Grand volume'},
+ {bl:'BL-2406',tr:'Loir Transit',art:'Garnitures surgelées',pal:9,duree:'14:00',want:'Quai 1',tag:'Frais'}
+];
+const ALEAS={
+ a1:{titre:'Aléa 1 · Retard de camion (C1.3.2)',txt:'10:05 — Le transporteur Loir Transit appelle : le BL-2403 (pâtes fraîches, quai 1 prévu à 10:00) aura 2 h de retard. Le quai 1 est déjà réservé à 10:00 et le BL-2406 (surgelés) arrive à 14:00.',choices:[
+  {t:'Ne rien changer : le camion arrivera bien, on attendra sur place.',ok:false,fb:'Le quai reste bloqué inutilement, les autres livraisons se décalent et personne n’est prévenu : le planning se dégrade (on subit l’aléa).'},
+  {t:'Libérer le créneau de 10:00, décaler le BL-2403 à 12:00 sur le quai 1, réaffecter le quai aux autres livraisons et prévenir l’équipe et le transporteur.',ok:true,fb:'Exact : on réorganise l’ordonnancement, on communique et on anticipe les conséquences. C’est la compétence C1.3.2 au niveau Maîtrise.'},
+  {t:'Annuler purement et simplement la livraison du BL-2403.',ok:false,fb:'Une réception ne s’annule pas unilatéralement : cela créerait un litige commercial. Il faut réorganiser, pas supprimer.'}
+ ]},
+ a2:{titre:'Aléa 2 · Quai bloqué (C1.3.2)',txt:'Le BL-2404 (sauces, quai 2 prévu à 11:00) arrive alors qu’un chariot en panne immobilise le quai 2. Le quai 3 est libre.',choices:[
+  {t:'Faire attendre le conducteur sur place sans l’informer ni prévenir personne.',ok:false,fb:'Le conducteur attend sans information et le quai reste encombré : ni communication ni réorganisation.'},
+  {t:'Demander au conducteur de décharger lui-même sur le quai 2 malgré la panne.',ok:false,fb:'Danger : on ne fait jamais décharger un conducteur sur une zone non sécurisée (risque d’écrasement, chute de charge).'},
+  {t:'Prévenir le chef d’équipe, baliser la zone de panne et rediriger le conducteur vers le quai 3 libre en lui donnant les consignes de sécurité.',ok:true,fb:'Exact : accueil et sécurité maintenus (C1.3.3), organisation adaptée à l’aléa (C1.3.2).'}
+ ]},
+ a3:{titre:'Aléa 3 · Panne du chariot en cours de transfert (C4.1.2)',txt:'Vous transférez une palette en hauteur quand le chariot s’arrête brusquement : voyant orange allumé, charge à 1,20 m du sol.',choices:[
+  {t:'Forcer la commande pour terminer le transfert malgré le voyant.',ok:false,fb:'Danger grave : forcer un engin en défaut peut provoquer chute de charge et écrasement. On ne force jamais.'},
+  {t:'Laisser la charge en hauteur et partir chercher de l’aide à pied.',ok:false,fb:'Une charge suspendue sans surveillance est un danger pour les piétons : il faut d’abord la poser au sol.'},
+  {t:'Reposer la charge au sol, couper le contact, baliser la zone, prévenir le chef d’équipe et demander un engin de remplacement après contrôle.',ok:true,fb:'Exact : on sécurise d’abord (charge au sol, consignation, balisage), on rend compte et on ne reprend qu’avec un engin vérifié.'}
+ ]}
+};
+const DOCS_M2=[
+ {id:'bl',t:'Bon de livraison (BL)',ok:1},
+ {id:'cmr',t:'Lettre de voiture (CMR)',ok:1},
+ {id:'permis',t:'Permis de conduire du chauffeur',ok:0},
+ {id:'cni',t:'Carte d’identité du chauffeur',ok:0},
+ {id:'bc',t:'Bon de commande client',ok:0}
+];
+const CMR_TOKENS=[
+ {id:0,t:'Expéditeur : Val de Loire E-Logistique',ok:1},
+ {id:1,t:'Destinataire : Pizzeria Le Forno',ok:1},
+ {id:2,t:'Marchandise : 10 palettes de pâtes fraîches',ok:1},
+ {id:3,t:'Lieu de livraison : Tours',ok:1},
+ {id:4,t:'Date : 12/01/2026',ok:1},
+ {id:5,t:'Marque du camion : Renault',ok:0},
+ {id:6,t:'Couleur du camion : blanc',ok:0}
+];
+const CTRL=[
+ {id:'BL-2401',art:'Produits frais',prev:12,note:'À la réception du BL-2401, vous comptez 12 colis, aucun avarié. Le thermomètre du camion affiche 3 °C.',q:12,av:0,tc:'3'},
+ {id:'BL-2403',art:'Pâtes fraîches',prev:30,note:'À la réception du BL-2403, vous comptez 27 colis dont 2 écrasés. Le thermomètre affiche 5 °C. Le lot indiqué sur les cartons est LOT-2026-118, DLC 28/12/2026.',q:27,av:2,tc:'5',lot:'LOT-2026-118'},
+ {id:'BL-2404',art:'Sauces tomate',prev:40,note:'À la réception du BL-2404, vous comptez 40 colis dont 3 boîtes cabossées.',q:40,av:3,tc:''}
+];
+const LITIGE={preuves:['Bon de livraison émargé avec réserves','Photos des colis avariés','Constat de réception signé','Relevé de température du camion']};
+const SEQ_POSTE=[
+ 'Contrôler visuellement le chariot : fuites, état des fourches, chaîne et mâts',
+ 'Tester les freins, la direction, l’avertisseur sonore et le feu de recul',
+ 'Vérifier la plaque de charge et l’adéquation avec la charge à manutentionner',
+ 'Contrôler les EPI (chaussures, gilet, casque si nécessaire) et baliser la zone',
+ 'Démarrer et tester les mouvements à vide avant la première charge'
+];
+const SEQ_SHUFFLED=[2,0,4,1,3];
+const PLAQUE={modele:'Chariot élévateur R489',caps:'1 500 kg à 500 mm de centre de gravité · 1 100 kg à 600 mm'};
+const STOCK1=[
+ {sku:'PAT-FRA-01',des:'Pâtes fraîches 500 g (lot du jour)',deja:'Ancien lot du 02/12 déjà stocké en A-01-01 (zone fraîche)',emps:['A-01-01','A-01-02','B-02-03'],want:'A-01-02'},
+ {sku:'SAU-TOM-04',des:'Sauce tomate 5 L',deja:'Aucun stock existant',emps:['A-02-01','B-01-02'],want:'A-02-01'}
+];
+const INV1=[
+ {emp:'A-01-01',sku:'Pâtes fraîches',theo:32,reel:30},
+ {emp:'A-02-01',sku:'Sauces tomate',theo:24,reel:24},
+ {emp:'A-03-02',sku:'Cartons e-commerce',theo:60,reel:57}
+];
+const WMS_FORM=[
+ {k:'bl',l:'N° de bon de livraison',want:'BL-2403'},
+ {k:'lot',l:'N° de lot',want:'LOT-2026-118'},
+ {k:'q',l:'Quantité reçue (colis conformes)',want:'25'},
+ {k:'av',l:'Colis avariés (mis en quarantaine)',want:'2'},
+ {k:'tc',l:'Température relevée (°C)',want:'5'},
+ {k:'emp',l:'Emplacement de stockage',want:'A-01-02'}
+];
+
+/* ---------- QCM par rôle (Temps 4, ciblé) ---------- */
+const QCM={
+ chef:[
+  {q:'À quoi sert l’ordonnancement des réceptions ?',o:['À occuper les caristes','À affecter livraisons, quais et moyens dans le bon ordre pour fluidifier la réception','À ralentir les transporteurs en retard'],r:1,e:'C1.3.1 : ordonnancer = planifier quoi, où, quand et avec quels moyens. On évite les files d’attente et les quais saturés.'},
+  {q:'Un camion annonce 2 h de retard. Que faites-vous en priorité ?',o:['Annuler la livraison','Attendre sans rien changer','Réorganiser le planning : décaler le créneau, réaffecter le quai et prévenir l’équipe'],r:2,e:'C1.3.2 : adapter l’organisation aux aléas. On décale, on réaffecte et on communique.'},
+  {q:'Des produits frais arrivent alors que le quai réfrigéré est saturé. Que faites-vous ?',o:['Les stocker en zone sèche pour gagner du temps','Décaler le créneau ou réaffecter un quai adapté, et prévenir le transporteur','Les laisser sur le quai en attendant'],r:1,e:'C1.3.1/C1.3.2 : la chaîne du froid impose un quai adapté ; on réorganise plutôt que de rompre la conformité.'}
+ ],
+ receptionnaire:[
+  {q:'Quels documents recueille-t-on à l’arrivée du conducteur ?',o:['Le bon de livraison (BL) et la lettre de voiture (CMR)','La fiche de paie du conducteur','Le plan de chargement du client final'],r:0,e:'C1.3.3 : l’accueil passe par la collecte et la vérification des documents de transport.'},
+  {q:'Quelle mention n’est PAS obligatoire sur une lettre de voiture (CMR) ?',o:['L’expéditeur','La marque et la couleur du camion','Le lieu et la date de livraison'],r:1,e:'La CMR matérialise le contrat de transport : expéditeur, destinataire, marchandise, lieu et date. La marque du camion n’y figure pas.'},
+  {q:'Le quai prévu est bloqué à l’arrivée du camion. Que faites-vous en premier ?',o:['Faire attendre le conducteur sans l’informer','Prévenir le chef d’équipe et rediriger le conducteur vers un quai libre en sécurité','Demander au conducteur de décharger seul'],r:1,e:'C1.3.2/C1.3.3 : on informe, on réorganise et on garantit la sécurité.'}
+ ],
+ qualite:[
+  {q:'Vous comptez 27 colis pour 30 prévus, dont 2 écrasés. Que faites-vous ?',o:['On range quand même, on verra plus tard','On porte des réserves précises sur le BL et on ouvre un dossier litige','On refuse tout le camion'],r:1,e:'C1.4.1/C1.4.2 : manquant et avaries → réserves émargées sur le BL, puis dossier litige avec preuves.'},
+  {q:'Un dossier litige exploitable contient…',o:['Uniquement une photo','Origine, objet, quantités, réserves et preuves','Seulement le nom du transporteur'],r:1,e:'C1.4.2 : le service litiges doit pouvoir traiter le dossier sans vous rappeler.'},
+  {q:'Le contrôle qualitatif à réception porte sur…',o:['L’état apparent, les avaries, les températures et les DLC','La couleur du camion','Le salaire du conducteur'],r:0,e:'C1.4.1 : contrôle quantitatif (comptage) et qualitatif (état, T°C, DLC, lots).'}
+ ],
+ cariste:[
+  {q:'Vous rangez un article dont un ancien lot est déjà en stock. Quelle règle appliquez-vous ?',o:['LIFO : le nouveau devant','FIFO : l’ancien lot part en premier','Peu importe l’emplacement'],r:1,e:'C1.5.1 : la rotation FIFO évite les péremptions et les invendus.'},
+  {q:'Sur la plaque de charge, que vérifiez-vous avant de prendre une palette ?',o:['La couleur du chariot','La capacité résiduelle selon le centre de gravité de la charge','Le nom du conducteur'],r:1,e:'C4.1.1 : la capacité dépend de la distance du centre de gravité ; on vérifie l’adéquation engin/charge.'},
+  {q:'À l’inventaire, vous comptez 30 colis pour 32 au système. Que faites-vous ?',o:['Saisir 32 pour éviter l’écart','Saisir 30, calculer l’écart de −2 et rechercher la cause','Recompter jusqu’à trouver 32'],r:1,e:'C1.6.2 : le comptage est fidèle au réel ; l’écart est calculé, corrigé et analysé.'},
+  {q:'Lors de la prise de poste (R489), vous contrôlez…',o:['Uniquement le niveau de carburant','Freins, direction, avertisseur, fuites, fourches et dispositifs de sécurité','Seulement les palettes à charger'],r:1,e:'C4.1.2 : les contrôles visuels et opérationnels de prise de poste conditionnent la sécurité.'}
+ ]
+};
+const BILAN={
+ chef:'En une phrase, quelle organisation avez-vous mise en place pour fluidifier la réception malgré l’aléa ?',
+ receptionnaire:'En une phrase, que devez-vous vérifier à l’accueil d’un conducteur, même quand un aléa survient ?',
+ qualite:'En une phrase, pourquoi le contrôle et le dossier litige protègent-ils l’entreprise ?',
+ cariste:'En une phrase, quels réflexes de sécurité et de rigueur appliquez-vous du transfert jusqu’à l’inventaire ?'
+};
+
+/* ---------- Infographie de synthèse du manuel (Dossier 4 · Réceptionner les produits)
+   Source : fiches Ressources 1 à 3 du manuel (C1.4.1) — premiers contrôles,
+   déchargement, contrôles primaires/secondaires, réserves, suite du flux.
+   Mise en page en styles en ligne + tableaux : lisible dans le navigateur
+   ET dans l'export .doc (Word/LibreOffice). Extensible : dupliquer le bloc
+   pour ajouter d'autres synthèses de manuel. ---------- */
+function infographieReception(){
+ const H=[];
+ const BLEU='#1a56c4',JAUNE='#EAB308',VERT='#16A34A',ROUGE='#DC2626',GRIS='#566070',FOND='#f5f7fa',BORD='#e4e7ec';
+ const step=(n,couleur,titre,corps)=>'<table width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0;border-collapse:separate"><tr>'+
+  '<td width="46" valign="top" align="center" style="background:'+couleur+';color:#ffffff;font-size:22px;font-weight:bold;border-radius:10px;padding:8px 4px">'+n+'</td>'+
+  '<td style="padding:2px 0 2px 10px"><div style="font-size:15px;font-weight:bold;color:'+couleur+';margin-bottom:3px">'+titre+'</div>'+
+  '<div style="font-size:12.5px;line-height:1.45;color:#11151b">'+corps+'</div></td></tr></table>';
+ const puce=t=>'<div style="margin:2px 0">• '+t+'</div>';
+ H.push('<div style="font-family:Arial,Helvetica,sans-serif;border:1px solid '+BORD+';border-radius:12px;padding:12px;background:#ffffff">');
+ H.push('<div style="background:'+BLEU+';color:#ffffff;border-radius:9px;padding:10px 14px;margin-bottom:8px">'+
+  '<div style="font-size:18px;font-weight:bold">LES ÉTAPES DE LA RÉCEPTION</div>'+
+  '<div style="font-size:12px;opacity:.92">Infographie de synthèse — Manuel Bac Pro Métiers de la logistique, Dossier 4 « Réceptionner les produits » (fiches Ressources 1 à 3, compétence C1.4.1)</div></div>');
+ /* Étape 1 */
+ H.push(step(1,BLEU,'AVANT LE DÉCHARGEMENT — Les premiers contrôles à l’arrivée du véhicule',
+  puce('<b>Identifier les colis</b> grâce aux étiquettes de colisage : vérifier que la marchandise nous est bien destinée (éviter les erreurs de destination).')+
+  puce('<b>Valider l’arrivée du chauffeur</b> grâce au planning : éviter les livraisons non prévues ou les livraisons en double.')+
+  puce('<b>Consulter le WMS</b> (logiciel de gestion d’entrepôt) : il indique les réceptions en attente.')+
+  '<div style="color:'+GRIS+';font-style:italic;margin-top:3px">La réception est le contrôle qui vérifie que la livraison est conforme à la commande (conformité quantitative et qualitative).</div>'));
+ /* Étape 2 */
+ H.push(step(2,BLEU,'LES DOCUMENTS À COLLECTER AUPRÈS DU CHAUFFEUR',
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Document de transport</td><td style="border:1px solid '+BORD+'">Matérialise le contrat de transport entre le transporteur, le fournisseur et le client.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Bordereau de livraison (BL)</td><td style="border:1px solid '+BORD+'">Liste des produits livrés par l’expéditeur (le plus souvent situé sur un colis).</td></tr></table>'+
+  '<div style="margin-top:4px;color:'+GRIS+'">À retenir : si le fournisseur livre lui-même les produits, le BL suffit — le document de transport n’est pas obligatoire.</div>'));
+ /* Étape 3 */
+ H.push(step(3,JAUNE,'LE DÉCHARGEMENT — Qui décharge, dans quel délai ?',
+  puce('Le chauffeur <b>met son camion en état d’être déchargé</b> : débâchage, ouverture des portes…')+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px;margin:4px 0">'+
+  '<tr><td colspan="2" style="background:'+JAUNE+';color:#1a1500;font-weight:bold;border:1px solid '+BORD+'">Qui décharge ? (en l’absence de contrat particulier, la réglementation s’applique)</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Envoi ≤ 3 tonnes</td><td style="border:1px solid '+BORD+'">Le chauffeur effectue le déchargement.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Envoi &gt; 3 tonnes</td><td style="border:1px solid '+BORD+'">Le réceptionnaire décharge les colis reçus.</td></tr></table>'+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin:4px 0">'+
+  '<tr style="background:'+FOND+'"><th style="border:1px solid '+BORD+';text-align:left" colspan="2">Délais légaux à tenir (sans contrat particulier)</th><th style="border:1px solid '+BORD+'">RDV</th><th style="border:1px solid '+BORD+'">Plage</th><th style="border:1px solid '+BORD+'">Autres cas</th><th style="border:1px solid '+BORD+'">RDV manqué</th></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';font-weight:bold" rowspan="2">&lt; 3 t</td><td style="border:1px solid '+BORD+'">&lt; 100 kg ET &lt; 20 colis</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">15 min</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">—</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+'">&gt; 100 kg OU &gt; 20 colis</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">30 min</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">—</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';font-weight:bold" rowspan="2">&gt; 3 t</td><td style="border:1px solid '+BORD+'">&gt; 3 t et &lt; 10 t ET &lt; 30 m³</td><td style="border:1px solid '+BORD+'">1 h 00</td><td style="border:1px solid '+BORD+'">1 h 30</td><td style="border:1px solid '+BORD+'">2 h 00</td><td style="border:1px solid '+BORD+'">2 h 15</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+'">&gt; 10 t OU &gt; 30 m³</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">2 h 00</td><td style="border:1px solid '+BORD+'">3 h 00</td><td style="border:1px solid '+BORD+'">3 h 15</td></tr></table>'));
+ /* Étape 4 */
+ H.push(step(4,ROUGE,'LES CONTRÔLES PRIMAIRES — Pendant le déchargement',
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Nombre de colis</td><td style="border:1px solid '+BORD+'">Vérifier la concordance entre la quantité annoncée (document de transport et/ou BL) et la quantité réellement livrée : repérer les colis manquants.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">État apparent des colis</td><td style="border:1px solid '+BORD+'">Contrôle d’aspect pour déceler les avaries : colis abîmés, mouillés…</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Température du véhicule</td><td style="border:1px solid '+BORD+'">Pour les produits à température dirigée : respect de la chaîne du froid.</td></tr></table>'+
+  '<div style="background:#fff6d6;border:1px solid #f0d98c;border-radius:8px;padding:7px 9px;margin-top:5px;font-size:12.5px">'+
+  '<b>➜ Ces contrôles permettent d’émettre des RÉSERVES sur le document de transport</b> (elles engagent la responsabilité du transporteur).<br>'+
+  '• Réserves <b>écrites, précises, signées et datées</b>, avec mentions complémentaires : nombre de colis, nature des marchandises, avaries ou détériorations.<br>'+
+  '• Transmission au transporteur <b>dans les 3 jours</b> qui suivent la réception.<br>'+
+  '• ⚖️ <b>Article L. 133-3 du Code de commerce</b> : la demande de réparation contre le voiturier (avarie ou perte partielle) se fait dans les 3 jours, non compris les jours fériés, à compter de la réception, par lettre recommandée. La jurisprudence admet que des réserves précises portées sur le document de transport dispensent de cette confirmation.</div>'));
+ /* Étape 5 */
+ H.push(step(5,ROUGE,'LES CONTRÔLES SECONDAIRES — Après le départ du chauffeur',
+  puce('<b>Références</b> des articles : les comparer à la commande et à la livraison.')+
+  puce('<b>Quantités</b> de produits livrés.')+
+  puce('<b>Conformité</b> des produits : vérification par échantillonnage de quelques produits.')+
+  puce('<b>Dates</b> : dates de durabilité minimale (DDM) ou dates limites de consommation (DLC).')+
+  puce('Outils : <b>PDA</b>, bordereau de livraison et fiche de contrôle (« bulletin d’arrivée » ou « fiche de conformité » selon les entreprises).')+
+  '<div style="color:'+ROUGE+';font-weight:bold;margin-top:3px">Les marchandises non conformes sont, dans la plupart des cas, refusées.</div>'));
+ /* Étape 6 */
+ H.push(step(6,VERT,'VALIDATION INFORMATIQUE ET SUITE DU FLUX',
+  puce('Renseigner dans le <b>WMS</b> : les quantités livrées et acceptées après contrôles, et les anomalies constatées (erreurs de référence, produits manquants, DDM non respectée…).')+
+  puce('Une fois les contrôles terminés et la réception validée, <b>déclencher l’opération suivante du flux</b>.'))+
+  '<div style="background:#dcfae5;color:#04250e;border-radius:9px;padding:8px 12px;margin-top:6px;font-size:13px;font-weight:bold;text-align:center">→ MISE EN STOCK PHYSIQUE &nbsp;•&nbsp; et/ou &nbsp;•&nbsp; DÉPOSE DES ARTICLES EN ZONE CROSS-DOCKING</div>');
+ H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir des fiches Ressources du manuel (Dossier 4 · Réceptionner les produits) : Ressource 1 « Les premiers contrôles à l’arrivée du véhicule », Ressource 2 « Les opérations de déchargement », Ressource 3 « Les contrôles ».</div>');
+ H.push('</div>');
+ return H.join('');
+}
+
+/* ---------- Infographie de synthèse du manuel (Dossier 5 · Organiser la réception)
+   Source : fiche Ressource 1 « Les types de plannings » (compétences C1.3.1 / C1.3.2) :
+   planning d'utilisation des quais, décomposition du temps de réception,
+   taux d'occupation, planning de travail, taux d'engagement. ---------- */
+function infographieOrganisation(){
+ const H=[];
+ const BLEU='#1a56c4',JAUNE='#EAB308',VERT='#16A34A',VIOLET='#7c3aed',GRIS='#566070',FOND='#f5f7fa',BORD='#e4e7ec';
+ const bloc=(couleur,titre,corps)=>'<div style="border:1px solid '+BORD+';border-left:5px solid '+couleur+';border-radius:9px;padding:8px 11px;margin:7px 0;background:'+FOND+'">'+
+  '<div style="font-size:14.5px;font-weight:bold;color:'+couleur+';margin-bottom:4px">'+titre+'</div>'+
+  '<div style="font-size:12.5px;line-height:1.45;color:#11151b">'+corps+'</div></div>';
+ const puce=t=>'<div style="margin:2px 0">• '+t+'</div>';
+ const formule=(titre,corps)=>'<div style="background:#fff6d6;border:1px solid #f0d98c;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:12.5px">'+
+  '<b>'+titre+'</b><br>'+corps+'</div>';
+ H.push('<div style="font-family:Arial,Helvetica,sans-serif;border:1px solid '+BORD+';border-radius:12px;padding:12px;background:#ffffff">');
+ H.push('<div style="background:'+VIOLET+';color:#ffffff;border-radius:9px;padding:10px 14px;margin-bottom:8px">'+
+  '<div style="font-size:18px;font-weight:bold">ORGANISER LA RÉCEPTION — LES PLANNINGS</div>'+
+  '<div style="font-size:12px;opacity:.92">Infographie de synthèse — Manuel Bac Pro Métiers de la logistique, Dossier 5 « Organiser la réception » (Ressource 1 · Les types de plannings) — compétences C1.3.1 et C1.3.2</div></div>');
+ H.push(bloc(BLEU,'📐 Un planning, c’est quoi ?',
+  'Une <b>représentation schématique</b> qui permet d’organiser la réalisation de tâches en tenant compte des contraintes liées à l’organisation en place. En réception, on utilise <b>deux plannings complémentaires</b> : le planning d’utilisation des quais, puis le planning de travail.'));
+ H.push(bloc(BLEU,'1️⃣ Le planning d’utilisation des quais',
+  'Il permet d’<b>organiser les flux entrants et sortants</b> en fixant, pour chaque opération de réception, <b>un horaire de rendez-vous</b> et <b>une estimation de la durée totale</b> de l’opération. Le temps passé en réception se décompose en <b>4 temps</b> :'+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin-top:4px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold;width:25%">Temps de préparation</td><td style="border:1px solid '+BORD+';background:#ffffff">Préparation du quai et des matériels nécessaires à la réception.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps fixe</td><td style="border:1px solid '+BORD+';background:#ffffff">Mise à quai et ouverture du véhicule, contrôle des documents.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps variable</td><td style="border:1px solid '+BORD+';background:#ffffff">Sortie des colis du camion : durée proportionnelle à la quantité reçue.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps de marge</td><td style="border:1px solid '+BORD+';background:#ffffff">Absorbe les aléas pour ne pas retarder les opérations planifiées : retard du chauffeur, casse au cours du déchargement…</td></tr></table>'));
+ H.push(bloc(JAUNE,'2️⃣ En déduire les moyens : salariés et matériels',
+  puce('Pour <b>chaque créneau horaire</b> : le <b>nombre de salariés</b> à prévoir.')+
+  puce('Pour <b>chaque quai</b> : les <b>moyens matériels</b> nécessaires.')+
+  puce('<b>Un créneau = 15 min</b> (une heure est divisée en 4 créneaux).')+
+  puce('Le planning fait <b>repérer les pointes d’activité</b> : on anticipe les renforts (salariés, chariots) sur les créneaux chargés.')+
+  formule('📊 TAUX D’OCCUPATION = (nombre de créneaux occupés par les déchargements × 100) ÷ nombre total de créneaux',
+   'Il mesure l’utilisation des quais. <b>Exemple</b> : 11 créneaux occupés sur 24 → 11 ÷ 24 × 100 ≈ <b>45,8 %</b>.')));
+ H.push(bloc(VIOLET,'3️⃣ Le planning de travail',
+  'Il <b>découle du planning des quais</b> : il consiste à <b>affecter un ou plusieurs collaborateurs</b> aux opérations de réception planifiées. Pour chaque collaborateur, on détermine son <b>taux d’engagement</b>.'+
+  formule('📊 TAUX D’ENGAGEMENT = (durée de travail effectif × 100) ÷ durée totale de présence',
+   'Il permet d’<b>évaluer la répartition du travail entre les collaborateurs</b>. <b>Exemple</b> : 18 h de travail effectif sur 24 h de présence → 18 ÷ 24 × 100 = <b>75 %</b>.')));
+ H.push(bloc(VERT,'🔗 Lien avec le scénario 1 (mission M1)',
+  'Dans l’application, le <b>chef d’équipe réception</b> utilise ces notions pour <b>ordonnancer les 6 livraisons sur les 4 quais</b> (C1.3.1) et pour <b>réorganiser le planning face à l’aléa « retard de camion »</b> (C1.3.2) : décaler un créneau, c’est préserver les temps fixes, variables et la marge des autres réceptions.'));
+ H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir de la fiche Ressource 1 « Les types de plannings » du manuel (Dossier 5 · Organiser la réception). Les exemples chiffrés illustrent les formules du manuel.</div>');
+ H.push('</div>');
+ return H.join('');
+}
+
+/* ---------- Infographie de synthèse du manuel (Dossier 7 · Prévoir les moyens matériels)
+   Source : fiches Ressources 1 à 5 du manuel (compétence C1.5.1, Bloc 4 CACES R489) :
+   matériels de saisie et de contrôle, supports de charge, matériels de manutention,
+   mesures à effectuer avant la conduite, manœuvres de gerbage/dégerbage. ---------- */
+function infographieMoyens(){
+ const H=[];
+ const BLEU='#1a56c4',JAUNE='#EAB308',VERT='#16A34A',ROUGE='#DC2626',VIOLET='#7c3aed',TEAL='#0f766e',GRIS='#566070',FOND='#f5f7fa',BORD='#e4e7ec';
+ const bloc=(couleur,titre,corps)=>'<div style="border:1px solid '+BORD+';border-left:5px solid '+couleur+';border-radius:9px;padding:8px 11px;margin:7px 0;background:'+FOND+'">'+
+  '<div style="font-size:14.5px;font-weight:bold;color:'+couleur+';margin-bottom:4px">'+titre+'</div>'+
+  '<div style="font-size:12.5px;line-height:1.45;color:#11151b">'+corps+'</div></div>';
+ const puce=t=>'<div style="margin:2px 0">• '+t+'</div>';
+ const cell=(t,d)=>'<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold;width:34%">'+t+'</td><td style="border:1px solid '+BORD+';background:#ffffff">'+d+'</td></tr>';
+ const table=r=>'<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin-top:4px">'+r+'</table>';
+ const etapes=t=>'<ol style="margin:4px 0 4px 18px;padding:0;font-size:12.5px">'+t.map(x=>'<li style="margin:2px 0">'+x+'</li>').join('')+'</ol>';
+ H.push('<div style="font-family:Arial,Helvetica,sans-serif;border:1px solid '+BORD+';border-radius:12px;padding:12px;background:#ffffff">');
+ H.push('<div style="background:'+TEAL+';color:#ffffff;border-radius:9px;padding:10px 14px;margin-bottom:8px">'+
+  '<div style="font-size:18px;font-weight:bold">PRÉVOIR LES MOYENS MATÉRIELS</div>'+
+  '<div style="font-size:12px;opacity:.92">Infographie de synthèse — Manuel Bac Pro Métiers de la logistique, Dossier 7 « Prévoir les moyens matériels » (fiches Ressources 1 à 5) — compétence C1.5.1, Bloc 4 CACES R489</div></div>');
+ H.push(bloc(BLEU,'📱 Les matériels de saisie et de contrôle (Ressource 1)',
+  'Avec un <b>PDA</b>, les salariés <b>scannent les codes-barres</b> des produits pour transmettre des données (les quantités, par exemple) au <b>WMS</b> (logiciel de gestion d’entrepôt). Ils peuvent également utiliser d’autres matériels :'+
+  table(cell('Thermomètre','Contrôle de la température.')+
+   cell('Pied à coulisse / mètre','Contrôle des dimensions (taille, diamètre).')+
+   cell('Balance peseuse','Contrôle du poids.')+
+   cell('Balance compteuse','Contrôle de la quantité.'))));
+ H.push(bloc(JAUNE,'📦 Les supports de charge (Ressource 2)',
+  puce('Les marchandises sont souvent rangées dans des <b>cartons</b> pour les déplacer, puis déposées sur une <b>palette</b> : c’est le support de charge le plus utilisé, pour stocker, déplacer et transporter de nombreuses charges.')+
+  '<b>Dimensions standardisées des palettes</b> :'+
+  table(cell('Palette Europe (EUR ou EPAL)','1 200 × 800 mm')+
+   cell('Palette américaine (ISO)','1 200 × 1 000 mm')+
+   cell('Palette chimique (CP)','1 200 × 1 200 mm')+
+   cell('Demi-palette','800 × 600 mm'))+
+  puce('La plupart des palettes sont en <b>bois</b> : réutilisables plusieurs fois, elles peuvent être <b>réparées et recyclées</b>. Selon les produits, la palette peut être en plastique, en métal, en carton ou en aggloméré.')+
+  puce('<b>Caisses-palettes</b> : elles permettent de ranger des articles en vrac ou volumineux (caisse-palette en métal, en bois, en polyéthylène, caisse en carton sur palette, caisse-palette citerne).')+
+  puce('<b>Autres supports de charge</b> : pour stocker des petites pièces, du liquide ou des marchandises en vrac — bacs (bac Europe, bac en plastique, bac à bec), fûts, big-bags, conteneurs. Si les produits doivent être conservés à une <b>température dirigée</b>, il existe plusieurs types de conteneurs <b>isothermes</b> (en métal, en polystyrène ou sacs isothermes).')));
+ H.push(bloc(VIOLET,'🚜 Les matériels de manutention (Ressource 3)',
+  puce('<b>Sans formation ni autorisation spéciale</b> (matériels manuels ou à conducteur accompagnant) : diable, roll, chariot de préparation, <b>transpalette manuel</b>, <b>transpalette électrique à conducteur accompagnant</b> ; on trouve aussi des <b>gerbeurs électriques à conducteur accompagnant</b>, qui permettent de manutentionner des palettes au sol ou en hauteur.')+
+  puce('<b>Engins à conducteur porté</b> : ils nécessitent une <b>formation</b> et une <b>autorisation de conduite délivrée par le chef d’entreprise</b>. Ces obligations s’appuient sur la réglementation <b>R489 de la CNAM</b>, qui répartit les engins de manutention en <b>9 catégories</b> :')+
+  table(cell('Catégorie 1A','Transpalettes électriques à conducteur porté et préparateurs de commandes au sol : hauteur de levée <b>≤ 1,20 m</b>.')+
+   cell('Catégorie 1B','Gerbeurs électriques à conducteur porté : hauteur de levée <b>&gt; 1,20 m</b>. Elle se différencie de la catégorie 1A par le mât dont dispose l’engin.')+
+   cell('Catégories 2A / 2B','Chariots à plateau porteur (2A : capacité de charge <b>≤ 2 tonnes</b>) et chariots tracteurs industriels (2B : capacité de traction <b>≤ 25 tonnes</b>, avec petits wagons selon les besoins) : lignes de montage des industries, transport des bagages dans les aéroports…')+
+   cell('Catégories 3 / 4','Chariots élévateurs frontaux en porte-à-faux : capacité <b>≤ 6 tonnes</b> (catégorie 3) et <b>&gt; 6 tonnes</b> (catégorie 4). Ils portent des charges de tailles différentes, de la palette au conteneur en passant par de grandes caisses.')+
+   cell('Catégorie 5','Chariots élévateurs à <b>mât rétractable</b> : poste de conduite placé latéralement par rapport aux fourches ; allées plus étroites et grandes hauteurs de levée (10 m, par exemple).')+
+   cell('Catégorie 6','Chariots élévateurs à <b>poste de conduite élevable</b> : ils permettent d’effectuer la préparation de commandes sur des palettes en hauteur.'))));
+ H.push(bloc(ROUGE,'🦺 Les mesures à effectuer avant la conduite (Ressource 4)',
+  puce('<b>EPI</b> selon les tâches à effectuer : chaussures de sécurité, vêtement de signalisation (gilet fluorescent), gants, lunettes de protection ou casque.')+
+  puce('<b>Autorisation de conduite</b> : délivrée par le chef d’entreprise après un <b>examen médical</b> et un <b>contrôle des connaissances théoriques et pratiques</b> liées aux engins de manutention. Le cariste doit aussi connaître les règles et instructions de son lieu de travail.')+
+  puce('<b>Prise de poste</b> : vérifier la présence des documents réglementaires (registre de sécurité, carnet d’entretien, <b>vérification technique tous les 6 mois</b>) ; examen visuel de l’état du chariot (chocs, fuites, soudures, état des roues) ; test des dispositifs de sécurité (avertisseur sonore, bouton d’arrêt d’urgence) ; contrôle de la montée et de la descente des fourches et du bon fonctionnement de la direction.')+
+  puce('<b>Poste de conduite</b> : régler le siège selon sa taille et son poids, ainsi que les rétroviseurs ; attacher sa ceinture de sécurité si l’engin en dispose ; respecter l’ensemble des panneaux de circulation.')+
+  puce('<b>Circuler</b> : fourches à environ <b>20 cm du sol</b> ; respecter la distance de sécurité de <b>trois longueurs de chariot</b> ou de <b>10 m</b> entre deux chariots qui se suivent.')+
+  puce('<b>Fin de poste</b> : ranger l’engin à l’emplacement prévu. Pour la batterie : ajouter parfois de l’<b>eau déminéralisée</b> si le niveau de liquide (électrolyte) est insuffisant (chariots électriques) ; <b>mettre en charge le chariot si le taux de charge est inférieur à 30 %</b>.')));
+ H.push(bloc(VERT,'↔️ Les manœuvres d’un engin de manutention (Ressource 5)',
+  'Pour gerber ou dégerber une charge en toute sécurité, certaines manœuvres doivent être effectuées <b>dans un ordre précis</b>.'+
+  '<div style="margin-top:4px"><b>Le gerbage d’une charge en palettier avec un chariot frontal (catégorie 3)</b> :</div>'+
+  etapes(['Se positionner correctement face au palettier.','Immobiliser le chariot (point mort, frein à main).','Lever la charge en mettant le mât droit pour qu’il soit parallèle au palettier.','Avancer lentement et déposer la charge.','Regarder en arrière avant de reculer bien droit.','Terminer en baissant les fourches à une vingtaine de centimètres du sol.'])+
+  '<div style="margin-top:4px"><b>Le gerbage d’une charge en palettier avec un chariot à mât rétractable (catégorie 5)</b> :</div>'+
+  etapes(['Se positionner correctement face au palettier, immobiliser le chariot (point mort, frein à main), puis lever les fourches à hauteur de dépose en mettant le mât droit.','Avancer lentement les roues jusqu’au palettier, mettre le frein de parking, sortir le mât, déposer la charge, puis rentrer le mât.','Regarder en arrière, puis reculer avant de baisser les fourches à 20 cm du sol.'])+
+  puce('<b>Le dégerbage</b> d’une charge est l’<b>opération inverse</b> du gerbage.')));
+ H.push(bloc(TEAL,'🔗 Lien avec le scénario 1 (mission M5)',
+  'Dans l’application, le <b>cariste / magasinier</b> met en œuvre ces notions dans la mission <b>M5 « Supports, CACES R489 &amp; transfert stockage »</b> : choisir le <b>support de charge</b> et l’<b>engin adapté</b> à la charge (C1.5.1, C4.1.1), effectuer les <b>contrôles de prise de poste</b> (C4.1.2), transférer et stocker les produits en respectant l’adressage et la rotation <b>FIFO</b>, puis saisir les informations dans le <b>WMS</b> (C1.6.1).'));
+ H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir des fiches Ressources 1 à 5 du manuel (Dossier 7 · Prévoir les moyens matériels, p. 75) : Ressource 1 « Les matériels de saisie et de contrôle », Ressource 2 « Les supports de charge », Ressource 3 « Les matériels de manutention », Ressource 4 « Les mesures à effectuer avant la conduite », Ressource 5 « Les manœuvres d’un engin de manutention ».</div>');
+ H.push('</div>');
+ return H.join('');
+}
+
+/* Synthèses de manuel jointes à l'export .doc de l'élève (extensible) */
+const SYNTHESES_MANUEL=[
+ {id:'reception',fn:infographieReception},
+ {id:'organisation',fn:infographieOrganisation},
+ {id:'moyens',fn:infographieMoyens}
+];
+
+/* ---------- Fiches ressources (tiroir latéral / modale mobile) ---------- */
+const FICHES=[
+ {id:'f1',t:'Mémo métier — La réception en 6 étapes',cat:'Mémo métier',comps:['C1.3.1','C1.4.1'],html:'<ol><li>Planifier : quais, créneaux, moyens (C1.3.1).</li><li>Accueillir le conducteur en sécurité et collecter BL + CMR (C1.3.3).</li><li>Décharger en sécurité avec l’engin adapté (C4.1.1).</li><li>Contrôler : quantitatif (comptage) et qualitatif (avaries, T°C, DLC, lots) (C1.4.1).</li><li>Émettre des réserves et ouvrir un litige si anomalie (C1.4.2).</li><li>Ranger en respectant adressage et rotation FIFO, puis saisir dans le WMS (C1.5.1, C1.6.1).</li></ol>'},
+ {id:'f2',t:'Sécurité Bloc 4 — CACES R489 (prise de poste)',cat:'Sécurité Bloc 4',comps:['C4.1.1','C4.1.2'],html:'<p><b>Plaque de charge :</b> elle indique la capacité maximale selon la distance du centre de gravité (ex. 1 500 kg à 500 mm, 1 100 kg à 600 mm). Plus la charge est éloignée, plus la capacité diminue. On ne dépasse jamais la capacité résiduelle.</p><p><b>Prise de poste :</b> contrôle visuel (fuites, fourches, chaîne, mât), test des freins, de la direction, de l’avertisseur et des feux, vérification des EPI, balisage de la zone, essai à vide.</p><p><b>En cas de panne :</b> reposer la charge au sol, couper le contact, baliser, prévenir le chef d’équipe. Jamais de réparation sauvage ni de charge laissée en hauteur.</p>'},
+ {id:'f3',t:'Modèle de bon de livraison (BL) annoté',cat:'Modèles de documents',comps:['C1.3.3','C1.4.1'],html:'<table class="kv"><tr><th>Champ</th><th>Ce qu’on y vérifie</th></tr><tr><td>N° du BL</td><td>Correspond au planning et à la commande.</td></tr><tr><td>Références / quantités prévues</td><td>Base du contrôle quantitatif.</td></tr><tr><td>Lots / DLC</td><td>Traçabilité et rotation FIFO.</td></tr><tr><td>Réserves</td><td>Noter précisément : quantités manquantes, avaries, T°C hors limite — réserves datées et signées (émargement).</td></tr></table>'},
+ {id:'f4',t:'Modèle de lettre de voiture (CMR) annotée',cat:'Modèles de documents',comps:['C1.3.3'],html:'<p>Mentions obligatoires : <b>expéditeur, destinataire (preneur), marchandise (nature, poids, colis), lieu et date de livraison, émargement</b> (signature du destinataire). La CMR matérialise le contrat de transport : c’est la pièce de référence en cas de litige.</p>'},
+ {id:'f5',t:'FDS — Lecture rapide d’une fiche de données de sécurité',cat:'Modèles de documents',comps:['C1.4.1'],html:'<p>Une FDS comporte 16 rubriques. À la réception, regardez surtout : rubrique 2 (identification des dangers, pictogrammes), rubrique 7 (stockage et manutention), rubrique 8 (EPI recommandés) et rubrique 10 (incompatibilités). Les phrases H (danger) et P (conseils de prudence) guident le stockage et les EPI.</p>'},
+ {id:'f6',t:'Aide au calcul — Écarts d’inventaire',cat:'Aides au calcul',comps:['C1.6.2'],html:'<p><b>Écart = quantité comptée (réel) − stock informatique (théorique).</b></p><p>Exemple : compté 30, théorique 32 → écart = 30 − 32 = <b>−2</b> (manquant). On saisit toujours le réel, on calcule l’écart, puis on recherche la cause (casse, erreur de prélèvement, vol) et on la consigne.</p>'},
+ {id:'f7',t:'Aide au calcul — Indemnité de litige',cat:'Aides au calcul',comps:['C1.4.2'],html:'<p><b>Indemnité = (colis manquants × valeur unitaire) + (colis avariés × 50 % de la valeur unitaire).</b></p><p>Exemple du scénario : pâtes fraîches à 25 €/colis, 3 colis manquants, 2 avariés → 3 × 25 + 2 × 12,50 = 75 + 25 = <b>100 €</b>.</p>'},
+ {id:'f8',t:'Flashcards — Sigles de la logistique',cat:'Flashcards',comps:[],html:'<table class="kv"><tr><th>Sigle</th><th>Signification</th></tr><tr><td>WMS</td><td>Warehouse Management System — gestion d’entrepôt.</td></tr><tr><td>TMS</td><td>Transport Management System — gestion du transport.</td></tr><tr><td>ERP</td><td>Enterprise Resource Planning — progiciel de gestion intégré.</td></tr><tr><td>FIFO / LIFO</td><td>First / Last In, First Out — rotation des stocks.</td></tr><tr><td>DLC</td><td>Date limite de consommation.</td></tr><tr><td>BL / CMR</td><td>Bon de livraison / lettre de voiture (contrat de transport).</td></tr><tr><td>CACES R489</td><td>Certificat d’aptitude à la conduite des chariots élévateurs.</td></tr><tr><td>EPI</td><td>Équipement de protection individuelle.</td></tr><tr><td>ADR</td><td>Accord pour le transport des marchandises dangereuses.</td></tr></table>'},
+ {id:'f9',t:'Infographie — Les étapes de la réception (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.3','C1.4.1','C1.4.2','C1.6.1'],html:infographieReception()},
+ {id:'f10',t:'Infographie — Organiser la réception : les plannings (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.1','C1.3.2'],html:infographieOrganisation()},
+ {id:'f11',t:'Infographie — Prévoir les moyens matériels (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.5.1','C4.1.1','C4.1.2'],html:infographieMoyens()}
+];
+
+/* ---------- Dossier documentaire E2 (Doc 1 à 8) ---------- */
+const DOCS_E2=[
+ {code:'Doc 1',t:'Contexte de l’entreprise Val de Loire E-Logistique',mission:null,html:'<p>Plateforme logistique de 8 000 m² près de Tours. 4 quais de réception (dont 1 dédié messagerie), stockage sec en 3 zones. Activité e-commerce : les réceptions du matin conditionnent les expéditions du lendemain.</p>'},
+ {code:'Doc 2',t:'Planning des quais du lundi matin',mission:'M1',html:'<table><tr><th>Bon</th><th>Transporteur</th><th>Marchandise</th><th>Créneau</th></tr>'+ORDO.map(b=>'<tr><td class="mono">'+b.bl+'</td><td>'+b.tr+'</td><td>'+b.art+'</td><td>'+b.duree+'</td></tr>').join('')+'</table>'},
+ {code:'Doc 3',t:'Bons de livraison BL-2401 à BL-2406 (fac-similés)',mission:'M3',html:'<p>Les BL indiquent références, quantités prévues, lots et DLC. Le BL-2403 mentionne : pâtes fraîches ×30, lot LOT-2026-118, DLC 28/12/2026, transport à température dirigée 0–4 °C.</p>'},
+ {code:'Doc 4',t:'Lettre de voiture (CMR) type',mission:'M2',html:'<p>'+CMR_TOKENS.map(t=>t.t).join(' · ')+'</p><p class="sub">Certaines mentions affichées sont intruses : à vous de repérer les mentions obligatoires.</p>'},
+ {code:'Doc 5',t:'Procédure de réception qualité',mission:'M3',html:'<ol><li>Vérifier l’adéquation quai/produit (frais, messagerie, grand volume).</li><li>Compter les colis et noter tout écart.</li><li>Contrôler l’état apparent, les avaries, la température et les DLC.</li><li>Porter des réserves précises sur le BL en cas d’anomalie.</li><li>Transmettre au service qualité pour ouverture d’un dossier litige.</li></ol>'},
+ {code:'Doc 6',t:'Plaque de charge du chariot R489',mission:'M5',html:'<p><b>'+PLAQUE.modele+'</b> — Capacités : '+PLAQUE.caps+'.</p><p class="sub">Toute charge au-delà de la capacité résiduelle est interdite.</p>'},
+ {code:'Doc 7',t:'Grille d’inventaire tournant — zone A',mission:'M6',html:'<table><tr><th>Emplacement</th><th>Article</th><th>Stock théorique</th><th>Comptage physique</th><th>Écart</th></tr>'+INV1.map(x=>'<tr><td class="mono">'+x.emp+'</td><td>'+x.sku+'</td><td class="num">'+x.theo+'</td><td class="num">…</td><td class="num">…</td></tr>').join('')+'</table>'},
+ {code:'Doc 8',t:'Modèle de dossier litige & barème indemnitaire',mission:'M4',html:'<p>Dossier : n° LIT-2026-014 · origine (transporteur, BL), objet (manquant/avarie), quantités, réserves émargées, preuves jointes.</p><p>Barème : colis manquant = valeur unitaire ; colis avarié = 50 % de la valeur unitaire. Pâtes fraîches : 25 €/colis.</p>'}
+];
+
+/* ---------- État ---------- */
+let S=null,F=null,page='home',temps=1;
+function seed(){return{t:1,role:null,found:[],lastHot:null,q1:'',missions:{},qcm:{},bilan:'',trace:'',fiches:[],traceOk:false,restart2:false}}
+function dflState(){return{eleve:'',anonyme:false,profEmail:'',scen:seed(),classes:[],evals:{},resultats:{},envois:[]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.scen){S=d;return}}catch(e){}S=dflState()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function st(){return S.scen}
+function flash(t,k){F={t,k};render()}
+function eleveKey(){return S.anonyme?'Assistant(e) logistique':(S.eleve||'(anonyme)')}
+function role(){return ROLES.find(r=>r.id===st().role)||null}
+function missionDone(id){const m=st().missions[id];return!!(m&&m.done)}
+function traceMission(id){const e=eleveKey();S.resultats[e]=S.resultats[e]||{missions:{},qcmGood:0,qcmTotal:0,role:st().role,fiches:[]};S.resultats[e].missions[id]=true;S.resultats[e].role=st().role;save()}
+function prepo(e){const r=S.resultats[e];if(!r||!r.role)return{};const ro=ROLES.find(x=>x.id===r.role);if(!ro)return{};const out={};const qcmR=r.qcmTotal?r.qcmGood/r.qcmTotal:0;
+ro.comps.forEach(c=>{const ms=Object.keys(MISSIONS).filter(m=>MISSIONS[m].comps.indexOf(c)>=0&&MISSIONS[m].role===r.role);const done=ms.filter(m=>r.missions[m]).length;const mr=ms.length?done/ms.length:0;const score=0.6*mr+0.4*qcmR;out[c]=score>=0.85?3:score>=0.6?2:score>0?1:0});return out}
+
+/* ---------- Helpers d’affichage ---------- */
+const ch=(t,s)=>'<div class="ch"><h2>'+t+'</h2>'+(s?'<p class="sub">'+s+'</p>':'')+'</div>';
+const fl=()=>F?'<div class="flash '+F.k+'" role="status">'+esc(F.t)+'</div>':'';
+const ic=p=>'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+function topbar(){return '<div class="topbar"><button class="b alt sm" onclick="go(\'aide\')">📖 Mode d’emploi</button><button class="b alt sm" onclick="toggleDrawer()">📚 Fiches ressources</button><button class="b alt sm" onclick="go(\'dossier\')">📁 Dossier documentaire</button>'+(page!=='home'?'<button class="b alt sm" onclick="go(\'home\')">⌂ Accueil</button>':'')+'</div>'}
+function setT(n){const s=st();if(n<=s.t){temps=n;F=null;render()}}
+
+/* ---------- Drag & drop générique (avec alternative clic-clic) ---------- */
+let selDrag=null;
+function dgStart(e,id){selDrag=id;try{e.dataTransfer.setData('text',id)}catch(_){}}
+function dgOver(e){e.preventDefault();e.currentTarget.classList.add('over')}
+function dgOut(e){e.currentTarget.classList.remove('over')}
+function dgDrop(e,el){e.preventDefault();el.classList.remove('over');const v=e.dataTransfer.getData('text')||selDrag;if(v)onDrop(el.dataset.zone,v)}
+function dgClick(id){selDrag=selDrag===id?null:id;render()}
+function dzClick(el){if(selDrag){const v=selDrag;selDrag=null;onDrop(el.dataset.zone,v)}}
+function onDrop(zone,v){const s=st();
+ if(zone==='docs'){const m=s.missions.M2=s.missions.M2||{};m.drop=m.drop||[];if(!m.drop.includes(v))m.drop.push(v);save();render();return}
+ if(zone.indexOf('emp:')===0){const m=s.missions.M5=s.missions.M5||{};m.emp=m.emp||{};m.emp[v]=zone.slice(4);save();render();return}
+}
+function removeDropped(zone,v){const s=st();
+ if(zone==='docs'){const m=s.missions.M2;if(m&&m.drop)m.drop=m.drop.filter(x=>x!==v);save();render();return}
+ if(zone.indexOf('emp:')===0){const m=s.missions.M5;if(m&&m.emp)delete m.emp[v];save();render();return}
+}
+
+/* ---------- Navigation ---------- */
+function vNav(){$('#nav').innerHTML=
+'<div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="8.5" y="3" width="11" height="8" fill="var(--accent)" opacity=".85"/><rect x="3" y="12" width="10.5" height="8" fill="var(--box1)"/><rect x="14.5" y="12" width="10.5" height="8" fill="var(--box2)"/><rect x="2" y="21" width="24" height="2" fill="var(--text)"/></svg><div><b>WMS Pédagogique</b><small>Bac Pro ML · Scénario 1</small></div></div>'+
+'<div class="grp">Accueil</div>'+
+'<button class="nav'+(page==='home'?' on':'')+'" onclick="go(\'home\')">'+ic('<path d="M2.5 7L8 2.5 13.5 7v6.5h-11z"/>')+'<span>Accueil & identification</span></button>'+
+'<button class="nav'+(page==='aide'?' on':'')+'" onclick="go(\'aide\')">'+ic('<circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 5v.5"/>')+'<span>Mode d’emploi</span></button>'+
+'<div class="grp">Scénario 1 · 5 temps</div>'+
+'<button class="nav'+(page==='scen'?' on':'')+'" onclick="goScen()">'+ic('<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M5.5 6h5M5.5 9h5"/>')+'<span>Val de Loire E-Logistique</span>'+(st().traceOk?'<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">✓</span>':'')+'</button>'+
+'<div class="grp">Ressources</div>'+
+'<button class="nav" onclick="toggleDrawer()">'+ic('<path d="M3 3h10v10H3zM5.5 6h5M5.5 9h5"/>')+'<span>Fiches ressources</span></button>'+
+'<button class="nav'+(page==='dossier'?' on':'')+'" onclick="go(\'dossier\')">'+ic('<path d="M2 4h5l1.5 2H14v7H2z"/>')+'<span>Dossier documentaire (E2)</span></button>'+
+'<div class="grp">Pilotage (enseignant)</div>'+
+'<button class="nav'+(page==='dash'?' on':'')+'" onclick="go(\'dash\')">'+ic('<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>')+'<span>Tableau de bord</span></button>'+
+'<div class="grp" style="margin-top:14px">'+(S.eleve?('Élève : '+esc(eleveKey())):'Non identifié')+'</div>'+
+(S.eleve?'<button class="nav" onclick="quit()">'+ic('<path d="M4 4l8 8M12 4l-8 8"/>')+'<span>Changer de profil</span></button>':'')}
+function go(p){page=p;F=null;closeNav();render()}
+function goScen(){if(!S.eleve&&!S.anonyme)return flash('Identifiez-vous d’abord sur l’accueil (Temps 1).','bad');page='scen';temps=st().t;F=null;closeNav();render()}
+function closeNav(){$('#nav').classList.remove('open')}
+function quit(){S.eleve='';S.anonyme=false;page='home';save();render()}
+function toggleDrawer(){const d=$('#drawer');d.classList.toggle('open');if(d.classList.contains('open'))renderDrawer()}
+function renderDrawer(){const s=st();$('#drawer-b').innerHTML=FICHES.map(f=>{
+ const seen=s.fiches.includes(f.id);
+ return '<div class="card"><div class="ch"><h2 style="font-size:.95rem">'+esc(f.t)+'</h2><p class="sub">'+esc(f.cat)+(f.comps.length?' · <span class="codes">'+f.comps.map(chip).join('')+'</span>':'')+'</p></div>'+f.html+
+ '<div class="foot"><button class="b alt sm" onclick="markFiche(\''+f.id+'\')">'+(seen?'✓ Consultée':'Marquer comme consultée')+'</button></div></div>'}).join('')}
+function markFiche(id){const s=st();if(!s.fiches.includes(id))s.fiches.push(id);const e=eleveKey();if(S.resultats[e]){S.resultats[e].fiches=S.resultats[e].fiches||[];if(!S.resultats[e].fiches.includes(id))S.resultats[e].fiches.push(id)}save();renderDrawer();flash('Fiche consultée : elle sera jointe à votre synthèse.','ok')}
+
+/* ---------- Accueil / Temps 1 : identification ---------- */
+function vHome(){return topbar()+fl()+'<div class="hero"><h1>WMS Pédagogique — Scénario 1</h1><p class="lead">Val de Loire E-Logistique — Réception complète & inventaire. Plateau technique du Bac Pro Métiers de la logistique : parcours en 5 temps, missions par rôle, aléas, quiz et positionnement selon le barème officiel (0 = Novice ⚫ → 3 = Expertise 🟢).</p>'+
+'<div class="hcells">'+
+'<div class="cell"><h3>Accès élève — Temps 1 : identification</h3><p>Présentation du contexte, puis saisie obligatoire de votre identité et de l’e-mail de votre professeur (transmission des résultats au Temps 5).</p>'+
+'<label class="f">Prénom et nom<input id="hn" value="'+esc(S.eleve)+'" placeholder="Ex. Léa Martin"></label>'+
+'<label class="f mt" style="flex-direction:row;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="ha" style="width:auto" '+(S.anonyme?'checked':'')+'> Anonymat E2 : je serai identifié(e) comme « Assistant(e) logistique » dans les documents rendus</label>'+
+'<label class="f mt">E-mail du professeur '+tip('Obligatoire : vos résultats (synthèse, scores, fiches consultées) seront transmis à cette adresse au Temps 5. Format attendu : nom@domaine.fr')+'<input id="he" type="email" value="'+esc(S.profEmail)+'" placeholder="Ex. prenom.nom@lycee.fr"></label>'+
+'<div class="foot"><button class="b" onclick="enterEl()">Valider et entrer dans le scénario →</button></div></div>'+
+'<div class="cell"><h3>Accès enseignant</h3><p>Classes, grille de positionnement au barème 0–3 (Noir/Rouge/Jaune/Vert), résultats reçus et sauvegardes.</p>'+
+'<label class="f">Code enseignant<input id="hp" type="password" placeholder="1234"></label>'+
+'<div class="foot"><button class="b alt" onclick="enterPr()">Ouvrir le tableau de bord</button></div>'+
+'<p class="mt mono">Stockage local : aucune donnée ne quitte ce poste sans votre action (envoi e-mail ou export).</p></div>'+
+'</div></div>'+
+'<div class="card">'+ch('Le scénario en un coup d’œil','Contexte, rôles et compétences du référentiel (arrêté du 8 janvier 2025), dont le Bloc 4 CACES R489.')+
+'<div class="mn"><b>Contexte professionnel</b>Plateforme logistique de 8 000 m² près de Tours, 4 quais de réception (dont 1 dédié messagerie), stockage sec en 3 zones. Activité e-commerce : les réceptions du matin conditionnent les expéditions du lendemain.</div>'+
+'<div class="mn"><b>Situation professionnelle</b>Vous êtes affecté(e) à l’équipe réception du lundi matin. Selon votre rôle, vous prenez en charge l’ordonnancement des quais, l’accueil conducteur, les contrôles/litiges ou les moyens matériels et l’inventaire tournant.</div>'+
+'<div class="tbl"><table><tr><th>Rôle</th><th>Missions</th><th>Compétences filtrées</th></tr>'+ROLES.map(r=>'<tr><td><b>'+esc(r.lib)+'</b></td><td>'+r.missions.join(' · ')+'</td><td><span class="codes">'+r.comps.map(chip).join('')+'</span></td></tr>').join('')+'</table></div>'+legendBareme()+'</div>'}
+function enterEl(){const n=$('#hn').value.trim();const em=$('#he').value.trim();
+ if(!n&&!$('#ha').checked)return flash('Entrez votre prénom et votre nom (ou cochez l’anonymat E2).','bad');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return flash('Adresse e-mail du professeur invalide : format attendu nom@domaine.fr.','bad');
+ S.eleve=n;S.anonyme=$('#ha').checked;S.profEmail=em;page='scen';temps=st().t;save();F=null;render()}
+function enterPr(){if($('#hp').value!=='1234')return flash('Code enseignant incorrect (par défaut : 1234).','bad');page='dash';F=null;render()}
+
+/* ---------- Mode d’emploi (V6 §1) ---------- */
+function vAide(){return topbar()+fl()+'<div class="card">'+ch('Mode d’emploi — Élève & Enseignant','Disponible à tout moment depuis l’accueil et l’en-tête de l’application.')+
+'<div class="mn"><b>1 · Le déroulé en 5 temps</b><ul class="sub"><li><b>Temps 1 — Accueil & identification :</b> contexte + saisie de votre nom (ou anonymat « Assistant(e) logistique ») et de l’e-mail du professeur (obligatoire, mémorisé).</li><li><b>Temps 2 — Choix du rôle :</b> sélection obligatoire d’un rôle (cartes cliquables). Bouton « Changer de rôle » disponible ensuite.</li><li><b>Temps 3 — Missions & aléas :</b> vous ne voyez que les missions de VOTRE rôle, avec documents, fiches ressources et interactions. Les missions des autres rôles sont masquées.</li><li><b>Temps 4 — Quiz & bilan :</b> QCM interactif ciblé sur votre rôle, score, correction expliquée et phrase-bilan.</li><li><b>Temps 5 — Restitution :</b> trace écrite, synthèse, export du dossier (.doc) et bouton « Envoyer mes résultats au professeur ».</li></ul></div>'+
+'<div class="mn"><b>2 · Choisir son rôle</b><p class="sub">Au Temps 2, lisez la consigne de chaque carte (Chef d’équipe, Réceptionnaire documents, Agent de contrôle qualité, Cariste/magasinier) puis cliquez sur « Prendre ce rôle ». Vous pouvez en changer via le bouton « Changer de rôle » au Temps 3 : les missions affichées s’adaptent.</p></div>'+
+'<div class="mn"><b>3 · Consulter les fiches ressources</b><p class="sub">Le bouton « 📚 Fiches ressources » (en-tête, menu ou bouton flottant sur mobile) ouvre le tiroir : mémo métier, sécurité Bloc 4 (CACES R489), modèles BL/CMR/FDS annotés, aides au calcul et flashcards de sigles. Marquez les fiches consultées : elles seront jointes à votre synthèse.</p></div>'+
+'<div class="mn"><b>4 · Utiliser les activités interactives (type H5P)</b><p class="sub">Image à points chauds (cliquez sur les pastilles), scénario à embranchements (aléas : choisissez la décision et observez la conséquence), glisser-déposer (ou clic puis clic sur mobile), mots à glisser, mots à cliquer (Mark the Words), textes à trous (Fill in the Blanks), remise en ordre (Sequencing) et QCM corrigé.</p></div>'+
+'<div class="mn"><b>5 · Enregistrer, exporter et envoyer sa trace</b><p class="sub">La sauvegarde est automatique à chaque étape (aucune perte, même en rotation d’écran). Au Temps 5 : complétez votre trace écrite, exportez votre dossier (.doc, ouvrable dans Word/LibreOffice) ou imprimez-le, puis cliquez sur « Envoyer mes résultats au professeur » : votre messagerie s’ouvre avec la synthèse pré-remplie à l’adresse saisie au Temps 1.</p></div>'+
+'<div class="mn"><b>6 · Barème de positionnement (enseignant)</b><p class="sub">Chaque compétence est positionnée de 0 à 3 : '+BAREME.map(b=>b.txt+' <b>'+b.n+' = '+b.nom+'</b>').join(' · ')+'. Le professeur peut modifier manuellement chaque case de la grille ; un pré-positionnement est proposé à partir des scores de l’élève.</p>'+legendBareme()+'</div>'+
+'</div>'}
+
+/* ---------- Vue scénario ---------- */
+function vStepper(){const s=st(),names=['1 · Accueil','2 · Rôle','3 · Missions','4 · Quiz & bilan','5 · Restitution'];
+return '<div class="stepper">'+names.map((n,i)=>{const v=i+1;return '<button class="step'+(v===temps?' on':v<s.t?' done':'')+'"'+(v>s.t?' disabled':'')+' onclick="setT('+v+')"><b>Temps '+n+'</b>'+(v<s.t?'Terminé ✓':v===temps?'En cours':'À venir')+'</button>'}).join('')+'</div>'}
+function vScen(){const s=st(),r=role();
+return topbar()+vStepper()+fl()+
+'<div class="card"><div class="ch"><h2>Scénario 1 — Val de Loire E-Logistique : réception complète & inventaire</h2><p class="sub">Réception du lundi matin · 4 quais (dont 1 messagerie) · Bloc 4 CACES R489 inclus</p></div>'+
+(r?'<p><span class="tag acc">Votre rôle : '+esc(r.lib)+'</span></p><p class="sub mt">'+esc(r.msg)+'</p><p class="codes mt">'+r.comps.map(chip).join('')+'</p>':'')+'</div>'+
+({1:vT1,2:vT2,3:vT3,4:vT4,5:vT5}[temps]||vT1)()}
+
+/* Temps 1 : accroche (image à points chauds) */
+function svgWarehouse(){return '<svg class="hotsvg" viewBox="0 0 600 220" role="img" aria-label="Schéma du quai de réception"><rect width="600" height="220" fill="var(--raised)"/><rect y="150" width="600" height="70" fill="var(--steel)" opacity=".35"/><rect x="0" y="40" width="360" height="110" fill="var(--surface)" stroke="var(--border)"/><rect x="20" y="55" width="70" height="40" fill="var(--box1)"/><rect x="100" y="55" width="70" height="40" fill="var(--box2)"/><rect x="20" y="105" width="70" height="40" fill="var(--box2)"/><rect x="100" y="105" width="70" height="40" fill="var(--box1)"/><rect x="200" y="60" width="120" height="80" fill="var(--active)" stroke="var(--border)"/><text x="260" y="105" text-anchor="middle" font-size="13" fill="var(--muted)">WMS</text><rect x="380" y="120" width="190" height="60" rx="4" fill="var(--surface)" stroke="var(--border)"/><rect x="392" y="128" width="150" height="10" rx="2" fill="var(--accent)" opacity=".8"/><circle cx="560" cy="150" r="9" fill="var(--text)"/><rect x="500" y="158" width="9" height="16" fill="var(--text)"/><rect x="420" y="140" width="70" height="34" fill="var(--box1)"/><rect x="420" y="132" width="70" height="8" fill="var(--bad)" opacity=".7"/><text x="60" y="200" font-size="11" fill="var(--muted)">Stockage (3 zones)</text><text x="450" y="205" font-size="11" fill="var(--muted)">Zone quai · 4 portes</text><rect x="360" y="118" width="4" height="34" fill="var(--signal)"/></svg>'}
+const HOTSPOTS=[
+ {x:13,y:38,t:'Camion en quai',d:'Un transporteur est à quai. Son conducteur attend : il faut l’accueillir et collecter ses documents (BL, CMR).'},
+ {x:38,y:22,t:'Planning des quais',d:'4 quais dont 1 messagerie, 6 livraisons prévues aujourd’hui. Sans ordonnancement, tout se bloque : c’est la mission M1.'},
+ {x:63,y:46,t:'Palette abîmée',d:'Des colis filmés présentent des déformations : risque d’avarie → contrôle qualité et réserves possibles (M3, M4).'},
+ {x:85,y:64,t:'Terminal WMS',d:'Le WMS affiche le stock théorique. Il faudra saisir les réceptions (C1.6.1) et le comparer au réel lors de l’inventaire tournant (M6).'}
+];
+function vT1(){const s=st();
+return '<div class="card">'+ch('Temps 1 · Accueil et accroche','Observez le quai de réception de Val de Loire E-Logistique. Cliquez sur les pastilles pour explorer la situation (interaction type H5P « Image Hotspots »).')+
+'<div class="hotwrap">'+svgWarehouse()+HOTSPOTS.map((h,i)=>'<button class="hot'+(s.found.includes(i)?' found':'')+'" style="left:'+h.x+'%;top:'+h.y+'%" onclick="hot('+i+')" aria-label="Point '+(i+1)+' : '+esc(h.t)+'">'+(s.found.includes(i)?'✓':i+1)+'</button>').join('')+'</div>'+
+'<div id="hotdetail" class="mt">'+(s.lastHot!=null?'<div class="exp ok"><b>'+esc(HOTSPOTS[s.lastHot].t)+'.</b> '+esc(HOTSPOTS[s.lastHot].d)+'</div>':'<p class="empty">Cliquez sur les pastilles numérotées de l’image pour explorer la situation.</p>')+'</div>'+
+'<hr class="sep"><p><b>Selon vous, que doit-on vérifier avant de décharger un camion au quai ?</b></p>'+
+'<label class="f mt">Votre réponse<textarea id="q1" rows="2">'+esc(s.q1)+'</textarea></label>'+
+'<p class="sub mt">Piste : documents du conducteur, quai affecté, moyens humains et matériels, état apparent de la marchandise.</p>'+
+'<div class="foot"><button class="b" onclick="valT1()">Valider l’accroche → Temps 2 (choix du rôle)</button></div></div>'}
+function hot(i){const s=st();s.lastHot=i;if(!s.found.includes(i))s.found.push(i);save();render()}
+function valT1(){const s=st(),v=$('#q1').value.trim();if(v.length<10)return flash('Donnez une réponse plus développée (au moins une phrase).','bad');
+s.q1=v;s.t=Math.max(s.t,2);temps=2;save();flash('Accroche validée. Choisissez maintenant votre rôle.','ok');render()}
+
+/* Temps 2 : choix du rôle (obligatoire) */
+function vT2(){const s=st();
+return '<div class="card">'+ch('Temps 2 · Entrée dans l’apprentissage — choix du rôle','La sélection d’un rôle est obligatoire : au Temps 3, vous ne verrez que les missions de votre poste (activité par rôle).')+
+'<div class="mn"><b>Contexte de l’entreprise</b>Plateforme logistique de 8 000 m² près de Tours, 4 quais de réception (dont 1 dédié messagerie), stockage sec en 3 zones. Activité e-commerce.</div>'+
+'<div class="mn"><b>Situation professionnelle</b>Vous êtes affecté(e) à l’équipe réception du lundi matin. Selon votre rôle : ordonnancement des quais, accueil conducteur, contrôles/litiges ou moyens matériels et inventaire tournant.</div>'+
+'<h3 class="mt">Choisissez votre rôle '+tip('Chaque rôle correspond à un poste du plateau technique, avec ses missions et ses compétences filtrées.')+'</h3>'+
+'<div class="hcells mt">'+ROLES.map(r=>'<div class="cell"'+(s.role===r.id?' style="outline:2px solid var(--accent)"':'')+'><h3>'+esc(r.lib)+'</h3><p>'+esc(r.msg)+'</p><p class="sub">Missions : <b>'+r.missions.join(' · ')+'</b></p><p class="codes">'+r.comps.map(chip).join('')+'</p><button class="b alt sm mt" onclick="pickRole(\''+r.id+'\')">'+(s.role===r.id?'Rôle choisi ✓':'Prendre ce rôle')+'</button></div>').join('')+'</div>'+
+'<div class="foot mt"><button class="b" onclick="valT2()"'+(!s.role?' disabled':'')+'>Démarrer mes missions (Temps 3) →</button>'+(!s.role?'<small>Choisissez d’abord un rôle.</small>':'')+'</div></div>'}
+function pickRole(id){st().role=id;save();render()}
+function valT2(){const s=st();if(!s.role)return flash('Choisissez un rôle.','bad');s.t=Math.max(s.t,3);temps=3;save();flash('C’est parti : réalisez les missions de votre poste.','ok');render()}
+
+/* Temps 3 : missions filtrées par rôle */
+function vT3(){const r=role();if(!r)return '<div class="card">'+ch('Temps 3 · Missions','Choisissez d’abord un rôle au Temps 2.')+'<div class="foot"><button class="b alt" onclick="setT(2)">← Retour au choix du rôle</button></div></div>';
+let h='<div class="card">'+ch('Temps 3 · Vos missions & aléas','Mode « activité par rôle » : seules les missions de votre poste sont affichées. Les fiches ressources restent accessibles à tout moment (bouton 📚).')+
+'<p>Missions de votre rôle : <b>'+r.missions.map(m=>m+(missionDone(m)?' ✓':'')).join(' · ')+'</b></p>'+
+'<div class="foot"><button class="b alt sm" onclick="changeRole()">🔄 Changer de rôle</button><button class="b alt sm" onclick="toggleDrawer()">📚 Fiches ressources</button><button class="b alt sm" onclick="go(\'dossier\')">📁 Dossier documentaire</button></div></div>';
+r.missions.forEach(mid=>{h+=renderMission(mid)});
+const allDone=r.missions.every(missionDone);
+h+='<div class="foot" style="justify-content:center"><button class="b" onclick="valT3()">Valider mes missions → Temps 4 (quiz & bilan)</button>'+(allDone?' <span class="tag ok">Toutes vos missions sont validées</span>':' <small>Validez chaque mission (pastilles vertes) pour continuer.</small>')+'</div>';
+return h}
+function changeRole(){st().role=null;temps=2;save();render()}
+function renderMission(mid){const m=MISSIONS[mid],s=st(),stt=s.missions[mid]||{};
+ const done=missionDone(mid);
+ let inner='';
+ if(mid==='M1')inner=vM1(stt);
+ else if(mid==='M2')inner=vM2(stt);
+ else if(mid==='M3')inner=vM3(stt);
+ else if(mid==='M4')inner=vM4(stt);
+ else if(mid==='M5')inner=vM5(stt);
+ else if(mid==='M6')inner=vM6(stt);
+ return '<div class="card"><div class="ch"><h2>'+esc(m.titre)+(done?' <span class="tag ok">Validée ✓</span>':'')+'</h2><p class="sub">Compétences : <span class="codes">'+m.comps.map(chip).join('')+'</span> · Interaction : '+esc(m.h5p||'')+'</p></div>'+inner+'</div>'}
+function aleaBloc(aid,mid,stt){const a=ALEAS[aid];const chosen=stt['alea_'+aid];
+ let h='<div class="mn" style="border-left-color:var(--signal)"><b>⚠ '+esc(a.titre)+'</b><p class="sub mt">'+esc(a.txt)+'</p>';
+ if(chosen==null){h+='<div class="seq">'+a.choices.map((c,i)=>'<button class="opt" onclick="ansAlea(\''+aid+'\',\''+mid+'\','+i+')">'+esc(c.t)+'</button>').join('')+'</div><p class="sub mt">Interaction type H5P « Branching Scenario » : chaque décision a une conséquence.</p>'}
+ else{const c=a.choices[chosen];h+='<div class="exp '+(c.ok?'ok':'bad')+'"><b>Votre décision :</b> '+esc(c.t)+'<br><b>Conséquence :</b> '+esc(c.fb)+'</div>';
+ if(!c.ok)h+='<div class="foot"><button class="b alt sm" onclick="retryAlea(\''+aid+'\',\''+mid+'\')">Reprendre la décision</button></div>'}
+ return h+'</div>'}
+function ansAlea(aid,mid,i){const s=st(),m=s.missions[mid]=s.missions[mid]||{};m['alea_'+aid]=i;save();
+ const c=ALEAS[aid].choices[i];
+ if(c.ok){flash('Bonne décision : '+c.fb,'ok')}else{flash('Conséquence négative : '+c.fb+' Vous pouvez reprendre.','warn')}
+ render()}
+function retryAlea(aid,mid){const s=st(),m=s.missions[mid];delete m['alea_'+aid];save();render()}
+function aleaOk(aid,mid){const m=st().missions[mid];if(!m)return false;const i=m['alea_'+aid];return i!=null&&ALEAS[aid].choices[i].ok}
+
+/* M1 — Ordonnancement (chef) */
+function vM1(m){m.ordo=m.ordo||{};
+ let h='<p class="sub">Affectez chaque bon de livraison au bon quai en vous appuyant sur le Doc 2 (planning) et les caractéristiques des quais. '+tip('Le frais exige le quai réfrigéré (Quai 1), la messagerie le Quai 4, le grand volume le Quai 3, le sec standard le Quai 2.')+'</p>'+
+ '<div class="tbl"><table><tr><th>Bon</th><th>Transporteur</th><th>Marchandise</th><th class="num">Palettes</th><th>Créneau</th><th>Quai affecté</th></tr>'+
+ ORDO.map(b=>'<tr><td class="mono">'+b.bl+'</td><td>'+esc(b.tr)+'</td><td>'+esc(b.art)+(b.tag?' <span class="tag">'+b.tag+'</span>':'')+'</td><td class="num">'+b.pal+'</td><td>'+b.duree+'</td><td><select aria-label="Quai pour '+b.bl+'" onchange="setOrdo(\''+b.bl+'\',this.value)"><option value="">— choisir —</option>'+QUAIS.map(q=>'<option'+(m.ordo[b.bl]===q.q?' selected':'')+'>'+q.q+'</option>').join('')+'</select></td></tr>').join('')+'</table></div>'+
+ '<p class="sub mt">Quais : '+QUAIS.map(q=>'<b>'+q.q+'</b> = '+q.d).join(' · ')+'</p>';
+ h+=aleaBloc('a1','M1',m);
+ h+='<div class="foot"><button class="b" onclick="valM1()">Valider l’ordonnancement (M1)</button>'+(m.done?'<span class="tag ok">M1 validée</span>':'')+'</div>';
+ return h}
+function setOrdo(bl,q){const s=st(),m=s.missions.M1=s.missions.M1||{};m.ordo=m.ordo||{};m.ordo[bl]=q;save()}
+function valM1(){const s=st(),m=s.missions.M1=s.missions.M1||{};m.ordo=m.ordo||{};
+ const allSet=ORDO.every(b=>m.ordo[b.bl]);
+ if(!allSet)return flash('Affectez un quai à chaque bon de livraison.','bad');
+ const wrong=ORDO.filter(b=>m.ordo[b.bl]!==b.want);
+ if(wrong.length)return flash('Affectation à revoir pour : '+wrong.map(b=>b.bl).join(', ')+'. Indice : frais → Quai 1, messagerie → Quai 4, grand volume → Quai 3, sec → Quai 2.','bad');
+ if(!aleaOk('a1','M1'))return flash('Traitez d’abord l’aléa 1 (retard du BL-2403) par une bonne décision de réorganisation.','bad');
+ m.done=true;traceMission('M1');save();flash('M1 validée : planning cohérent, frais au quai réfrigéré et aléa géré (C1.3.1, C1.3.2).','ok');render()}
+
+/* M2 — Accueil conducteur (réceptionnaire) */
+function vM2(m){m.drop=m.drop||[];m.mark=m.mark||[];
+ const pool=DOCS_M2.filter(d=>!m.drop.includes(d.id));
+ let h='<p class="sub">Le conducteur du BL-2401 se présente au quai. <b>Glissez les documents à collecter</b> dans la sacoche (ou cliquez le document puis la zone) — interaction type H5P « Drag the Words ».</p>'+
+ '<div class="row" id="docpool">'+(pool.map(d=>'<span class="drag'+(selDrag===d.id?' sel':'')+'" draggable="true" ondragstart="dgStart(event,\''+d.id+'\')" onclick="dgClick(\''+d.id+'\')">'+esc(d.t)+'</span>').join('')||'<span class="empty">Tous les documents sont dans la sacoche.</span>')+'</div>'+
+ '<div class="mt"><b>Sacoche du réceptionnaire :</b></div>'+
+ '<div class="dropzone fill mt" data-zone="docs" data-ph="Déposez ici les documents à collecter" ondragover="dgOver(event)" ondragleave="dgOut(event)" ondrop="dgDrop(event,this)" onclick="dzClick(this)">'+m.drop.map(id=>{const d=DOCS_M2.find(x=>x.id===id);return '<span class="drag placed" onclick="removeDropped(\'docs\',\''+id+'\');event.stopPropagation()" title="Cliquer pour retirer">'+esc(d.t)+'</span>'}).join('')+'</div>'+
+ '<hr class="sep"><p><b>Mark the Words :</b> voici une lettre de voiture (Doc 4). <b>Cliquez uniquement sur les mentions obligatoires</b> d’une CMR.</p>'+
+ '<div class="mt">'+CMR_TOKENS.map(t=>'<span class="tok'+(m.mark.includes(t.id)?' picked':'')+'" onclick="tokCMR('+t.id+')">'+esc(t.t)+'</span>').join('')+'</div>';
+ h+=aleaBloc('a2','M2',m);
+ h+='<div class="foot"><button class="b" onclick="valM2()">Valider l’accueil (M2)</button>'+(m.done?'<span class="tag ok">M2 validée</span>':'')+'</div>';
+ return h}
+function tokCMR(id){const s=st(),m=s.missions.M2=s.missions.M2||{};m.mark=m.mark||[];const i=m.mark.indexOf(id);if(i>=0)m.mark.splice(i,1);else m.mark.push(id);save();render()}
+function valM2(){const s=st(),m=s.missions.M2=s.missions.M2||{};m.drop=m.drop||[];m.mark=m.mark||[];
+ const wantDocs=DOCS_M2.filter(d=>d.ok).map(d=>d.id).sort().join(',');
+ if(m.drop.slice().sort().join(',')!==wantDocs)return flash('Documents à revoir : on collecte le BL et la CMR, pas les documents personnels du chauffeur ni le bon de commande client.','bad');
+ const wantMarks=CMR_TOKENS.filter(t=>t.ok).map(t=>t.id).sort().join(',');
+ if(m.mark.slice().sort().join(',')!==wantMarks)return flash('Mentions à revoir : cochez expéditeur, destinataire, marchandise, lieu et date de livraison — pas la marque ni la couleur du camion.','bad');
+ if(!aleaOk('a2','M2'))return flash('Traitez d’abord l’aléa 2 (quai bloqué) par une décision qui préserve la sécurité.','bad');
+ m.done=true;traceMission('M2');save();flash('M2 validée : accueil complet, documents et mentions CMR maîtrisés, aléa géré (C1.3.3, C1.3.2).','ok');render()}
+
+/* M3 — Contrôles (qualité) */
+function vM3(m){m.ctrl=m.ctrl||{};
+ let h='<p class="sub">Pour chaque livraison, lisez le constat puis <b>renseignez le contrôle dans le WMS</b> — interaction type H5P « Fill in the Blanks ». Le contrôle est quantitatif (comptage) et qualitatif (avaries, température, lot).</p>';
+ CTRL.forEach(c=>{const r=m.ctrl[c.id]||{};
+ h+='<div class="mn"><b>'+c.id+' — '+esc(c.art)+'</b> <span class="tag">Prévu : '+c.prev+' colis</span><p class="sub mt">'+esc(c.note)+'</p><div class="row mt">'+
+ '<label class="f">Colis comptés<input type="number" min="0" value="'+(r.q!=null?r.q:'')+'" onchange="setCtrl(\'M3\',\''+c.id+'\',\'q\',this.value)"></label>'+
+ '<label class="f">Colis avariés<input type="number" min="0" value="'+(r.av!=null?r.av:'')+'" onchange="setCtrl(\'M3\',\''+c.id+'\',\'av\',this.value)"></label>'+
+ (c.tc?'<label class="f">T°C relevée<input type="number" step="0.1" value="'+(r.tc!=null?r.tc:'')+'" onchange="setCtrl(\'M3\',\''+c.id+'\',\'tc\',this.value)"></label>':'')+
+ (c.lot?'<label class="f">N° de lot<input value="'+esc(r.lot||'')+'" onchange="setCtrl(\'M3\',\''+c.id+'\',\'lot\',this.value)"></label>':'')+
+ '</div>'+(r.checked?(r.ok?'<span class="tag ok">Contrôle exact ✓</span>':'<span class="tag bad">À revoir : relisez le constat</span>'):'')+'</div>'});
+ h+='<div class="foot"><button class="b" onclick="valM3()">Valider les contrôles (M3)</button>'+(m.done?'<span class="tag ok">M3 validée</span>':'')+'</div>';
+ return h}
+function setCtrl(mid,id,k,v){const s=st(),m=s.missions[mid]=s.missions[mid]||{};m.ctrl=m.ctrl||{};m.ctrl[id]=m.ctrl[id]||{};m.ctrl[id][k]=v;save()}
+function valM3(){const s=st(),m=s.missions.M3=s.missions.M3||{};m.ctrl=m.ctrl||{};let ok=true;
+ CTRL.forEach(c=>{const r=m.ctrl[c.id]||{};const good=(+r.q===c.q)&&(+r.av===c.av)&&(!c.tc||(+r.tc===+c.tc))&&(!c.lot||(String(r.lot||'').trim().toUpperCase()===c.lot));
+ r.checked=true;r.ok=good;if(!good)ok=false});
+ if(!ok){save();render();return flash('Certains contrôles sont inexacts : reportez fidèlement le constat (comptage, avaries, T°C, lot).','bad')}
+ m.done=true;traceMission('M3');save();flash('M3 validée : contrôles quantitatifs et qualitatifs exacts. Le BL-2403 présente un manquant, des avaries et une T°C hors limite (5 °C > 4 °C) : une réserve et un litige s’imposent (M4).','ok');render()}
+
+/* M4 — Litige & indemnité (qualité) */
+function vM4(m){m.preuves=m.preuves||[];
+ let h='<p class="sub">Le contrôle du BL-2403 a révélé 3 colis manquants, 2 avariés et une température de 5 °C (limite 4 °C). <b>Ouvrez le dossier litige LIT-2026-014</b> (Doc 8) et calculez l’indemnité avec la fiche aide au calcul 📚.</p>'+
+ '<div class="tbl"><table class="kv"><tr><th>Champ</th><th>Valeur constatée</th></tr><tr><td>Référence concernée</td><td>Pâtes fraîches ×30 (lot LOT-2026-118)</td></tr><tr><td>Qté prévue / reçue conforme</td><td>30 / 25 (+2 avariés en quarantaine)</td></tr><tr><td>Transporteur</td><td>Loir Transit</td></tr><tr><td>Valeur unitaire</td><td>25 € / colis</td></tr></table></div>'+
+ '<div class="row mt"><label class="f">Type de litige<select id="lgt"><option value="">— choisir —</option><option'+(m.type==='Marchandise manquante et avariée'?' selected':'')+'>Marchandise manquante et avariée</option><option'+(m.type==='Retard de livraison'?' selected':'')+'>Retard de livraison</option><option'+(m.type==='Erreur de référence'?' selected':'')+'>Erreur de référence</option></select></label>'+
+ '<label class="f">Transporteur mis en cause<select id="lgtr"><option value="">— choisir —</option>'+['Loir Transit','Trans’Berry','Rout’Express'].map(t=>'<option'+(m.tr===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+ '<label class="f">Indemnité réclamée (€)<input type="number" id="lgind" value="'+(m.ind!=null?m.ind:'')+'" placeholder="Ex. : 100"></label></div>'+
+ '<label class="f mt">Réserves portées sur le BL<textarea id="lgr" rows="2" placeholder="Ex. : 3 colis manquants, 2 colis écrasés, T°C 5 °C hors limite 0–4 °C — réserves précises, datées et motivées">'+esc(m.res||'')+'</textarea></label>'+
+ '<p class="mt"><b>Preuves à joindre :</b></p>'+LITIGE.preuves.map(p=>'<label class="opt" style="cursor:pointer"><input type="checkbox" style="margin-right:8px;width:auto" '+((m.preuves||[]).includes(p)?'checked':'')+' onchange="togPreuve(\''+esc(p)+'\',this.checked)"> '+esc(p)+'</label>').join('')+
+ '<div class="foot"><button class="b" onclick="valM4()">Ouvrir le dossier litige (M4)</button>'+(m.done?'<span class="tag ok">Dossier LIT-2026-014 ouvert</span>':'')+'</div>';
+ return h}
+function togPreuve(p,on){const s=st(),m=s.missions.M4=s.missions.M4||{};m.preuves=m.preuves||[];if(on){if(!m.preuves.includes(p))m.preuves.push(p)}else m.preuves=m.preuves.filter(x=>x!==p);save()}
+function valM4(){const s=st(),m=s.missions.M4=s.missions.M4||{};
+ m.type=$('#lgt').value;m.tr=$('#lgtr').value;m.ind=+$('#lgind').value;m.res=$('#lgr').value.trim();
+ if(m.type!=='Marchandise manquante et avariée')return flash('Choisissez le type de litige correspondant aux faits constatés.','bad');
+ if(m.tr!=='Loir Transit')return flash('Le transporteur mis en cause est celui du BL-2403.','bad');
+ if(m.ind!==100)return flash('Indemnité incorrecte : 3 manquants × 25 € + 2 avariés × 12,50 € = 100 € (voir fiche aide au calcul).','bad');
+ if(m.res.length<15)return flash('Les réserves doivent être précises et motivées (quantités, état, température).','bad');
+ if((m.preuves||[]).length<2)return flash('Joignez au moins 2 preuves (BL émargé, photos, constat, relevé de température).','bad');
+ m.done=true;traceMission('M4');save();flash('M4 validée : dossier LIT-2026-014 complet et exploitable, indemnité de 100 € justifiée (C1.4.2).','ok');render()}
+
+/* M5 — Supports, R489, transfert & saisie WMS (cariste) */
+function vM5(m){m.seq=m.seq||[];m.emp=m.emp||{};m.rot=m.rot||{};
+ let h='<p class="sub">Mission complète du cariste/magasinier : prise de poste R489, adéquation engin/charge, aléa panne, stockage FIFO et saisie WMS.</p>';
+ h+='<div class="mn"><b>a) Prise de poste chariot — remettez les étapes dans l’ordre (C4.1.2)</b><p class="sub">Interaction type H5P « Sequencing » : cliquez les étapes dans le bon ordre (clic sur une étape placée pour la retirer).</p>'+
+ '<div class="row">'+SEQ_SHUFFLED.map(i=>m.seq.includes(i)?'':'<span class="drag" onclick="seqAdd('+i+')">'+esc(SEQ_POSTE[i])+'</span>').join('')+'</div>'+
+ '<div class="seq"><b>Votre ordre :</b>'+(m.seq.length?m.seq.map((v,k)=>'<span class="drag placed" onclick="seqDel('+k+')">'+(k+1)+'. '+esc(SEQ_POSTE[v])+'</span>').join(''):'<span class="empty">Cliquez les étapes ci-dessus dans l’ordre chronologique.</span>')+'</div></div>';
+ h+='<div class="mn"><b>b) Plaque de charge & adéquation engin/charge (C4.1.1)</b><p class="sub">Doc 6 — '+esc(PLAQUE.modele+' : '+PLAQUE.caps)+'.</p>'+
+ '<div class="row"><label class="f">Palette A : 1 200 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqA\',this.value)"><option value="">— choisir —</option><option'+(m.plaqA==='oui'?' selected':'')+'>oui</option><option'+(m.plaqA==='non'?' selected':'')+'>non</option></select></label>'+
+ '<label class="f">Palette B : 1 800 kg, centre de gravité à 500 mm — autorisée ?<select onchange="setM5(\'plaqB\',this.value)"><option value="">— choisir —</option><option'+(m.plaqB==='oui'?' selected':'')+'>oui</option><option'+(m.plaqB==='non'?' selected':'')+'>non</option></select></label>'+
+ '<label class="f">Pour la palette B, quel engin choisir ?<select onchange="setM5(\'plaqC\',this.value)"><option value="">— choisir —</option><option'+(m.plaqC==='t'?' selected':'')+'>Transpalette 2 000 kg</option><option'+(m.plaqC==='c'?' selected':'')+'>Chariot 2 500 kg à 500 mm</option><option'+(m.plaqC==='f'?' selected':'')+'>Chariot 1 000 kg</option></select></label></div></div>';
+ h+='<div class="mn"><b>c) Choix du support de stockage (C1.5.1)</b><p class="sub">Consigne du site : le stock de réserve utilise des palettes Europe consignées, suivies au registre.</p>'+
+ '<label class="f">Pour stocker les cartons e-commerce en réserve, quel support utilisez-vous ?<select onchange="setM5(\'sup\',this.value)"><option value="">— choisir —</option><option'+(m.sup==='eur'?' selected':'')+'>Palette Europe 120×80 consignée</option><option'+(m.sup==='ind'?' selected':'')+'>Palette industrielle 120×100</option><option'+(m.sup==='sol'?' selected':'')+'>Directement au sol</option></select></label></div>';
+ h+=aleaBloc('a3','M5',m);
+ h+='<div class="mn"><b>d) Transfert et stockage FIFO (C1.5.1)</b><p class="sub">Glissez chaque palette vers son emplacement (ou cliquez la palette puis l’emplacement). Cliquez une palette placée pour la retirer.</p>'+
+ STOCK1.map(a=>'<div class="mn"><b>'+a.sku+' — '+esc(a.des)+'</b><p class="sub">Stock existant : '+esc(a.deja)+'</p>'+
+ '<div class="row"><span class="drag'+(selDrag===a.sku?' sel':'')+(m.emp[a.sku]?' placed':'')+'" draggable="true" ondragstart="dgStart(event,\''+a.sku+'\')" onclick="'+(m.emp[a.sku]?'removeDropped(\'emp:\',\''+a.sku+'\')':'dgClick(\''+a.sku+'\')')+'">'+a.sku+(m.emp[a.sku]?' → '+m.emp[a.sku]:'')+'</span>'+
+ '<label class="f">Rotation appliquée<select onchange="setRot(\''+a.sku+'\',this.value)"><option value="">— choisir —</option><option'+(m.rot[a.sku]==='FIFO'?' selected':'')+'>FIFO</option><option'+(m.rot[a.sku]==='LIFO'?' selected':'')+'>LIFO</option></select></label></div>'+
+ '<div class="row mt">'+a.emps.map(e=>'<span class="dropzone" style="min-height:44px;min-width:110px;justify-content:center" data-zone="emp:'+e+'" ondragover="dgOver(event)" ondragleave="dgOut(event)" ondrop="dgDrop(event,this)" onclick="dzClick(this)">'+e+(m.emp[a.sku]===e?' ✓':'')+'</span>').join('')+'</div></div>').join('')+'</div>';
+ h+='<div class="mn"><b>e) Saisie de la réception dans le WMS (C1.6.1)</b><p class="sub">Enregistrez la réception du BL-2403 (constat de M3 : 27 colis comptés dont 2 avariés, T°C 5 °C, lot LOT-2026-118, stocké en A-01-02) pour actualiser la base de données.</p><div class="row">'+
+ WMS_FORM.map(f=>'<label class="f">'+esc(f.l)+'<input value="'+esc((m.wms||{})[f.k]||'')+'" onchange="setWms(\''+f.k+'\',this.value)"></label>').join('')+'</div>'+
+ (m.wmsOk?'<p class="exp ok mt">Base de données actualisée : A-01-02 = 25 colis conformes (+2 en quarantaine), lot LOT-2026-118 traçable, alerte température conservée.</p>':'')+'</div>';
+ h+='<div class="foot"><button class="b" onclick="valM5()">Valider la mission M5</button>'+(m.done?'<span class="tag ok">M5 validée</span>':'')+'</div>';
+ return h}
+function setM5(k,v){const s=st(),m=s.missions.M5=s.missions.M5||{};m[k]=v;save()}
+function setRot(sku,v){const s=st(),m=s.missions.M5=s.missions.M5||{};m.rot=m.rot||{};m.rot[sku]=v;save()}
+function setWms(k,v){const s=st(),m=s.missions.M5=s.missions.M5||{};m.wms=m.wms||{};m.wms[k]=v;save()}
+function seqAdd(i){const s=st(),m=s.missions.M5=s.missions.M5||{};m.seq=m.seq||[];if(!m.seq.includes(i))m.seq.push(i);save();render()}
+function seqDel(k){const s=st(),m=s.missions.M5;m.seq.splice(k,1);save();render()}
+function valM5(){const s=st(),m=s.missions.M5=s.missions.M5||{};
+ if((m.seq||[]).join(',')!=='0,1,2,3,4')return flash('Prise de poste : remettez les 5 étapes dans l’ordre chronologique (contrôle visuel → tests → plaque de charge → EPI/balisage → essai à vide).','bad');
+ if(m.plaqA!=='oui'||m.plaqB!=='non'||m.plaqC!=='c')return flash('Plaque de charge : 1 200 kg à 500 mm est autorisé (capacité 1 500 kg) ; 1 800 kg est refusé ; il faut le chariot 2 500 kg.','bad');
+ if(m.sup!=='eur')return flash('Support : la consigne impose la palette Europe consignée, suivie au registre.','bad');
+ if(!aleaOk('a3','M5'))return flash('Traitez l’aléa 3 (panne) : sécurisez d’abord la charge et la zone.','bad');
+ const stockOk=STOCK1.every(a=>m.emp&&m.emp[a.sku]===a.want&&(m.rot||{})[a.sku]==='FIFO');
+ if(!stockOk)return flash('Stockage à revoir : nouveau lot de frais à côté de l’ancien en zone fraîche (A-01-02), sauces en A-02-01, rotation FIFO partout.','bad');
+ const wmsOk=WMS_FORM.every(f=>String((m.wms||{})[f.k]||'').trim().toUpperCase()===f.want.toUpperCase());
+ if(!wmsOk)return flash('Saisie WMS incomplète ou inexacte : reprenez le constat du BL-2403 (25 conformes, 2 avariés, 5 °C, LOT-2026-118, A-01-02).','bad');
+ m.wmsOk=true;m.done=true;traceMission('M5');save();flash('M5 validée : prise de poste R489, adéquation engin/charge, aléa maîtrisé, stockage FIFO et base WMS actualisée (C1.5.1, C1.6.1, C4.1.1, C4.1.2).','ok');render()}
+
+/* M6 — Inventaire (cariste) */
+function vM6(m){m.inv=m.inv||{};
+ let h='<p class="sub">Inventaire tournant du lundi matin. <b>Délimitez la zone</b>, puis saisissez le comptage physique et calculez les écarts (fiche aide au calcul 📚). Constats du comptage : A-01-01 → 30 colis ; A-02-01 → 24 colis ; A-03-02 → 57 colis.</p>'+
+ '<label class="f">Zone délimitée pour l’inventaire<select onchange="setM6zone(this.value)"><option value="">— choisir —</option><option'+(m.zone==='A'?' selected':'')+'>Zone A (consigne du chef d’équipe : inventaire tournant zone A)</option><option'+(m.zone==='B'?' selected':'')+'>Zone B</option><option'+(m.zone==='C'?' selected':'')+'>Zone C</option></select></label>'+
+ INV1.map(x=>{const r=m.inv[x.emp]||{};return '<div class="mn"><b>'+x.emp+' — '+esc(x.sku)+'</b> Stock informatique : <b>'+x.theo+'</b><div class="row mt">'+
+ '<label class="f">Comptage physique<input type="number" min="0" value="'+(r.q!=null?r.q:'')+'" onchange="setInv(\'q\',\''+x.emp+'\',this.value)"></label>'+
+ '<label class="f">Écart calculé (compté − théorique)<input type="number" value="'+(r.g!=null?r.g:'')+'" onchange="setInv(\'g\',\''+x.emp+'\',this.value)"></label>'+
+ (r.checked?(r.ok?'<span class="tag ok">'+(+r.g===0?'Conforme ✓':'Écart correct : '+(+r.g>0?'+':'')+r.g)+'</span>':'<span class="tag bad">À revoir</span>'):'')+'</div></div>'}).join('')+
+ '<label class="f mt">Analyse des écarts constatés<textarea id="invAn" rows="2" placeholder="Ex. : −2 en A-01-01 et −3 en A-03-02 : casses probables au transfert et erreur de prélèvement, à signaler au chef d’équipe.">'+esc(m.an||'')+'</textarea></label>'+
+ '<div class="foot"><button class="b" onclick="valM6()">Valider l’inventaire (M6)</button>'+(m.done?'<span class="tag ok">M6 validée</span>':'')+'</div>';
+ return h}
+function setM6zone(v){const s=st(),m=s.missions.M6=s.missions.M6||{};m.zone=v;save()}
+function setInv(k,emp,v){const s=st(),m=s.missions.M6=s.missions.M6||{};m.inv=m.inv||{};m.inv[emp]=m.inv[emp]||{};m.inv[emp][k]=v;save()}
+function valM6(){const s=st(),m=s.missions.M6=s.missions.M6||{};m.inv=m.inv||{};
+ if(m.zone!=='A')return flash('Délimitez la bonne zone : la consigne est l’inventaire tournant de la zone A.','bad');
+ let ok=true;INV1.forEach(x=>{const r=m.inv[x.emp]||{};const good=(+r.q===x.reel)&&(+r.g===(x.reel-x.theo));r.checked=true;r.ok=good;if(!good)ok=false});
+ if(!ok){save();render();return flash('Comptage ou écart inexact : saisissez le réel constaté et écart = compté − théorique.','bad')}
+ const an=$('#invAn').value.trim();if(an.length<15)return flash('Analysez les écarts en une phrase : cause probable et action proposée.','bad');
+ m.an=an;m.done=true;traceMission('M6');save();flash('M6 validée : zone délimitée, comptages justes, écarts calculés et analysés (C1.6.2).','ok');render()}
+
+function valT3(){const r=role();if(!r)return flash('Choisissez un rôle.','bad');
+ if(!r.missions.every(missionDone))return flash('Validez d’abord toutes les missions de votre rôle (pastilles vertes).','bad');
+ const s=st();s.t=Math.max(s.t,4);temps=4;save();flash('Missions terminées. Place au quiz & au bilan (Temps 4).','ok');render()}
+
+/* Temps 4 : QCM ciblé + phrase-bilan */
+function vT4(){const s=st(),r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
+ const qs=QCM[r.id];
+ let h='<div class="card">'+ch('Temps 4 · Quiz & bilan — questions ciblées sur votre rôle','Répondez à chaque question : le score, le statut ✓/✗ et une explication s’affichent immédiatement (interaction type H5P « Question Set »).')+
+ qs.map((q,i)=>{const a=s.qcm[i];return '<div class="qcm"><p class="qq">'+(i+1)+'. '+esc(q.q)+'</p>'+
+ q.o.map((o,j)=>{let cls='opt';if(a!=null){if(j===q.r)cls+=' right';else if(j===a)cls+=' wrong'}return '<button class="'+cls+'" '+(a!=null?'disabled':'')+' onclick="ans('+i+','+j+')">'+esc(o)+'</button>'}).join('')+
+ (a!=null?'<div class="exp '+(a===q.r?'ok':'bad')+'">'+(a===q.r?'✓ Juste. ':'✗ Bonne réponse : '+esc(q.o[q.r])+' — ')+esc(q.e)+'</div>':'')+'</div>'}).join('');
+ const good=qs.filter((q,i)=>s.qcm[i]===q.r).length,answered=Object.keys(s.qcm).length;
+ h+='<label class="f mt"><b>Phrase-bilan (ciblée sur votre rôle)</b><br>'+esc(BILAN[r.id])+'<textarea id="t4b" rows="2" placeholder="En une phrase…">'+esc(s.bilan)+'</textarea></label>'+
+ '<div class="foot"><button class="b" onclick="valT4()">Valider le quiz & le bilan → Temps 5</button>'+(answered?'<span class="tag '+(good===qs.length?'ok':good>=Math.ceil(qs.length/2)?'warn':'bad')+'">Score : '+good+' / '+qs.length+'</span>':'')+'</div></div>';
+ return h}
+function ans(i,j){const s=st(),r=role();s.qcm[i]=j;const q=QCM[r.id][i];save();
+ if(j===q.r)flash('Bonne réponse ! '+q.e,'ok');else flash('Pas tout à fait : lisez l’explication affichée sous la question.','warn');render()}
+function valT4(){const s=st(),r=role(),qs=QCM[r.id];
+ if(Object.keys(s.qcm).length<qs.length)return flash('Répondez à toutes les questions du quiz.','bad');
+ const b=$('#t4b').value.trim();if(b.length<10)return flash('Écrivez votre phrase-bilan (au moins une phrase).','bad');
+ s.bilan=b;s.t=Math.max(s.t,5);temps=5;
+ const e=eleveKey();S.resultats[e]=S.resultats[e]||{missions:{},fiches:[]};S.resultats[e].qcmGood=qs.filter((q,i)=>s.qcm[i]===q.r).length;S.resultats[e].qcmTotal=qs.length;S.resultats[e].role=r.id;
+ save();flash('Quiz et bilan enregistrés. Construisez votre restitution (Temps 5).','ok');render()}
+
+/* Temps 5 : restitution, export & envoi prof */
+function syntheseHTML(){const s=st(),r=role(),e=eleveKey(),pp=prepo(e);const qs=r?QCM[r.id]:[];
+ const good=qs.filter((q,i)=>s.qcm[i]===q.r).length;
+ return '<div class="mn"><b>Identité</b>'+esc(e)+(S.anonyme?' <span class="tag">Anonymat E2</span>':'')+'<br><b>Rôle</b> : '+esc(r?r.lib:'—')+'<br><b>Professeur destinataire</b> : '+esc(S.profEmail)+'</div>'+
+ '<div class="mn"><b>Missions validées</b><ul class="sub">'+(r?r.missions.map(m=>'<li>'+esc(MISSIONS[m].titre)+' '+(missionDone(m)?'✓':'✗')+' — <span class="codes">'+MISSIONS[m].comps.map(chip).join('')+'</span></li>').join(''):'<li>Aucune</li>')+'</ul></div>'+
+ '<div class="mn"><b>Score au quiz</b> : '+good+' / '+qs.length+'<br><b>Phrase-bilan</b> : '+esc(s.bilan||'—')+'</div>'+
+ '<div class="mn"><b>Pré-positionnement indicatif (barème 0–3, modifiable par le professeur)</b><div class="tbl"><table><tr><th>Compétence</th><th>Niveau conseillé</th></tr>'+(r?r.comps.map(c=>'<tr><td>'+chip(c)+' '+esc(COMPS[c].lib)+'</td><td>'+badge(pp[c])+'</td></tr>').join(''):'')+'</table></div>'+legendBareme()+'</div>'+
+ '<div class="mn"><b>Fiches ressources consultées</b> : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?esc(f.t):id}).join(' · '):'aucune')+'</div>'}
+function vT5(){const s=st(),r=role();if(!r)return '<div class="card"><p class="empty">Choisissez un rôle au Temps 2.</p></div>';
+ let h='<div class="card">'+ch('Temps 5 · Restitution, export & envoi au professeur','Votre synthèse est générée automatiquement. Complétez votre trace écrite personnelle, puis exportez votre dossier ou envoyez vos résultats.')+
+ syntheseHTML()+
+ '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(s.trace)+'</textarea></label>'+
+ '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button>'+(s.traceOk?'<span class="tag ok">Trace enregistrée — scénario terminé</span>':'')+'</div></div>'+
+ (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément des infographies de synthèse du manuel : les étapes de la réception et l’organisation de la réception (plannings) — aussi consultables dans les fiches 📚, catégorie « Synthèses de manuel ».')+
+ '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer mes résultats au professeur</button><button class="b alt" onclick="exportDoc()">⬇ Exporter mon dossier (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
+ return h}
+function valT5(){const s=st();const v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
+ s.trace=v;s.traceOk=true;s.t=5;save();flash('Trace écrite enregistrée. Vous pouvez maintenant exporter ou envoyer vos résultats.','ok');render()}
+function restartScen(){const s=st();if(s.restart2){S.scen=seed();temps=1;save();F=null;render();return}
+ s.restart2=true;flash('Cliquez encore pour confirmer la remise à zéro du scénario.','warn');render()}
+function syntheseTexte(){const s=st(),r=role(),e=eleveKey(),pp=prepo(e),qs=r?QCM[r.id]:[];
+ const good=qs.filter((q,i)=>s.qcm[i]===q.r).length;const L=[];
+ L.push('WMS PÉDAGOGIQUE — SCÉNARIO 1 : VAL DE LOIRE E-LOGISTIQUE (RÉCEPTION & INVENTAIRE)');
+ L.push('Élève : '+e+(S.anonyme?' (anonymat E2)':''));
+ L.push('Rôle : '+(r?r.lib:'—'));
+ L.push('Date : '+new Date().toLocaleString('fr-FR'));
+ L.push('');
+ L.push('MISSIONS :');
+ (r?r.missions:[]).forEach(m=>L.push(' - '+MISSIONS[m].titre+' : '+(missionDone(m)?'validée':'non validée')+' ('+MISSIONS[m].comps.join(', ')+')'));
+ L.push('');
+ L.push('QUIZ : '+good+' / '+qs.length);
+ L.push('Phrase-bilan : '+(s.bilan||'—'));
+ L.push('');
+ L.push('PRÉ-POSITIONNEMENT INDICATIF (barème 0–3) :');
+ (r?r.comps:[]).forEach(c=>L.push(' - '+c+' '+COMPS[c].lib+' : '+(pp[c]!=null?(pp[c]+' = '+BAREME[pp[c]].nom):'non positionné')));
+ L.push('');
+ L.push('FICHES CONSULTÉES : '+(s.fiches.length?s.fiches.map(id=>{const f=FICHES.find(x=>x.id===id);return f?f.t:id}).join(' ; '):'aucune'));
+ L.push('');
+ L.push('TRACE ÉCRITE :');L.push(s.trace||'—');
+ return L.join('\n')}
+function sendProf(){const s=st();if(!s.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(S.profEmail))return flash('E-mail du professeur manquant ou invalide : retournez au Temps 1.','bad');
+ const sujet='WMS Scénario 1 — Résultats de '+eleveKey();
+ const body=syntheseTexte();
+ const res=S.resultats[eleveKey()]||{};
+ S.envois.push({date:new Date().toISOString(),eleve:eleveKey(),role:role()?role().lib:'',score:(res.qcmGood||0)+'/'+(res.qcmTotal||0),synthese:body});
+ save();
+ window.location.href='mailto:'+S.profEmail+'?subject='+encodeURIComponent(sujet)+'&body='+encodeURIComponent(body);
+ flash('Votre messagerie s’ouvre avec la synthèse pré-remplie. Une copie est archivée dans le tableau de bord (résultats reçus).','ok');render()}
+function exportDoc(){const s=st();if(!s.traceOk)return flash('Enregistrez d’abord votre trace écrite.','bad');
+ const html='<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>Dossier élève — WMS Scénario 1</title></head><body style="font-family:Arial,sans-serif;font-size:14px">'+
+ '<h1>WMS Pédagogique — Scénario 1 : Val de Loire E-Logistique</h1>'+syntheseHTML()+
+ '<h3>Trace écrite personnelle</h3><p>'+esc(s.trace).replace(/\n/g,'<br>')+'</p>'+
+ '<h3>Réponses au quiz</h3>'+(role()?QCM[role().id].map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>Réponse : '+esc(q.o[st().qcm[i]]||'—')+' '+(st().qcm[i]===q.r?'✓':'✗ (bonne réponse : '+esc(q.o[q.r])+')')+'</p>').join(''):'')+
+ '<h2 style="color:#1a56c4">Compléments — Synthèses du manuel</h2>'+
+ '<p>Documents joints à votre dossier : les infographies de synthèse du manuel (Dossiers 4 « Réceptionner les produits », 5 « Organiser la réception » et 7 « Prévoir les moyens matériels »), à conserver dans votre classeur. D’autres synthèses de manuel pourront s’y ajouter.</p>'+
+ SYNTHESES_MANUEL.map(s=>s.fn()).join('')+
+ '</body></html>';
+ const blob=new Blob(['﻿',html],{type:'application/msword'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='dossier-wms-scenario1-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.doc';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);flash('Dossier .doc exporté (ouvrable dans Word ou LibreOffice).','ok')}
+
+/* ---------- Dossier documentaire E2 ---------- */
+function vDossier(){return topbar()+fl()+'<div class="card">'+ch('Dossier documentaire — Modèle E2 (Doc 1 à 8)','Annexes du scénario 1. Consigne d’anonymat : les documents rendus sont signés « Assistant(e) logistique » si vous avez coché l’anonymat au Temps 1.')+
+'<p class="sub">Statut de rendu : une annexe est « rendue » quand la mission associée est validée.</p>'+
+DOCS_E2.map(d=>{const done=d.mission?missionDone(d.mission):true;
+ return '<div class="mn"><b>'+d.code+' — '+esc(d.t)+'</b> '+(d.mission?'<span class="tag '+(done?'ok':'warn')+'">'+(done?'Rendu ✓':'Annexe interactive à rendre ('+d.mission+')')+'</span>':'<span class="tag">Document de contexte</span>')+'<div class="mt">'+d.html+'</div></div>'}).join('')+
+'</div>'}
+
+/* ---------- Tableau de bord enseignant ---------- */
+let evalEl='';
+function vDash(){const eleves=allEleves();
+return topbar()+fl()+'<div class="card">'+ch('Tableau de bord enseignant','Classes, grille de positionnement au barème officiel 0–3, résultats reçus et sauvegardes.')+
+'<div class="kpis">'+kpi('Élèves suivis',eleves.length)+kpi('Missions validées',Object.keys(S.resultats).reduce((a,k)=>a+Object.keys(S.resultats[k].missions||{}).length,0))+kpi('Résultats reçus',S.envois.length)+kpi('Compétences positionnées',Object.keys(S.evals).length)+'</div>'+
+vClasses()+vGrid()+vEnvois()+vBackup()+'</div>'}
+function kpi(l,v){return '<div class="kpi"><span>'+l+'</span><b>'+v+'</b></div>'}
+function allEleves(){return[...new Set(S.classes.flatMap(c=>c.eleves).concat(Object.keys(S.resultats)).concat(S.eleve||S.anonyme?[eleveKey()]:[]))]}
+function vClasses(){return '<div class="card">'+ch('Mes classes','Créez vos classes et ajoutez vos élèves.')+
+(S.classes.map((c,ci)=>'<div class="role"><div class="row"><b>'+esc(c.n)+'</b><button class="b alt sm" onclick="delClasse('+ci+')">Supprimer</button></div>'+
+'<div class="tbl"><table><tr><th>Élève</th><th>Progression scénario 1</th><th>Positionnement</th></tr>'+
+(c.eleves.length?c.eleves.map(e=>'<tr><td>'+esc(e)+'</td><td>'+progTxt(e)+'</td><td>'+posTxt(e)+'</td></tr>').join(''):'<tr><td colspan="3" class="empty">Aucun élève.</td></tr>')+
+'</table></div><div class="row mt"><label class="f">Ajouter un élève<input id="ne'+ci+'" placeholder="Prénom Nom" onkeydown="if(event.key===\'Enter\')addEleve('+ci+')"></label><button class="b alt sm" onclick="addEleve('+ci+')">Ajouter</button></div></div>').join('')||'<p class="empty">Aucune classe pour l’instant.</p>')+
+'<div class="row"><label class="f">Nom de la nouvelle classe<input id="ncn" placeholder="Ex. : Terminale ML 2026-2027"></label><button class="b" onclick="newClasse()">Créer la classe</button></div></div>'}
+function progTxt(e){const r=S.resultats[e];if(!r)return '<span class="tag">Non démarré</span>';
+ const done=Object.keys(r.missions||{}).length;return '<span class="tag warn">'+done+' mission(s) validée(s)</span> '+(r.qcmTotal?'<span class="tag acc">Quiz '+r.qcmGood+'/'+r.qcmTotal+'</span>':'')}
+function posTxt(e){const evs=Object.keys(S.evals).filter(k=>k.indexOf(e+'|')===0);if(!evs.length)return '<span class="tag">Non évalué</span>';
+ return evs.map(k=>{const c=k.split('|')[1];return badge(S.evals[k])+' <span class="code">'+c+'</span>'}).join(' ')}
+function newClasse(){const n=$('#ncn').value.trim();if(!n)return flash('Donnez un nom à la classe.','bad');S.classes.push({id:'c'+Date.now(),n:n,eleves:[]});save();F=null;render()}
+function delClasse(i){S.classes.splice(i,1);save();render()}
+function addEleve(ci){const v=$('#ne'+ci).value.trim();if(v&&!S.classes[ci].eleves.includes(v))S.classes[ci].eleves.push(v);save();F=null;render()}
+
+/* Grille de positionnement barème 0–3 (V6 §3) */
+function vGrid(){const eleves=allEleves(),codes=Object.keys(COMPS);
+return '<div class="card">'+ch('Grille de positionnement — barème officiel 0 à 3','Cliquez sur une case pour cycle : non positionné → 0 Novice ⚫ → 1 Fonctionnel 🔴 → 2 Maîtrise 🟡 → 3 Expertise 🟢. Les descripteurs officiels sont en infobulle. Un pré-positionnement est conseillé à partir des scores de l’élève.')+
+legendBareme()+
+(eleves.length?'<label class="f mt">Élève<select onchange="evalEl=this.value;render()"><option value="">— choisir —</option>'+eleves.map(e=>'<option'+(evalEl===e?' selected':'')+'>'+esc(e)+'</option>').join('')+'</select></label>':'<p class="empty">Créez d’abord une classe et des élèves.</p>')+
+(evalEl?'<div class="foot"><button class="b alt sm" onclick="applyPrepo()">⚡ Appliquer le pré-positionnement conseillé (scores de l’élève)</button></div>'+
+'<div class="tbl"><table><tr><th>Compétence</th><th>Savoir agir attendu</th><th class="center">Positionnement</th></tr>'+
+codes.map(c=>{const v=S.evals[evalEl+'|'+c];return '<tr><td>'+chip(c)+' <b>'+esc(COMPS[c].lib)+'</b></td><td class="sub">'+esc(COMPS[c].sav)+'</td><td class="center"><button class="cellc" style="'+(v!=null?'background:'+BAREME[v].couleur+';color:'+(v===2?'#1a1500':'#fff')+';width:44px;height:44px':'')+'" title="'+esc(v!=null?BAREME[v].desc:'Cliquer pour positionner')+'" onclick="cycEval(\''+esc(evalEl)+'\',\''+c+'\')">'+(v!=null?v:'·')+'</button></td></tr>'}).join('')+'</table></div>'+
+'<p class="sub mt">Pré-positionnement conseillé pour '+esc(evalEl)+' : '+(function(){const pp=prepo(evalEl);const ks=Object.keys(pp);return ks.length?ks.map(c=>chip(c)+' '+badge(pp[c])).join(' '):'<span class="tag">Pas encore de données (missions/quiz)</span>'})()+'</p>':'')+
+(eleves.length?'<div class="foot"><button class="b alt" onclick="window.print()">Imprimer la grille</button></div>':'')+'</div>'}
+function cycEval(e,c){const k=e+'|'+c;const cur=S.evals[k];if(cur==null)S.evals[k]=0;else if(cur<3)S.evals[k]=cur+1;else delete S.evals[k];save();render()}
+function applyPrepo(){if(!evalEl)return;const pp=prepo(evalEl);Object.keys(pp).forEach(c=>{S.evals[evalEl+'|'+c]=pp[c]});save();flash('Pré-positionnement appliqué (modifiable case par case).','ok');render()}
+
+/* Résultats reçus */
+function vEnvois(){return '<div class="card">'+ch('Résultats reçus des élèves','Copies des envois « Envoyer mes résultats au professeur » effectués depuis les postes (stockage local de ce navigateur).')+
+(S.envois.length?S.envois.map(v=>'<div class="mn"><b>'+esc(v.eleve)+'</b> — '+esc(v.role)+' · quiz '+esc(v.score)+' · <span class="sub">'+new Date(v.date).toLocaleString('fr-FR')+'</span><div class="pre">'+esc(v.synthese)+'</div></div>').join(''):'<p class="empty">Aucun envoi pour l’instant.</p>')+'</div>'}
+
+/* Sauvegarde */
+function vBackup(){return '<div class="card">'+ch('Sauvegarde et restauration','Les données restent dans ce navigateur. Exportez un fichier .json en fin de séance.')+
+'<div class="row"><button class="b" onclick="bkDl()">Télécharger la sauvegarde</button><label class="f">Restaurer<input type="file" accept=".json" onchange="bkLoad(this)"></label></div></div>'}
+function bkDl(){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'wms-pedago-v6-s1',version:1,date:new Date().toISOString(),data:S})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='wms-scenario1-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);flash('Sauvegarde téléchargée.','ok')}
+function bkLoad(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(String(r.result));const d=o.data||o;if(!d.scen)throw 0;S=d;save();flash('Sauvegarde restaurée.','ok');render()}catch(e){flash('Fichier de sauvegarde invalide.','bad')}};r.readAsText(f)}
+
+/* ---------- Rendu ---------- */
+function render(){vNav();
+ const map={home:vHome,aide:vAide,scen:vScen,dossier:vDossier,dash:vDash};
+ $('#m').innerHTML=(map[page]||vHome)()}
+load();render();
+</script>
+</body>
+</html>
