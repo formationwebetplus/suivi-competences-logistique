@@ -341,6 +341,78 @@ const BILAN={
  cariste:'En une phrase, quels réflexes de sécurité et de rigueur appliquez-vous du transfert jusqu’à l’inventaire ?'
 };
 
+/* ---------- Infographie de synthèse du manuel (Dossier 4 · Réceptionner les produits)
+   Source : fiches Ressources 1 à 3 du manuel (C1.4.1) — premiers contrôles,
+   déchargement, contrôles primaires/secondaires, réserves, suite du flux.
+   Mise en page en styles en ligne + tableaux : lisible dans le navigateur
+   ET dans l'export .doc (Word/LibreOffice). Extensible : dupliquer le bloc
+   pour ajouter d'autres synthèses de manuel. ---------- */
+function infographieReception(){
+ const H=[];
+ const BLEU='#1a56c4',JAUNE='#EAB308',VERT='#16A34A',ROUGE='#DC2626',GRIS='#566070',FOND='#f5f7fa',BORD='#e4e7ec';
+ const step=(n,couleur,titre,corps)=>'<table width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0;border-collapse:separate"><tr>'+
+  '<td width="46" valign="top" align="center" style="background:'+couleur+';color:#ffffff;font-size:22px;font-weight:bold;border-radius:10px;padding:8px 4px">'+n+'</td>'+
+  '<td style="padding:2px 0 2px 10px"><div style="font-size:15px;font-weight:bold;color:'+couleur+';margin-bottom:3px">'+titre+'</div>'+
+  '<div style="font-size:12.5px;line-height:1.45;color:#11151b">'+corps+'</div></td></tr></table>';
+ const puce=t=>'<div style="margin:2px 0">• '+t+'</div>';
+ H.push('<div style="font-family:Arial,Helvetica,sans-serif;border:1px solid '+BORD+';border-radius:12px;padding:12px;background:#ffffff">');
+ H.push('<div style="background:'+BLEU+';color:#ffffff;border-radius:9px;padding:10px 14px;margin-bottom:8px">'+
+  '<div style="font-size:18px;font-weight:bold">LES ÉTAPES DE LA RÉCEPTION</div>'+
+  '<div style="font-size:12px;opacity:.92">Infographie de synthèse — Manuel Bac Pro Métiers de la logistique, Dossier 4 « Réceptionner les produits » (fiches Ressources 1 à 3, compétence C1.4.1)</div></div>');
+ /* Étape 1 */
+ H.push(step(1,BLEU,'AVANT LE DÉCHARGEMENT — Les premiers contrôles à l’arrivée du véhicule',
+  puce('<b>Identifier les colis</b> grâce aux étiquettes de colisage : vérifier que la marchandise nous est bien destinée (éviter les erreurs de destination).')+
+  puce('<b>Valider l’arrivée du chauffeur</b> grâce au planning : éviter les livraisons non prévues ou les livraisons en double.')+
+  puce('<b>Consulter le WMS</b> (logiciel de gestion d’entrepôt) : il indique les réceptions en attente.')+
+  '<div style="color:'+GRIS+';font-style:italic;margin-top:3px">La réception est le contrôle qui vérifie que la livraison est conforme à la commande (conformité quantitative et qualitative).</div>'));
+ /* Étape 2 */
+ H.push(step(2,BLEU,'LES DOCUMENTS À COLLECTER AUPRÈS DU CHAUFFEUR',
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Document de transport</td><td style="border:1px solid '+BORD+'">Matérialise le contrat de transport entre le transporteur, le fournisseur et le client.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Bordereau de livraison (BL)</td><td style="border:1px solid '+BORD+'">Liste des produits livrés par l’expéditeur (le plus souvent situé sur un colis).</td></tr></table>'+
+  '<div style="margin-top:4px;color:'+GRIS+'">À retenir : si le fournisseur livre lui-même les produits, le BL suffit — le document de transport n’est pas obligatoire.</div>'));
+ /* Étape 3 */
+ H.push(step(3,JAUNE,'LE DÉCHARGEMENT — Qui décharge, dans quel délai ?',
+  puce('Le chauffeur <b>met son camion en état d’être déchargé</b> : débâchage, ouverture des portes…')+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px;margin:4px 0">'+
+  '<tr><td colspan="2" style="background:'+JAUNE+';color:#1a1500;font-weight:bold;border:1px solid '+BORD+'">Qui décharge ? (en l’absence de contrat particulier, la réglementation s’applique)</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Envoi ≤ 3 tonnes</td><td style="border:1px solid '+BORD+'">Le chauffeur effectue le déchargement.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Envoi &gt; 3 tonnes</td><td style="border:1px solid '+BORD+'">Le réceptionnaire décharge les colis reçus.</td></tr></table>'+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin:4px 0">'+
+  '<tr style="background:'+FOND+'"><th style="border:1px solid '+BORD+';text-align:left" colspan="2">Délais légaux à tenir (sans contrat particulier)</th><th style="border:1px solid '+BORD+'">RDV</th><th style="border:1px solid '+BORD+'">Plage</th><th style="border:1px solid '+BORD+'">Autres cas</th><th style="border:1px solid '+BORD+'">RDV manqué</th></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';font-weight:bold" rowspan="2">&lt; 3 t</td><td style="border:1px solid '+BORD+'">&lt; 100 kg ET &lt; 20 colis</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">15 min</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">—</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+'">&gt; 100 kg OU &gt; 20 colis</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">30 min</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">—</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';font-weight:bold" rowspan="2">&gt; 3 t</td><td style="border:1px solid '+BORD+'">&gt; 3 t et &lt; 10 t ET &lt; 30 m³</td><td style="border:1px solid '+BORD+'">1 h 00</td><td style="border:1px solid '+BORD+'">1 h 30</td><td style="border:1px solid '+BORD+'">2 h 00</td><td style="border:1px solid '+BORD+'">2 h 15</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+'">&gt; 10 t OU &gt; 30 m³</td><td style="border:1px solid '+BORD+'">—</td><td style="border:1px solid '+BORD+'">2 h 00</td><td style="border:1px solid '+BORD+'">3 h 00</td><td style="border:1px solid '+BORD+'">3 h 15</td></tr></table>'));
+ /* Étape 4 */
+ H.push(step(4,ROUGE,'LES CONTRÔLES PRIMAIRES — Pendant le déchargement',
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12.5px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold;width:38%">Nombre de colis</td><td style="border:1px solid '+BORD+'">Vérifier la concordance entre la quantité annoncée (document de transport et/ou BL) et la quantité réellement livrée : repérer les colis manquants.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">État apparent des colis</td><td style="border:1px solid '+BORD+'">Contrôle d’aspect pour déceler les avaries : colis abîmés, mouillés…</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:'+FOND+';font-weight:bold">Température du véhicule</td><td style="border:1px solid '+BORD+'">Pour les produits à température dirigée : respect de la chaîne du froid.</td></tr></table>'+
+  '<div style="background:#fff6d6;border:1px solid #f0d98c;border-radius:8px;padding:7px 9px;margin-top:5px;font-size:12.5px">'+
+  '<b>➜ Ces contrôles permettent d’émettre des RÉSERVES sur le document de transport</b> (elles engagent la responsabilité du transporteur).<br>'+
+  '• Réserves <b>écrites, précises, signées et datées</b>, avec mentions complémentaires : nombre de colis, nature des marchandises, avaries ou détériorations.<br>'+
+  '• Transmission au transporteur <b>dans les 3 jours</b> qui suivent la réception.<br>'+
+  '• ⚖️ <b>Article L. 133-3 du Code de commerce</b> : la demande de réparation contre le voiturier (avarie ou perte partielle) se fait dans les 3 jours, non compris les jours fériés, à compter de la réception, par lettre recommandée. La jurisprudence admet que des réserves précises portées sur le document de transport dispensent de cette confirmation.</div>'));
+ /* Étape 5 */
+ H.push(step(5,ROUGE,'LES CONTRÔLES SECONDAIRES — Après le départ du chauffeur',
+  puce('<b>Références</b> des articles : les comparer à la commande et à la livraison.')+
+  puce('<b>Quantités</b> de produits livrés.')+
+  puce('<b>Conformité</b> des produits : vérification par échantillonnage de quelques produits.')+
+  puce('<b>Dates</b> : dates de durabilité minimale (DDM) ou dates limites de consommation (DLC).')+
+  puce('Outils : <b>PDA</b>, bordereau de livraison et fiche de contrôle (« bulletin d’arrivée » ou « fiche de conformité » selon les entreprises).')+
+  '<div style="color:'+ROUGE+';font-weight:bold;margin-top:3px">Les marchandises non conformes sont, dans la plupart des cas, refusées.</div>'));
+ /* Étape 6 */
+ H.push(step(6,VERT,'VALIDATION INFORMATIQUE ET SUITE DU FLUX',
+  puce('Renseigner dans le <b>WMS</b> : les quantités livrées et acceptées après contrôles, et les anomalies constatées (erreurs de référence, produits manquants, DDM non respectée…).')+
+  puce('Une fois les contrôles terminés et la réception validée, <b>déclencher l’opération suivante du flux</b>.'))+
+  '<div style="background:#dcfae5;color:#04250e;border-radius:9px;padding:8px 12px;margin-top:6px;font-size:13px;font-weight:bold;text-align:center">→ MISE EN STOCK PHYSIQUE &nbsp;•&nbsp; et/ou &nbsp;•&nbsp; DÉPOSE DES ARTICLES EN ZONE CROSS-DOCKING</div>');
+ H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir des fiches Ressources du manuel (Dossier 4 · Réceptionner les produits) : Ressource 1 « Les premiers contrôles à l’arrivée du véhicule », Ressource 2 « Les opérations de déchargement », Ressource 3 « Les contrôles ».</div>');
+ H.push('</div>');
+ return H.join('');
+}
+
 /* ---------- Fiches ressources (tiroir latéral / modale mobile) ---------- */
 const FICHES=[
  {id:'f1',t:'Mémo métier — La réception en 6 étapes',cat:'Mémo métier',comps:['C1.3.1','C1.4.1'],html:'<ol><li>Planifier : quais, créneaux, moyens (C1.3.1).</li><li>Accueillir le conducteur en sécurité et collecter BL + CMR (C1.3.3).</li><li>Décharger en sécurité avec l’engin adapté (C4.1.1).</li><li>Contrôler : quantitatif (comptage) et qualitatif (avaries, T°C, DLC, lots) (C1.4.1).</li><li>Émettre des réserves et ouvrir un litige si anomalie (C1.4.2).</li><li>Ranger en respectant adressage et rotation FIFO, puis saisir dans le WMS (C1.5.1, C1.6.1).</li></ol>'},
@@ -350,7 +422,8 @@ const FICHES=[
  {id:'f5',t:'FDS — Lecture rapide d’une fiche de données de sécurité',cat:'Modèles de documents',comps:['C1.4.1'],html:'<p>Une FDS comporte 16 rubriques. À la réception, regardez surtout : rubrique 2 (identification des dangers, pictogrammes), rubrique 7 (stockage et manutention), rubrique 8 (EPI recommandés) et rubrique 10 (incompatibilités). Les phrases H (danger) et P (conseils de prudence) guident le stockage et les EPI.</p>'},
  {id:'f6',t:'Aide au calcul — Écarts d’inventaire',cat:'Aides au calcul',comps:['C1.6.2'],html:'<p><b>Écart = quantité comptée (réel) − stock informatique (théorique).</b></p><p>Exemple : compté 30, théorique 32 → écart = 30 − 32 = <b>−2</b> (manquant). On saisit toujours le réel, on calcule l’écart, puis on recherche la cause (casse, erreur de prélèvement, vol) et on la consigne.</p>'},
  {id:'f7',t:'Aide au calcul — Indemnité de litige',cat:'Aides au calcul',comps:['C1.4.2'],html:'<p><b>Indemnité = (colis manquants × valeur unitaire) + (colis avariés × 50 % de la valeur unitaire).</b></p><p>Exemple du scénario : pâtes fraîches à 25 €/colis, 3 colis manquants, 2 avariés → 3 × 25 + 2 × 12,50 = 75 + 25 = <b>100 €</b>.</p>'},
- {id:'f8',t:'Flashcards — Sigles de la logistique',cat:'Flashcards',comps:[],html:'<table class="kv"><tr><th>Sigle</th><th>Signification</th></tr><tr><td>WMS</td><td>Warehouse Management System — gestion d’entrepôt.</td></tr><tr><td>TMS</td><td>Transport Management System — gestion du transport.</td></tr><tr><td>ERP</td><td>Enterprise Resource Planning — progiciel de gestion intégré.</td></tr><tr><td>FIFO / LIFO</td><td>First / Last In, First Out — rotation des stocks.</td></tr><tr><td>DLC</td><td>Date limite de consommation.</td></tr><tr><td>BL / CMR</td><td>Bon de livraison / lettre de voiture (contrat de transport).</td></tr><tr><td>CACES R489</td><td>Certificat d’aptitude à la conduite des chariots élévateurs.</td></tr><tr><td>EPI</td><td>Équipement de protection individuelle.</td></tr><tr><td>ADR</td><td>Accord pour le transport des marchandises dangereuses.</td></tr></table>'}
+ {id:'f8',t:'Flashcards — Sigles de la logistique',cat:'Flashcards',comps:[],html:'<table class="kv"><tr><th>Sigle</th><th>Signification</th></tr><tr><td>WMS</td><td>Warehouse Management System — gestion d’entrepôt.</td></tr><tr><td>TMS</td><td>Transport Management System — gestion du transport.</td></tr><tr><td>ERP</td><td>Enterprise Resource Planning — progiciel de gestion intégré.</td></tr><tr><td>FIFO / LIFO</td><td>First / Last In, First Out — rotation des stocks.</td></tr><tr><td>DLC</td><td>Date limite de consommation.</td></tr><tr><td>BL / CMR</td><td>Bon de livraison / lettre de voiture (contrat de transport).</td></tr><tr><td>CACES R489</td><td>Certificat d’aptitude à la conduite des chariots élévateurs.</td></tr><tr><td>EPI</td><td>Équipement de protection individuelle.</td></tr><tr><td>ADR</td><td>Accord pour le transport des marchandises dangereuses.</td></tr></table>'},
+ {id:'f9',t:'Infographie — Les étapes de la réception (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.3','C1.4.1','C1.4.2','C1.6.1'],html:infographieReception()}
 ];
 
 /* ---------- Dossier documentaire E2 (Doc 1 à 8) ---------- */
@@ -711,7 +784,7 @@ function vT5(){const s=st(),r=role();if(!r)return '<div class="card"><p class="e
  syntheseHTML()+
  '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(s.trace)+'</textarea></label>'+
  '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button>'+(s.traceOk?'<span class="tag ok">Trace enregistrée — scénario terminé</span>':'')+'</div></div>'+
- (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc.')+
+ (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément une infographie de synthèse du manuel : les étapes de la réception (aussi consultable dans les fiches 📚, catégorie « Synthèses de manuel »).')+
  '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer mes résultats au professeur</button><button class="b alt" onclick="exportDoc()">⬇ Exporter mon dossier (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
  return h}
 function valT5(){const s=st();const v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
@@ -752,6 +825,9 @@ function exportDoc(){const s=st();if(!s.traceOk)return flash('Enregistrez d’ab
  '<h1>WMS Pédagogique — Scénario 1 : Val de Loire E-Logistique</h1>'+syntheseHTML()+
  '<h3>Trace écrite personnelle</h3><p>'+esc(s.trace).replace(/\n/g,'<br>')+'</p>'+
  '<h3>Réponses au quiz</h3>'+(role()?QCM[role().id].map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>Réponse : '+esc(q.o[st().qcm[i]]||'—')+' '+(st().qcm[i]===q.r?'✓':'✗ (bonne réponse : '+esc(q.o[q.r])+')')+'</p>').join(''):'')+
+ '<h2 style="color:#1a56c4">Compléments — Synthèses du manuel</h2>'+
+ '<p>Document joint à votre dossier : l’infographie de synthèse des étapes de la réception (manuel, Dossier 4 « Réceptionner les produits »), à conserver dans votre classeur. D’autres synthèses de manuel pourront s’y ajouter.</p>'+
+ infographieReception()+
  '</body></html>';
  const blob=new Blob(['﻿',html],{type:'application/msword'});const a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='dossier-wms-scenario1-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.doc';a.click();
