@@ -413,6 +413,56 @@ function infographieReception(){
  return H.join('');
 }
 
+/* ---------- Infographie de synthèse du manuel (Dossier 5 · Organiser la réception)
+   Source : fiche Ressource 1 « Les types de plannings » (compétences C1.3.1 / C1.3.2) :
+   planning d'utilisation des quais, décomposition du temps de réception,
+   taux d'occupation, planning de travail, taux d'engagement. ---------- */
+function infographieOrganisation(){
+ const H=[];
+ const BLEU='#1a56c4',JAUNE='#EAB308',VERT='#16A34A',VIOLET='#7c3aed',GRIS='#566070',FOND='#f5f7fa',BORD='#e4e7ec';
+ const bloc=(couleur,titre,corps)=>'<div style="border:1px solid '+BORD+';border-left:5px solid '+couleur+';border-radius:9px;padding:8px 11px;margin:7px 0;background:'+FOND+'">'+
+  '<div style="font-size:14.5px;font-weight:bold;color:'+couleur+';margin-bottom:4px">'+titre+'</div>'+
+  '<div style="font-size:12.5px;line-height:1.45;color:#11151b">'+corps+'</div></div>';
+ const puce=t=>'<div style="margin:2px 0">• '+t+'</div>';
+ const formule=(titre,corps)=>'<div style="background:#fff6d6;border:1px solid #f0d98c;border-radius:8px;padding:7px 10px;margin:5px 0;font-size:12.5px">'+
+  '<b>'+titre+'</b><br>'+corps+'</div>';
+ H.push('<div style="font-family:Arial,Helvetica,sans-serif;border:1px solid '+BORD+';border-radius:12px;padding:12px;background:#ffffff">');
+ H.push('<div style="background:'+VIOLET+';color:#ffffff;border-radius:9px;padding:10px 14px;margin-bottom:8px">'+
+  '<div style="font-size:18px;font-weight:bold">ORGANISER LA RÉCEPTION — LES PLANNINGS</div>'+
+  '<div style="font-size:12px;opacity:.92">Infographie de synthèse — Manuel Bac Pro Métiers de la logistique, Dossier 5 « Organiser la réception » (Ressource 1 · Les types de plannings) — compétences C1.3.1 et C1.3.2</div></div>');
+ H.push(bloc(BLEU,'📐 Un planning, c’est quoi ?',
+  'Une <b>représentation schématique</b> qui permet d’organiser la réalisation de tâches en tenant compte des contraintes liées à l’organisation en place. En réception, on utilise <b>deux plannings complémentaires</b> : le planning d’utilisation des quais, puis le planning de travail.'));
+ H.push(bloc(BLEU,'1️⃣ Le planning d’utilisation des quais',
+  'Il permet d’<b>organiser les flux entrants et sortants</b> en fixant, pour chaque opération de réception, <b>un horaire de rendez-vous</b> et <b>une estimation de la durée totale</b> de l’opération. Le temps passé en réception se décompose en <b>4 temps</b> :'+
+  '<table width="100%" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-size:12px;margin-top:4px">'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold;width:25%">Temps de préparation</td><td style="border:1px solid '+BORD+';background:#ffffff">Préparation du quai et des matériels nécessaires à la réception.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps fixe</td><td style="border:1px solid '+BORD+';background:#ffffff">Mise à quai et ouverture du véhicule, contrôle des documents.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps variable</td><td style="border:1px solid '+BORD+';background:#ffffff">Sortie des colis du camion : durée proportionnelle à la quantité reçue.</td></tr>'+
+  '<tr><td style="border:1px solid '+BORD+';background:#ffffff;font-weight:bold">Temps de marge</td><td style="border:1px solid '+BORD+';background:#ffffff">Absorbe les aléas pour ne pas retarder les opérations planifiées : retard du chauffeur, casse au cours du déchargement…</td></tr></table>'));
+ H.push(bloc(JAUNE,'2️⃣ En déduire les moyens : salariés et matériels',
+  puce('Pour <b>chaque créneau horaire</b> : le <b>nombre de salariés</b> à prévoir.')+
+  puce('Pour <b>chaque quai</b> : les <b>moyens matériels</b> nécessaires.')+
+  puce('<b>Un créneau = 15 min</b> (une heure est divisée en 4 créneaux).')+
+  puce('Le planning fait <b>repérer les pointes d’activité</b> : on anticipe les renforts (salariés, chariots) sur les créneaux chargés.')+
+  formule('📊 TAUX D’OCCUPATION = (nombre de créneaux occupés par les déchargements × 100) ÷ nombre total de créneaux',
+   'Il mesure l’utilisation des quais. <b>Exemple</b> : 11 créneaux occupés sur 24 → 11 ÷ 24 × 100 ≈ <b>45,8 %</b>.')));
+ H.push(bloc(VIOLET,'3️⃣ Le planning de travail',
+  'Il <b>découle du planning des quais</b> : il consiste à <b>affecter un ou plusieurs collaborateurs</b> aux opérations de réception planifiées. Pour chaque collaborateur, on détermine son <b>taux d’engagement</b>.'+
+  formule('📊 TAUX D’ENGAGEMENT = (durée de travail effectif × 100) ÷ durée totale de présence',
+   'Il permet d’<b>évaluer la répartition du travail entre les collaborateurs</b>. <b>Exemple</b> : 18 h de travail effectif sur 24 h de présence → 18 ÷ 24 × 100 = <b>75 %</b>.')));
+ H.push(bloc(VERT,'🔗 Lien avec le scénario 1 (mission M1)',
+  'Dans l’application, le <b>chef d’équipe réception</b> utilise ces notions pour <b>ordonnancer les 6 livraisons sur les 4 quais</b> (C1.3.1) et pour <b>réorganiser le planning face à l’aléa « retard de camion »</b> (C1.3.2) : décaler un créneau, c’est préserver les temps fixes, variables et la marge des autres réceptions.'));
+ H.push('<div style="font-size:11px;color:'+GRIS+';margin-top:8px;border-top:1px solid '+BORD+';padding-top:5px">Synthèse réalisée à partir de la fiche Ressource 1 « Les types de plannings » du manuel (Dossier 5 · Organiser la réception). Les exemples chiffrés illustrent les formules du manuel.</div>');
+ H.push('</div>');
+ return H.join('');
+}
+
+/* Synthèses de manuel jointes à l'export .doc de l'élève (extensible) */
+const SYNTHESES_MANUEL=[
+ {id:'reception',fn:infographieReception},
+ {id:'organisation',fn:infographieOrganisation}
+];
+
 /* ---------- Fiches ressources (tiroir latéral / modale mobile) ---------- */
 const FICHES=[
  {id:'f1',t:'Mémo métier — La réception en 6 étapes',cat:'Mémo métier',comps:['C1.3.1','C1.4.1'],html:'<ol><li>Planifier : quais, créneaux, moyens (C1.3.1).</li><li>Accueillir le conducteur en sécurité et collecter BL + CMR (C1.3.3).</li><li>Décharger en sécurité avec l’engin adapté (C4.1.1).</li><li>Contrôler : quantitatif (comptage) et qualitatif (avaries, T°C, DLC, lots) (C1.4.1).</li><li>Émettre des réserves et ouvrir un litige si anomalie (C1.4.2).</li><li>Ranger en respectant adressage et rotation FIFO, puis saisir dans le WMS (C1.5.1, C1.6.1).</li></ol>'},
@@ -423,7 +473,8 @@ const FICHES=[
  {id:'f6',t:'Aide au calcul — Écarts d’inventaire',cat:'Aides au calcul',comps:['C1.6.2'],html:'<p><b>Écart = quantité comptée (réel) − stock informatique (théorique).</b></p><p>Exemple : compté 30, théorique 32 → écart = 30 − 32 = <b>−2</b> (manquant). On saisit toujours le réel, on calcule l’écart, puis on recherche la cause (casse, erreur de prélèvement, vol) et on la consigne.</p>'},
  {id:'f7',t:'Aide au calcul — Indemnité de litige',cat:'Aides au calcul',comps:['C1.4.2'],html:'<p><b>Indemnité = (colis manquants × valeur unitaire) + (colis avariés × 50 % de la valeur unitaire).</b></p><p>Exemple du scénario : pâtes fraîches à 25 €/colis, 3 colis manquants, 2 avariés → 3 × 25 + 2 × 12,50 = 75 + 25 = <b>100 €</b>.</p>'},
  {id:'f8',t:'Flashcards — Sigles de la logistique',cat:'Flashcards',comps:[],html:'<table class="kv"><tr><th>Sigle</th><th>Signification</th></tr><tr><td>WMS</td><td>Warehouse Management System — gestion d’entrepôt.</td></tr><tr><td>TMS</td><td>Transport Management System — gestion du transport.</td></tr><tr><td>ERP</td><td>Enterprise Resource Planning — progiciel de gestion intégré.</td></tr><tr><td>FIFO / LIFO</td><td>First / Last In, First Out — rotation des stocks.</td></tr><tr><td>DLC</td><td>Date limite de consommation.</td></tr><tr><td>BL / CMR</td><td>Bon de livraison / lettre de voiture (contrat de transport).</td></tr><tr><td>CACES R489</td><td>Certificat d’aptitude à la conduite des chariots élévateurs.</td></tr><tr><td>EPI</td><td>Équipement de protection individuelle.</td></tr><tr><td>ADR</td><td>Accord pour le transport des marchandises dangereuses.</td></tr></table>'},
- {id:'f9',t:'Infographie — Les étapes de la réception (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.3','C1.4.1','C1.4.2','C1.6.1'],html:infographieReception()}
+ {id:'f9',t:'Infographie — Les étapes de la réception (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.3','C1.4.1','C1.4.2','C1.6.1'],html:infographieReception()},
+ {id:'f10',t:'Infographie — Organiser la réception : les plannings (synthèse de manuel)',cat:'Synthèses de manuel',comps:['C1.3.1','C1.3.2'],html:infographieOrganisation()}
 ];
 
 /* ---------- Dossier documentaire E2 (Doc 1 à 8) ---------- */
@@ -784,7 +835,7 @@ function vT5(){const s=st(),r=role();if(!r)return '<div class="card"><p class="e
  syntheseHTML()+
  '<label class="f mt"><b>Ma trace écrite personnelle</b> (ce que je retiens de la réception, mes difficultés, mes progrès)<textarea id="t5trace" rows="4" placeholder="J’ai appris que…">'+esc(s.trace)+'</textarea></label>'+
  '<div class="foot"><button class="b" onclick="valT5()">Enregistrer ma trace écrite ✓</button>'+(s.traceOk?'<span class="tag ok">Trace enregistrée — scénario terminé</span>':'')+'</div></div>'+
- (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément une infographie de synthèse du manuel : les étapes de la réception (aussi consultable dans les fiches 📚, catégorie « Synthèses de manuel »).')+
+ (s.traceOk?'<div class="card">'+ch('Transmission & export','L’envoi ouvre votre messagerie avec la synthèse pré-remplie à l’adresse du professeur saisie au Temps 1. Une copie est conservée dans le tableau de bord (résultats reçus). Sans messagerie configurée, utilisez l’export .doc. L’export .doc inclut en complément des infographies de synthèse du manuel : les étapes de la réception et l’organisation de la réception (plannings) — aussi consultables dans les fiches 📚, catégorie « Synthèses de manuel ».')+
  '<div class="foot"><button class="b" onclick="sendProf()">✉ Envoyer mes résultats au professeur</button><button class="b alt" onclick="exportDoc()">⬇ Exporter mon dossier (.doc)</button><button class="b alt" onclick="window.print()">🖨 Imprimer</button><button class="b alt" onclick="restartScen()">Recommencer le scénario</button></div></div>':'');
  return h}
 function valT5(){const s=st();const v=$('#t5trace').value.trim();if(v.length<20)return flash('Rédigez une trace écrite d’au moins deux phrases.','bad');
@@ -826,8 +877,8 @@ function exportDoc(){const s=st();if(!s.traceOk)return flash('Enregistrez d’ab
  '<h3>Trace écrite personnelle</h3><p>'+esc(s.trace).replace(/\n/g,'<br>')+'</p>'+
  '<h3>Réponses au quiz</h3>'+(role()?QCM[role().id].map((q,i)=>'<p><b>'+esc(q.q)+'</b><br>Réponse : '+esc(q.o[st().qcm[i]]||'—')+' '+(st().qcm[i]===q.r?'✓':'✗ (bonne réponse : '+esc(q.o[q.r])+')')+'</p>').join(''):'')+
  '<h2 style="color:#1a56c4">Compléments — Synthèses du manuel</h2>'+
- '<p>Document joint à votre dossier : l’infographie de synthèse des étapes de la réception (manuel, Dossier 4 « Réceptionner les produits »), à conserver dans votre classeur. D’autres synthèses de manuel pourront s’y ajouter.</p>'+
- infographieReception()+
+ '<p>Documents joints à votre dossier : les infographies de synthèse du manuel (Dossier 4 « Réceptionner les produits » et Dossier 5 « Organiser la réception »), à conserver dans votre classeur. D’autres synthèses de manuel pourront s’y ajouter.</p>'+
+ SYNTHESES_MANUEL.map(s=>s.fn()).join('')+
  '</body></html>';
  const blob=new Blob(['﻿',html],{type:'application/msword'});const a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='dossier-wms-scenario1-'+(S.anonyme?'assistant-logistique':S.eleve.replace(/\s+/g,'-').toLowerCase())+'.doc';a.click();
