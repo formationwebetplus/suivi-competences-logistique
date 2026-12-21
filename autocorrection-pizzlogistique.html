@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Auto-Correction — Pizz'Logistique</title>
+<style>
+  :root {
+    --bleu: #1F4E79;
+    --bleu-clair: #4472C4;
+    --vert: #2E7D32;
+    --rouge: #C00000;
+    --orange: #E66A00;
+    --fond: #F5F5F5;
+    --carte: #FFFFFF;
+    --bordure: #DDDDDD;
+    --texte: #333333;
+    --texte-doux: #666666;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    line-height: 1.6;
+    padding-bottom: 80px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--bleu), var(--bleu-clair));
+    color: white;
+    padding: 20px 16px 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.2em; margin-bottom: 4px; }
+  header p { font-size: 0.8em; opacity: 0.85; }
+
+  /* ===== SCORE BAR ===== */
+  #score-bar {
+    background: white;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 78px;
+    z-index: 99;
+  }
+  #score-bar .label { font-size: 0.85em; color: var(--texte-doux); white-space: nowrap; }
+  #score-value { font-size: 1.5em; font-weight: bold; color: var(--bleu); min-width: 80px; text-align: center; }
+  #score-bar .progress-bg {
+    flex: 1;
+    height: 12px;
+    background: #E0E0E0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  #score-progress {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rouge), var(--orange), var(--vert));
+    border-radius: 6px;
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  /* ===== NAV TABS ===== */
+  nav {
+    display: flex;
+    overflow-x: auto;
+    background: white;
+    border-bottom: 1px solid var(--bordure);
+    position: sticky;
+    top: 130px;
+    z-index: 98;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button {
+    flex: 1;
+    min-width: 90px;
+    padding: 14px 8px;
+    border: none;
+    background: none;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--texte-doux);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  nav button.active {
+    color: var(--bleu);
+    border-bottom-color: var(--bleu);
+    background: #F0F4FA;
+  }
+  nav button .nav-score {
+    display: block;
+    font-size: 0.75em;
+    font-weight: normal;
+    color: var(--texte-doux);
+    margin-top: 2px;
+  }
+
+  /* ===== CONTENT ===== */
+  main { padding: 16px; max-width: 700px; margin: 0 auto; }
+  .part-section { display: none; }
+  .part-section.active { display: block; }
+
+  .part-intro {
+    background: #E8EEF7;
+    border-left: 4px solid var(--bleu);
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 16px;
+    font-size: 0.9em;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--carte);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid var(--bordure);
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-title { font-weight: 700; font-size: 0.95em; color: var(--bleu); flex: 1; }
+  .q-points {
+    background: var(--bleu);
+    color: white;
+    font-size: 0.75em;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .q-consigne {
+    font-size: 0.85em;
+    color: var(--texte-doux);
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .q-data {
+    background: #FFF8E6;
+    border: 1px solid #FFE0A3;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85em;
+    margin-bottom: 12px;
+  }
+  .q-data strong { color: var(--orange); }
+
+  /* ===== REVEAL BUTTON ===== */
+  .reveal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: #F0F4FA;
+    border: 2px dashed var(--bleu-clair);
+    border-radius: 8px;
+    color: var(--bleu);
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  .reveal-btn:active { background: #E0E8F5; transform: scale(0.98); }
+  .reveal-btn.revealed {
+    background: var(--bleu);
+    color: white;
+    border-style: solid;
+    border-color: var(--bleu);
+  }
+
+  /* ===== CORRECTION CONTENT ===== */
+  .correction {
+    display: none;
+    background: #F0F8F0;
+    border: 1px solid #C8E6C9;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    font-size: 0.88em;
+  }
+  .correction.visible { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+  .correction h4 {
+    color: var(--vert);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .correction ul { padding-left: 18px; }
+  .correction li { margin-bottom: 6px; }
+  .correction .formule {
+    background: white;
+    border-left: 3px solid var(--vert);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95em;
+  }
+  .correction table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.85em;
+  }
+  .correction th, .correction td {
+    border: 1px solid #C8E6C9;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .correction th { background: #E8F5E9; font-size: 0.9em; }
+  .badge-pt {
+    display: inline-block;
+    background: var(--vert);
+    color: white;
+    font-size: 0.7em;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 4px;
+    font-weight: bold;
+  }
+
+  /* ===== SELF-ASSESSMENT ===== */
+  .self-assess {
+    border-top: 2px solid var(--bordure);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .self-assess-label {
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--texte-doux);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .assess-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+  .assess-btn {
+    flex: 1;
+    min-width: 70px;
+    padding: 10px 4px;
+    border: 2px solid var(--bordure);
+    border-radius: 8px;
+    background: white;
+    font-size: 0.8em;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    color: var(--texte-doux);
+  }
+  .assess-btn small { display: block; font-weight: normal; font-size: 0.85em; margin-top: 2px; }
+  .assess-btn:active { transform: scale(0.95); }
+  .assess-btn.selected[data-level="0"] { background: #FDECEA; border-color: var(--rouge); color: var(--rouge); }
+  .assess-btn.selected[data-level="1"] { background: #FFF4E5; border-color: var(--orange); color: var(--orange); }
+  .assess-btn.selected[data-level="2"] { background: #E8F5E9; border-color: var(--vert); color: var(--vert); }
+
+  /* ===== CALCULATOR ===== */
+  .calculator {
+    background: #EBF3FB;
+    border: 1px solid #BBDEFB;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .calculator h4 {
+    color: var(--bleu);
+    font-size: 0.85em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .calc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .calc-row label { font-size: 0.85em; flex: 1; min-width: 120px; }
+  .calc-row input {
+    width: 80px;
+    padding: 10px;
+    border: 2px solid var(--bordure);
+    border-radius: 8px;
+    font-size: 1em;
+    text-align: center;
+    font-weight: bold;
+  }
+  .calc-row input:focus { outline: none; border-color: var(--bleu-clair); }
+  .calc-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--bleu-clair);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .calc-btn:active { transform: scale(0.98); background: var(--bleu); }
+  .calc-result {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    text-align: center;
+    font-weight: 600;
+  }
+  .calc-result.visible { display: block; animation: fadeIn 0.3s ease; }
+  .calc-result.correct { background: #E8F5E9; color: var(--vert); border: 1px solid #A5D6A7; }
+  .calc-result.wrong { background: #FDECEA; color: var(--rouge); border: 1px solid #EF9A9A; }
+  .calc-result .detail {
+    display: block;
+    font-weight: normal;
+    font-size: 0.85em;
+    margin-top: 6px;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ===== FEUX TRICOLORES INTERACTIF ===== */
+  .feux-table { width: 100%; border-collapse: collapse; font-size: 0.85em; margin: 8px 0; }
+  .feux-table th { background: var(--bleu); color: white; padding: 8px 6px; font-size: 0.85em; }
+  .feux-table td { border: 1px solid var(--bordure); padding: 8px 6px; text-align: center; }
+  .feux-table td:first-child { text-align: left; font-weight: 600; }
+  .feu-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 3px solid var(--bordure);
+    background: white;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.15s;
+  }
+  .feu-btn.vert.selected { background: #4CAF50; border-color: #2E7D32; }
+  .feu-btn.rouge.selected { background: #F44336; border-color: #C00000; }
+
+  /* ===== FOOTER / RESET ===== */
+  .footer-actions {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    padding: 12px 16px;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+  .footer-actions button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-bilan { background: var(--bleu); color: white; }
+  .btn-reset { background: #F0F0F0; color: var(--texte-doux); flex: 0 0 auto; padding: 12px 16px; }
+
+  /* ===== BILAN MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.visible { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 400px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: fadeIn 0.3s ease;
+  }
+  .modal h2 { color: var(--bleu); margin-bottom: 16px; text-align: center; }
+  .bilan-score {
+    font-size: 3em;
+    font-weight: bold;
+    text-align: center;
+    margin: 16px 0;
+  }
+  .bilan-message { text-align: center; font-size: 1em; margin-bottom: 16px; }
+  .bilan-detail { font-size: 0.85em; }
+  .bilan-detail .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--bordure);
+  }
+  .modal-close {
+    width: 100%;
+    padding: 12px;
+    background: var(--bleu);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+
+  .hint { font-size: 0.8em; color: var(--texte-doux); font-style: italic; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔍 Auto-Correction</h1>
+  <p>C231/232 — Pizz'Logistique • Serious Game</p>
+</header>
+
+<div id="score-bar">
+  <span class="label">Mon score estimé</span>
+  <span id="score-value">0 / 40</span>
+  <div class="progress-bg"><div id="score-progress"></div></div>
+</div>
+
+<nav id="nav">
+  <button data-part="1" class="active" onclick="showPart(1)">📖 Vocabulaire<span class="nav-score" id="nav-score-1">/ 10</span></button>
+  <button data-part="2" onclick="showPart(2)">🧮 Calculs KPIs<span class="nav-score" id="nav-score-2">/ 10</span></button>
+  <button data-part="3" onclick="showPart(3)">📦 Rupture stock<span class="nav-score" id="nav-score-3">/ 10</span></button>
+  <button data-part="4" onclick="showPart(4)">🔧 Qualité & 5S<span class="nav-score" id="nav-score-4">/ 10</span></button>
+</nav>
+
+<main>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 1 -->
+  <!-- ================================================== -->
+  <section id="part-1" class="part-section active">
+    <div class="part-intro">
+      <strong>Partie 1 — Vocabulaire, Concepts de Production & KPI</strong><br>
+      Compare ta réponse avec le corrigé, puis évalue-toi honnêtement sur chaque question.
+    </div>
+
+    <!-- Q1.1a -->
+    <div class="question-card" data-qid="1.1a" data-max="2">
+      <div class="q-header">
+        <span class="q-title">1.1a — L'Amélioration Continue & le cycle PDCA</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Définis l Amélioration Continue et explique l'objectif du cycle PDCA (Roue de Deming).</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">1 pt</span> : Démarche progressive et permanente visant à optimiser les processus, la qualité et la productivité de l'atelier en éliminant les gaspillages et les dysfonctionnements.</li>
+          <li><strong>Cycle PDCA</strong> <span class="badge-pt">1 pt</span> : 4 étapes itératives —<br>
+            <strong>P</strong>lan = Planifier l'action<br>
+            <strong>D</strong>o = Déployer / Tester<br>
+            <strong>C</strong>heck = Contrôler les résultats via des KPI<br>
+            <strong>A</strong>ct = Standardiser et pérenniser</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1" onclick="assess(this)">Partiel<small>1 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="2" onclick="assess(this)">Acquis<small>2 pts</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q1.1b -->
+    <div class="question-card" data-qid="1.1b" data-max="2">
+      <div class="q-header">
+        <span class="q-title">1.1b — Un KPI (Indicateur Clé de Performance)</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Définis un KPI et précise son rôle dans la gestion d'atelier.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">1 pt</span> : Donnée <strong>chiffrée et mesurable</strong> permettant d'évaluer l'efficacité d'un processus ou d'une ligne de production <strong>par rapport à un objectif fixé</strong>.</li>
+          <li><strong>Rôle</strong> <span class="badge-pt">1 pt</span> : Piloter objectivement l'activité, détecter rapidement les dérives (taux de rebut, retards…) et guider la prise de décision.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1" onclick="assess(this)">Partiel<small>1 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="2" onclick="assess(this)">Acquis<small>2 pts</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q1.2a -->
+    <div class="question-card" data-qid="1.2a" data-max="1.5">
+      <div class="q-header">
+        <span class="q-title">1.2a — Flux Poussé vs Flux Tiré</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Quelle est la différence essentielle ? Lequel est déclenché par la commande client ?</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Flux Poussé</strong> <span class="badge-pt">0,5 pt</span> : production lancée à partir de <strong>prévisions de ventes</strong> → produits fabriqués puis stockés (risque de surproduction).</li>
+          <li><strong>Flux Tiré</strong> <span class="badge-pt">0,5 pt</span> : production déclenchée uniquement par la <strong>demande réelle</strong> (juste-à-temps), limitant les stocks.</li>
+          <li><strong>Déclenchement</strong> <span class="badge-pt">0,5 pt</span> : c'est le <strong>Flux Tiré</strong> qui est déclenché par la commande client. ⚠️ Attention à ne pas inverser !</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="0.75" onclick="assess(this)">Partiel<small>0,75</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1.5" onclick="assess(this)">Acquis<small>1,5 pt</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q1.2b -->
+    <div class="question-card" data-qid="1.2b" data-max="1.5">
+      <div class="q-header">
+        <span class="q-title">1.2b — Le Goulot d'étranglement</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définis cette notion et explique son impact sur les en-cours (WIP).</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">0,75 pt</span> : Poste ou ressource dont la <strong>capacité de production est inférieure à la demande</strong>, limitant le débit global de toute la ligne.</li>
+          <li><strong>Impact sur les en-cours</strong> <span class="badge-pt">0,75 pt</span> : accumulation de stocks intermédiaires (WIP) <strong>en amont</strong> du goulot et ralentissement des livraisons <strong>en aval</strong>.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="0.75" onclick="assess(this)">Partiel<small>0,75</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1.5" onclick="assess(this)">Acquis<small>1,5 pt</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q1.3 Kitting -->
+    <div class="question-card" data-qid="1.3a" data-max="1.5">
+      <div class="q-header">
+        <span class="q-title">1.3 — Kitting / Zone de Kitting</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définis le Kitting et son intérêt.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> : Opération logistique consistant à <strong>regrouper et préparer à l'avance</strong>, dans un kit dédié (bac ou plateau), l'ensemble des composants nécessaires à un ordre de fabrication <strong>avant son arrivée sur la ligne</strong>.</li>
+          <li><strong>Intérêt</strong> : Évite les recherches de pièces et les ruptures au poste de travail.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="0.75" onclick="assess(this)">Partiel<small>0,75</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1.5" onclick="assess(this)">Acquis<small>1,5 pt</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q1.3 Kanban -->
+    <div class="question-card" data-qid="1.3b" data-max="1.5">
+      <div class="q-header">
+        <span class="q-title">1.3 — KANBAN</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définis le Kanban et son intérêt.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> : Système <strong>visuel</strong> de gestion des stocks en <strong>flux tiré</strong> (étiquette, carte ou emplacement matérialisé) qui déclenche <strong>automatiquement le réapprovisionnement</strong> dès qu'un <strong>seuil minimal</strong> est atteint.</li>
+          <li><strong>Intérêt</strong> : Évite à la fois la rupture de stock et le surstockage en bord de ligne.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non acquis<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="0.75" onclick="assess(this)">Partiel<small>0,75</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1.5" onclick="assess(this)">Acquis<small>1,5 pt</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 2 -->
+  <!-- ================================================== -->
+  <section id="part-2" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 2 — Calculs Appliqués de KPIs & Audit de Performance</strong><br>
+      Utilise les calculateurs pour <strong>refaire les calculs</strong>, puis compare avec le corrigé.
+    </div>
+
+    <div class="q-data">
+      <strong>📋 Données de l'audit (Manche 1) — les mêmes que sur ton sujet :</strong><br>
+      • Commandes clients reçues : <strong>20</strong> pizzas<br>
+      • Pizzas totales fabriquées : <strong>25</strong><br>
+      • Pizzas conformes (QC) : <strong>22</strong> (3 rejetées)<br>
+      • Livraisons à temps : <strong>18</strong><br>
+      • Ingrédients consommés : <strong>150</strong> (dont <strong>15</strong> perdus/abîmés)
+    </div>
+
+    <!-- Q2.1 -->
+    <div class="question-card" data-qid="2.1" data-max="3">
+      <div class="q-header">
+        <span class="q-title">2.1 — KPI 1 : Taux de Conformité</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible = 100 %. Calcule le taux de conformité de l'équipe.</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Pizzas conformes (numérateur) :</label>
+          <input type="number" id="kpi1-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Pizzas totales produites (dénominateur) :</label>
+          <input type="number" id="kpi1-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI1()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi1-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (pizzas conformes ÷ total produites) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (22 ÷ 25) × 100 = 0,88 × 100 = <strong>88 %</strong></div>
+        <div class="formule">Analyse <span class="badge-pt">1 pt</span> : Objectif de 100 % <strong>non atteint</strong> (écart de −12 points dû aux 3 pizzas rejetées).</div>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Faux<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1.5" onclick="assess(this)">Partiel<small>1,5</small></button>
+          <button class="assess-btn" data-level="2" data-pts="3" onclick="assess(this)">Juste<small>3 pts</small></button>
+        </div>
+        <p class="hint">Barème : 1 pt formule + 1 pt calcul + 1 pt analyse</p>
+      </div>
+    </div>
+
+    <!-- Q2.2 -->
+    <div class="question-card" data-qid="2.2" data-max="3">
+      <div class="q-header">
+        <span class="q-title">2.2 — KPI 2 : Taux de Service Client</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible ≥ 95 %. Calcule le taux de service (respect des délais).</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Livraisons à temps (numérateur) :</label>
+          <input type="number" id="kpi2-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Commandes reçues (dénominateur) :</label>
+          <input type="number" id="kpi2-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI2()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi2-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (livraisons à temps ÷ total commandes) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (18 ÷ 20) × 100 = 0,90 × 100 = <strong>90 %</strong></div>
+        <div class="formule">Analyse <span class="badge-pt">1 pt</span> : Objectif (≥ 95 %) <strong>non atteint</strong> : 2 commandes sur 20 livrées en retard.</div>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Faux<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1.5" onclick="assess(this)">Partiel<small>1,5</small></button>
+          <button class="assess-btn" data-level="2" data-pts="3" onclick="assess(this)">Juste<small>3 pts</small></button>
+        </div>
+        <p class="hint">Barème : 1 pt formule + 1 pt calcul + 1 pt analyse</p>
+      </div>
+    </div>
+
+    <!-- Q2.3 -->
+    <div class="question-card" data-qid="2.3" data-max="3">
+      <div class="q-header">
+        <span class="q-title">2.3 — KPI 3 : Taux de Gaspillage</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible ≤ 3 %. Calcule le taux de gaspillage en ingrédients perdus.</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Ingrédients perdus (numérateur) :</label>
+          <input type="number" id="kpi3-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Total ingrédients consommés (dénominateur) :</label>
+          <input type="number" id="kpi3-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI3()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi3-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (ingrédients perdus ÷ total consommés) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (15 ÷ 150) × 100 = 0,10 × 100 = <strong>10 %</strong></div>
+        <div class="formule">Commentaire <span class="badge-pt">1 pt</span> : Objectif <strong>non atteint</strong> : 10 % est plus de 3 fois supérieur au seuil toléré (≤ 3 %), ce qui dégrade fortement la marge.</div>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Faux<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1.5" onclick="assess(this)">Partiel<small>1,5</small></button>
+          <button class="assess-btn" data-level="2" data-pts="3" onclick="assess(this)">Juste<small>3 pts</small></button>
+        </div>
+        <p class="hint">Barème : 1 pt formule + 1 pt calcul + 1 pt commentaire</p>
+      </div>
+    </div>
+
+    <!-- Q2.4 -->
+    <div class="question-card" data-qid="2.4" data-max="1">
+      <div class="q-header">
+        <span class="q-title">2.4 — Synthèse : Feux Tricolores</span>
+        <span class="q-points">1 pt</span>
+      </div>
+      <p class="q-consigne">Pour chaque KPI, indique si l'objectif est ATTEINT (🟢) ou NON ATTEINT (🔴).</p>
+
+      <table class="feux-table">
+        <tr><th>KPI</th><th>Objectif</th><th>Résultat</th><th>Vert</th><th>Rouge</th></tr>
+        <tr>
+          <td>KPI 1 — Conformité</td><td>100 %</td><td>88 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi1" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi1" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+        <tr>
+          <td>KPI 2 — Service</td><td>≥ 95 %</td><td>90 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi2" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi2" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+        <tr>
+          <td>KPI 3 — Gaspillage</td><td>≤ 3 %</td><td>10 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi3" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi3" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+      </table>
+      <button class="calc-btn" onclick="checkFeux()" style="margin-top:8px;">Vérifier mes feux</button>
+      <div class="calc-result" id="feux-result"></div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)" style="margin-top:8px;">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <p><strong>KPI 1</strong> : 88 % &lt; 100 % → 🔴 <strong>ROUGE</strong><br>
+        <strong>KPI 2</strong> : 90 % &lt; 95 % → 🔴 <strong>ROUGE</strong><br>
+        <strong>KPI 3</strong> : 10 % &gt; 3 % → 🔴 <strong>ROUGE</strong></p>
+        <p class="hint">⚠️ Les 3 KPI sont en rouge : aucun objectif n'est atteint sur cette manche !</p>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Faux<small>0 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1" onclick="assess(this)">Juste<small>1 pt</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 3 -->
+  <!-- ================================================== -->
+  <section id="part-3" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 3 — Étude de Cas n°1 : Rupture de Stock (Commande n°471)</strong><br>
+      Relis le storyboard sur ta copie, puis compare ton analyse avec le corrigé.
+    </div>
+
+    <div class="q-data">
+      <strong>📖 Rappel du storyboard :</strong><br>
+      Rupture répétée de stock de bases tomate en pleine cadence →
+      ligne arrêtée <strong>7 minutes</strong> → taux de service tombé à <strong>85 %</strong> →
+      <strong>stress et confusion</strong> chez les opérateurs.
+    </div>
+
+    <!-- Q3 Fiche d'analyse -->
+    <div class="question-card" data-qid="3.1" data-max="9">
+      <div class="q-header">
+        <span class="q-title">Fiche d'Analyse Organisationnelle (3 axes)</span>
+        <span class="q-points">9 pts</span>
+      </div>
+      <p class="q-consigne">Pour chaque axe (Organisationnel, Matériel, Humain) : problème identifié, levier, action concrète, moyen de vérification, case PDCA.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé complet</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <table>
+          <tr><th></th><th>🔵 Organisationnel</th><th>🟡 Matériel</th><th>🟢 Humain</th></tr>
+          <tr>
+            <td><strong>Problème</strong></td>
+            <td>Absence de seuil d'alerte et de fréquence de réappro définie entre magasin et ligne.</td>
+            <td>Stock tampon sous-dimensionné en bord de ligne ; pas de repère visuel de stock mini.</td>
+            <td>Rôle de logisticien non attribué ; stress et manque de communication pendant le rush.</td>
+          </tr>
+          <tr>
+            <td><strong>Levier</strong></td>
+            <td>Flux tiré / Méthode <strong>Kanban</strong> & Cycle PDCA.</td>
+            <td>Management visuel / Stock tampon calibré (<strong>2 bacs</strong>).</td>
+            <td>Polyvalence, rôles clairs et <strong>communication</strong> d'équipe.</td>
+          </tr>
+          <tr>
+            <td><strong>Action</strong></td>
+            <td>Carte Kanban déclenchant le réappro dès qu'il reste <strong>5 bases tomate</strong>.</td>
+            <td>Système <strong>double-bac</strong> ou repère rouge « seuil critique » au fond du bac.</td>
+            <td>Désigner un <strong>responsable appro</strong> dédié + alerte vocale/visuelle avant rupture.</td>
+          </tr>
+          <tr>
+            <td><strong>Vérification</strong></td>
+            <td>Temps d'arrêt ligne = <strong>0 min</strong> et Taux de Service ≥ 95 % à la manche suivante.</td>
+            <td>Contrôle visuel : bac de réserve toujours plein en bord de ligne.</td>
+            <td>Fluidité des échanges + <strong>briefing</strong> en fin de manche.</td>
+          </tr>
+          <tr>
+            <td><strong>Case PDCA</strong></td>
+            <td>☑ <strong>Cycle PDCA</strong></td>
+            <td>☑ <strong>Organiser / Ranger</strong></td>
+            <td>☑ <strong>Communication</strong></td>
+          </tr>
+        </table>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation (3 pts par axe) :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Faible<small>0–2 pts</small></button>
+          <button class="assess-btn" data-level="1" data-pts="4.5" onclick="assess(this)">Moyen<small>4,5 pts</small></button>
+          <button class="assess-btn" data-level="2" data-pts="9" onclick="assess(this)">Complet<small>9 pts</small></button>
+        </div>
+        <p class="hint">Sois honnête : as-tu identifié les vrais problèmes, proposé des actions concrètes ET des moyens de vérification mesurables pour chaque axe ?</p>
+      </div>
+    </div>
+
+    <!-- Q3.4 -->
+    <div class="question-card" data-qid="3.4" data-max="1">
+      <div class="q-header">
+        <span class="q-title">3.4 — Plan d'Action Opérationnel</span>
+        <span class="q-points">1 pt</span>
+      </div>
+      <p class="q-consigne">Priorité n°1, responsable de l'action, indicateur de réussite & délai.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Priorité n°1</strong> : Déployer un système <strong>Kanban</strong> (seuil d'alerte à 5 bases tomate) avec un <strong>bac tampon</strong> en bord de ligne.</li>
+          <li><strong>Responsable</strong> : L'<strong>approvisionneur / logisticien</strong> de l'équipe (sous contrôle du chef d'atelier).</li>
+          <li><strong>Indicateur & délai</strong> : <strong>0 minute</strong> d'arrêt ligne et Taux de Service <strong>≥ 95 %</strong> dès la manche suivante.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non fait<small>0 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="1" onclick="assess(this)">Complet<small>1 pt</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 4 -->
+  <!-- ================================================== -->
+  <section id="part-4" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 4 — Étude de Cas n°2 : Non-Conformité Qualité & 5S (Commande n°502)</strong><br>
+      Taux de conformité à 75 %, gaspillage à 12 % : analyse les causes et les leviers 5S.
+    </div>
+
+    <div class="q-data">
+      <strong>📖 Rappel des observations de l'auditeur :</strong><br>
+      1. Ingrédients mélangés et empilés sans ordre<br>
+      2. Perte de temps à chercher → erreurs de recette (BOM)<br>
+      3. Emballages et post-its abîmés qui traînent (pas de zone déchets)<br>
+      4. <strong>Aucune procédure visuelle</strong> affichée au poste
+    </div>
+
+    <!-- Q4.1 -->
+    <div class="question-card" data-qid="4.1" data-max="6">
+      <div class="q-header">
+        <span class="q-title">4.1 — Fiche d'Analyse d'Aléa (3 axes)</span>
+        <span class="q-points">6 pts</span>
+      </div>
+      <p class="q-consigne">Pour chaque axe : dysfonctionnement, levier d amélioration, action concrète, moyen de contrôle.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé complet</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <table>
+          <tr><th></th><th>🔵 Organisationnel</th><th>🟡 Matériel</th><th>🟢 Humain</th></tr>
+          <tr>
+            <td><strong>Dysfonctionnement</strong></td>
+            <td>Absence de standard opératoire (fiche recette / BOM) et de règles de rangement.</td>
+            <td>Ingrédients mélangés ; absence de bacs de tri et de poubelle dédiée.</td>
+            <td>Perte de temps en recherche, gestes inutiles (mudas), erreurs par manque de repères.</td>
+          </tr>
+          <tr>
+            <td><strong>Levier</strong></td>
+            <td><strong>Standardisation</strong> des modes opératoires & management visuel.</td>
+            <td>Méthode <strong>5S</strong> : Seiri (Trier), Seiton (Ranger), Seiso (Nettoyer).</td>
+            <td>Formation, autocontrôle qualité, rigueur (<strong>Shitsuke</strong> — 5e S).</td>
+          </tr>
+          <tr>
+            <td><strong>Action</strong></td>
+            <td>Afficher des <strong>fiches recettes visuelles</strong> (BOM plastifiées) face aux opérateurs.</td>
+            <td><strong>Bacs étiquetés par couleur</strong> + corbeille à déchets identifiée.</td>
+            <td>Sensibiliser au respect du standard + <strong>contrôle visuel</strong> avant expédition.</td>
+          </tr>
+          <tr>
+            <td><strong>Contrôle</strong></td>
+            <td>Audit 5S avant démarrage + suivi du Taux de Conformité (cible 100 %).</td>
+            <td>Vérification visuelle : <strong>0 déchet au sol</strong>, emplacements respectés.</td>
+            <td>Suivi du Taux de Gaspillage (cible ≤ 3 %) + observation du montage.</td>
+          </tr>
+        </table>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation (2 pts par axe) :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non fait<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="3" onclick="assess(this)">Partiel<small>3 pts</small></button>
+          <button class="assess-btn" data-level="2" data-pts="6" onclick="assess(this)">Complet<small>6 pts</small></button>
+        </div>
+        <p class="hint">⚠️ Cette question vaut 6 points : si tu l'as laissée blanche, coche « Non fait » et reprends-la avec le corrigé !</p>
+      </div>
+    </div>
+
+    <!-- Q4.2a -->
+    <div class="question-card" data-qid="4.2a" data-max="2">
+      <div class="q-header">
+        <span class="q-title">4.2a — 2 actions concrètes méthode 5S</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Propose 2 actions 5S pour réorganiser la table d'assemblage.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Action 1 — Ranger (Seiton)</strong> <span class="badge-pt">1 pt</span> : Séparer les ingrédients dans des <strong>bacs étiquetés par couleur</strong> (rouge, jaune, vert), disposés dans l'<strong>ordre logique de fabrication</strong>.</li>
+          <li><strong>Action 2 — Trier / Nettoyer (Seiri & Seiso)</strong> <span class="badge-pt">1 pt</span> : Débarrasser la table de tout élément inutile et installer une <strong>zone/corbeille dédiée aux déchets</strong>.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non fait<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1" onclick="assess(this)">Partiel<small>1 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="2" onclick="assess(this)">Acquis<small>2 pts</small></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q4.2b -->
+    <div class="question-card" data-qid="4.2b" data-max="2">
+      <div class="q-header">
+        <span class="q-title">4.2b — Intérêt de la Standardisation</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Pourquoi standardiser les bonnes pratiques évite-t-il la récurrence des erreurs de recette ?</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Harmonisation</strong> <span class="badge-pt">1 pt</span> : La standardisation formalise la meilleure méthode (fiche recette illustrée affichée au poste) → tous appliquent les <strong>mêmes règles et quantités</strong>.</li>
+          <li><strong>Pérennisation</strong> <span class="badge-pt">1 pt</span> : Référence commune pour <strong>former rapidement</strong> un nouvel opérateur, facilite le <strong>contrôle qualité</strong> (détection immédiate d'un écart) et empêche le retour des mauvaises habitudes.</li>
+        </ul>
+      </div>
+      <div class="self-assess">
+        <div class="self-assess-label">✏️ Mon auto-évaluation :</div>
+        <div class="assess-buttons">
+          <button class="assess-btn" data-level="0" data-pts="0" onclick="assess(this)">Non fait<small>0 pt</small></button>
+          <button class="assess-btn" data-level="1" data-pts="1" onclick="assess(this)">Partiel<small>1 pt</small></button>
+          <button class="assess-btn" data-level="2" data-pts="2" onclick="assess(this)">Acquis<small>2 pts</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="footer-actions">
+  <button class="btn-reset" onclick="resetAll()">🔄</button>
+  <button class="btn-bilan" onclick="showBilan()">📊 Voir mon bilan estimé</button>
+</div>
+
+<!-- BILAN MODAL -->
+<div class="modal-overlay" id="bilan-modal" onclick="closeBilan(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h2>📊 Mon Bilan Estimé</h2>
+    <div class="bilan-score" id="bilan-score">0 / 40</div>
+    <div class="bilan-message" id="bilan-message"></div>
+    <div class="bilan-detail" id="bilan-detail"></div>
+    <button class="modal-close" onclick="closeBilan()">Fermer</button>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const scores = {}; // qid -> points
+const partOf = {
+  '1.1a':1,'1.1b':1,'1.2a':1,'1.2b':1,'1.3a':1,'1.3b':1,
+  '2.1':2,'2.2':2,'2.3':2,'2.4':2,
+  '3.1':3,'3.4':3,
+  '4.1':4,'4.2a':4,'4.2b':4
+};
+const feuxState = { kpi1: null, kpi2: null, kpi3: null };
+
+// ============ NAVIGATION ============
+function showPart(n) {
+  document.querySelectorAll('.part-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('part-' + n).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.querySelector('nav button[data-part="' + n + '"]').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ REVEAL CORRECTION ============
+function toggleCorrection(btn) {
+  const card = btn.closest('.question-card');
+  const corr = card.querySelector('.correction');
+  corr.classList.toggle('visible');
+  const visible = corr.classList.contains('visible');
+  btn.classList.toggle('revealed', visible);
+  btn.innerHTML = visible ? '🙈 Masquer le corrigé' : '👁️ Voir le corrigé';
+}
+
+// ============ SELF-ASSESSMENT ============
+function assess(btn) {
+  const card = btn.closest('.question-card');
+  const qid = card.dataset.qid;
+  const pts = parseFloat(btn.dataset.pts);
+  card.querySelectorAll('.assess-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  scores[qid] = pts;
+  updateScore();
+}
+
+// ============ SCORE ============
+function updateScore() {
+  let total = 0;
+  const partTotals = { 1:0, 2:0, 3:0, 4:0 };
+  for (const qid in scores) {
+    total += scores[qid];
+    partTotals[partOf[qid]] += scores[qid];
+  }
+  const display = Math.round(total * 10) / 10;
+  document.getElementById('score-value').textContent = display + ' / 40';
+  document.getElementById('score-progress').style.width = Math.min(100, (total / 40) * 100) + '%';
+  for (let p = 1; p <= 4; p++) {
+    const v = Math.round(partTotals[p] * 10) / 10;
+    document.getElementById('nav-score-' + p).textContent = v + ' / 10';
+  }
+}
+
+// ============ KPI CALCULATORS ============
+function showCalcResult(id, correct, html) {
+  const el = document.getElementById(id);
+  el.className = 'calc-result visible ' + (correct ? 'correct' : 'wrong');
+  el.innerHTML = html;
+}
+
+function checkKPI1() {
+  const num = parseFloat(document.getElementById('kpi1-num').value);
+  const den = parseFloat(document.getElementById('kpi1-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi1-result', false, '⚠️ Remplis les deux champs avec les bonnes valeurs (voir les données de l\'audit ci-dessus).');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 22, denOK = den === 25;
+  if (numOK && denOK) {
+    showCalcResult('kpi1-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Objectif 100 % → NON ATTEINT (écart de ' + (100 - rounded) + ' points). Pense à rédiger l\'analyse !</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs.';
+    if (!numOK) msg += '<span class="detail">Numérateur : cherche le nombre de pizzas <strong>conformes</strong> validées par le QC (pas les rejetées !).</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : cherche le nombre total de pizzas <strong>produites</strong>.</span>';
+    showCalcResult('kpi1-result', false, msg);
+  }
+}
+
+function checkKPI2() {
+  const num = parseFloat(document.getElementById('kpi2-num').value);
+  const den = parseFloat(document.getElementById('kpi2-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi2-result', false, '⚠️ Remplis les deux champs avec les bonnes valeurs.');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 18, denOK = den === 20;
+  if (numOK && denOK) {
+    showCalcResult('kpi2-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Objectif ≥ 95 % → NON ATTEINT (' + (20 - 18) + ' commandes en retard). Pense à rédiger l\'analyse !</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs.';
+    if (!numOK) msg += '<span class="detail">Numérateur : nombre de livraisons <strong>à temps</strong>.</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : nombre total de <strong>commandes clients reçues</strong> (pas les pizzas produites !).</span>';
+    showCalcResult('kpi2-result', false, msg);
+  }
+}
+
+function checkKPI3() {
+  const num = parseFloat(document.getElementById('kpi3-num').value);
+  const den = parseFloat(document.getElementById('kpi3-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi3-result', false, '⚠️ Remplis les deux champs avec les bonnes valeurs.');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 15, denOK = den === 150;
+  if (numOK && denOK) {
+    showCalcResult('kpi3-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Objectif ≤ 3 % → NON ATTEINT (10 % = plus de 3× le seuil !). Rédige le commentaire !</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs.';
+    if (!numOK) msg += '<span class="detail">Numérateur : nombre d\'ingrédients <strong>perdus/abîmés</strong> (pas le nombre de pizzas rejetées !).</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : <strong>total des ingrédients consommés</strong> (pas les pizzas !).</span>';
+    showCalcResult('kpi3-result', false, msg);
+  }
+}
+
+// ============ FEUX TRICOLORES ============
+function selectFeu(btn) {
+  const feu = btn.dataset.feu;
+  const color = btn.dataset.color;
+  document.querySelectorAll('.feu-btn[data-feu="' + feu + '"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  feuxState[feu] = color;
+}
+
+function checkFeux() {
+  const expected = { kpi1: 'rouge', kpi2: 'rouge', kpi3: 'rouge' };
+  let allCorrect = true, answered = 0;
+  let msg = '';
+  for (const k in expected) {
+    if (feuxState[k]) {
+      answered++;
+      if (feuxState[k] !== expected[k]) allCorrect = false;
+    } else {
+      allCorrect = false;
+    }
+  }
+  if (answered < 3) {
+    showCalcResult('feux-result', false, '⚠️ Choisis une couleur pour chaque KPI (3 feux à placer).');
+    return;
+  }
+  if (allCorrect) {
+    showCalcResult('feux-result', true, '✅ Parfait ! Les <strong>3 KPI sont en ROUGE</strong> : aucun objectif n\'est atteint sur cette manche. 🎯');
+  } else {
+    showCalcResult('feux-result', false,
+      '❌ Pas tout à fait. Rappel :<span class="detail">' +
+      'KPI 1 : 88 % &lt; objectif 100 % → 🔴<br>' +
+      'KPI 2 : 90 % &lt; objectif 95 % → 🔴<br>' +
+      'KPI 3 : 10 % &gt; seuil 3 % → 🔴<br>' +
+      'Compare toujours le résultat à l\'objectif !</span>');
+  }
+}
+
+// ============ BILAN ============
+function showBilan() {
+  let total = 0;
+  const partTotals = { 1:0, 2:0, 3:0, 4:0 };
+  const partMax = { 1:10, 2:10, 3:10, 4:10 };
+  let answeredCount = 0;
+  const totalQuestions = Object.keys(partOf).length;
+  for (const qid in scores) {
+    total += scores[qid];
+    partTotals[partOf[qid]] += scores[qid];
+    answeredCount++;
+  }
+  const display = Math.round(total * 10) / 10;
+  const scoreEl = document.getElementById('bilan-score');
+  scoreEl.textContent = display + ' / 40';
+
+  let color, message;
+  const ratio = total / 40;
+  if (ratio >= 0.8) { color = 'var(--vert)'; message = '🌟 Excellent ! Tu maîtrises bien les concepts. Continue comme ça !'; }
+  else if (ratio >= 0.5) { color = 'var(--orange)'; message = '💪 Pas mal ! Certaines notions sont acquises, mais révise les points manqués avec le corrigé.'; }
+  else if (ratio >= 0.25) { color = 'var(--orange)'; message = '📚 Des bases fragiles. Reprends chaque partie avec le corrigé et refais les exercices.'; }
+  else { color = 'var(--rouge)'; message = '🔍 Gros travail à fournir. Commence par le vocabulaire (Partie 1) et les calculs de KPIs (Partie 2), puis demande de l\'aide à ton enseignant.'; }
+  scoreEl.style.color = color;
+  document.getElementById('bilan-message').innerHTML = message;
+
+  const partNames = { 1:'📖 Vocabulaire & Concepts', 2:'🧮 Calculs KPIs', 3:'📦 Rupture de stock', 4:'🔧 Qualité & 5S' };
+  let detailHtml = '';
+  for (let p = 1; p <= 4; p++) {
+    const v = Math.round(partTotals[p] * 10) / 10;
+    detailHtml += '<div class="row"><span>' + partNames[p] + '</span><strong>' + v + ' / 10</strong></div>';
+  }
+  detailHtml += '<div class="row" style="border-bottom:none; margin-top:8px;"><span>Questions évaluées</span><strong>' + answeredCount + ' / ' + totalQuestions + '</strong></div>';
+  if (answeredCount < totalQuestions) {
+    detailHtml += '<p class="hint" style="margin-top:8px;">⚠️ Tu n\'as pas encore évalué toutes les questions. Parcours toutes les parties pour un bilan complet !</p>';
+  }
+  document.getElementById('bilan-detail').innerHTML = detailHtml;
+  document.getElementById('bilan-modal').classList.add('visible');
+}
+
+function closeBilan(e) {
+  if (e && e.target !== e.currentTarget && e.type === 'click') return;
+  document.getElementById('bilan-modal').classList.remove('visible');
+}
+
+// ============ RESET ============
+function resetAll() {
+  if (!confirm('Effacer toutes tes auto-évaluations et recommencer ?')) return;
+  for (const k in scores) delete scores[k];
+  document.querySelectorAll('.assess-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.correction').forEach(c => c.classList.remove('visible'));
+  document.querySelectorAll('.reveal-btn').forEach(b => { b.classList.remove('revealed'); b.innerHTML = '👁️ Voir le corrigé'; });
+  document.querySelectorAll('.calc-result').forEach(r => r.className = 'calc-result');
+  document.querySelectorAll('.calc-row input').forEach(i => i.value = '');
+  document.querySelectorAll('.feu-btn').forEach(b => b.classList.remove('selected'));
+  for (const k in feuxState) feuxState[k] = null;
+  updateScore();
+  showPart(1);
+}
+
+// Init
+updateScore();
+</script>
+</body>
+</html>
