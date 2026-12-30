@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Synthèse du cours — Sécurité et stockage des matières dangereuses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              900: '#78350f',
+            },
+            slatecustom: {
+              850: '#172033',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+    .chevron-icon {
+      transition: transform 0.2s ease;
+    }
+    .hotspot-btn {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .hotspot-btn:hover,
+    .hotspot-btn:focus-visible {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.85));
+      outline: none;
+    }
+    .hotspot-btn.is-active .hotspot-ring {
+      stroke: #ffffff;
+      stroke-width: 3.5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900 pb-24 md:pb-12">
+
+  <!-- Barre supérieure fixe adaptée mobile & tablette -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="flex-shrink-0 w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-base shadow-sm">
+          ⚠️
+        </span>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold truncate">
+            Synthèse de cours
+          </p>
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">
+            Sécurité et stockage des matières dangereuses
+          </h1>
+        </div>
+      </div>
+
+      <!-- Boutons d'action rapides -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button
+          id="toggleAllBtn"
+          type="button"
+          class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-100 border border-slate-700 transition min-h-[38px]"
+        >
+          Tout ouvrir
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation horizontale tactile par sections -->
+    <nav aria-label="Navigation des sections" class="bg-slate-950/90 border-t border-slate-800/80">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+        <a href="#schema-interactif" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition whitespace-nowrap">
+          Plan Hotspots
+        </a>
+        <a href="#essentiels" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-amber-500 hover:text-slate-950 transition whitespace-nowrap">
+          1. CLP &amp; ADR (UN)
+        </a>
+        <a href="#protocole" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-amber-500 hover:text-slate-950 transition whitespace-nowrap">
+          2. INRS ED 6455
+        </a>
+        <a href="#incompatibilites" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-amber-500 hover:text-slate-950 transition whitespace-nowrap">
+          3. Incompatibilités
+        </a>
+        <a href="#cas-loginov" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-amber-500 hover:text-slate-950 transition whitespace-nowrap">
+          4. Cas LogInnov
+        </a>
+        <a href="#checklist" class="nav-pill flex-shrink-0 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 hover:bg-amber-500 hover:text-slate-950 transition whitespace-nowrap">
+          5. Réflexes Rapides
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- Bandeau d'introduction -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-850 to-slate-800 text-white rounded-2xl p-5 sm:p-7 shadow-md border border-slate-700/60">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-2 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Format Mobile &amp; Tablette • Schéma Interactif + Cas LogInnov
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+            Sécurité et stockage des matières dangereuses
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Touchez les zones numérotées (1 à 5) sur le plan de l'entrepôt pour consulter les fiches détaillées, puis révisez les règles CLP/SGH, le protocole INRS ED 6455, les incompatibilités chimiques et le cas d'étude LogInnov (SEVESO seuil haut).
+          </p>
+        </div>
+
+        <!-- Cartes chiffres clés adaptées aux petits écrans -->
+        <div class="grid grid-cols-3 md:grid-cols-1 gap-2.5 sm:gap-3 md:w-56 flex-shrink-0">
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+            <p class="text-[11px] text-amber-300 font-semibold uppercase">Site LogInnov</p>
+            <p class="text-lg sm:text-xl font-extrabold">18 000 m²</p>
+            <p class="text-[11px] text-slate-300">SEVESO seuil haut • 18 quais</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+            <p class="text-[11px] text-amber-300 font-semibold uppercase">Flux &amp; Pics</p>
+            <p class="text-lg sm:text-xl font-extrabold">600 pal./j</p>
+            <p class="text-[11px] text-slate-300">Pics nov–mars • Pal. 100×120</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+            <p class="text-[11px] text-amber-300 font-semibold uppercase">Règle Corrosifs</p>
+            <p class="text-lg sm:text-xl font-extrabold">0 métal</p>
+            <p class="text-[11px] text-slate-300">INRS ED 6455 &amp; Rétention</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCHÉMA VECTORIEL INTERACTIF AVEC HOTSPOTS CLIQUABLES -->
+    <section id="schema-interactif" class="scroll-mt-32 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-sm flex items-center justify-center">★</span>
+          Schéma interactif de l'entrepôt &amp; zones de sécurité
+        </h2>
+        <span class="text-xs font-semibold text-slate-600 bg-slate-200/80 px-3 py-1 rounded-full">
+          Cliquez ou touchez un repère (1 à 5)
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5 space-y-4">
+        <!-- Boutons d'accès rapide aux hotspots pour accessibilité tactile -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Zones du plan interactif">
+          <button type="button" data-hotspot="1" class="hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition min-h-[38px]">
+            1. Réception &amp; 18 Quais
+          </button>
+          <button type="button" data-hotspot="2" class="hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 whitespace-nowrap transition min-h-[38px]">
+            2. Corrosifs &amp; 0 Métal
+          </button>
+          <button type="button" data-hotspot="3" class="hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 whitespace-nowrap transition min-h-[38px]">
+            3. Inflammables / Comburants
+          </button>
+          <button type="button" data-hotspot="4" class="hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 whitespace-nowrap transition min-h-[38px]">
+            4. SEVESO &amp; Mousse Incendie
+          </button>
+          <button type="button" data-hotspot="5" class="hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 whitespace-nowrap transition min-h-[38px]">
+            5. Préparation &amp; Expédition
+          </button>
+        </div>
+
+        <!-- SVG Vectoriel net avec zones cliquables (hotspots) -->
+        <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+          <svg
+            id="warehouseSvg"
+            viewBox="0 0 900 500"
+            class="w-full h-auto block select-none"
+            role="img"
+            aria-label="Plan interactif d'un entrepôt de stockage de matières dangereuses avec 5 zones cliquables"
+          >
+            <!-- Fond de parcelle et voirie -->
+            <rect x="0" y="0" width="900" height="500" fill="#0f172a" />
+            <rect x="20" y="20" width="860" height="460" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2" />
+
+            <!-- Titre discret sur le plan -->
+            <text x="42" y="48" fill="#94a3b8" font-size="13" font-weight="700" letter-spacing="1">
+              SITE LOGISTIQUE MATIÈRES DANGEREUSES (18 000 M² • SEVESO SEUIL HAUT)
+            </text>
+
+            <!-- Zone 1 : Réception & 18 Quais (gauche) -->
+            <g id="zone-1-visual">
+              <rect x="38" y="68" width="175" height="390" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="2" />
+              <text x="125" y="94" fill="#93c5fd" font-size="13" font-weight="800" text-anchor="middle">RÉCEPTION &amp; QUAIS</text>
+              <text x="125" y="112" fill="#bfdbfe" font-size="11" font-weight="600" text-anchor="middle">18 quais • Contrôle CLP/UN</text>
+              <!-- Représentation schématique de quais -->
+              <rect x="48" y="132" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <rect x="48" y="178" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <rect x="48" y="224" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <rect x="48" y="270" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <rect x="48" y="316" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <rect x="48" y="362" width="24" height="36" rx="3" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.2" />
+              <text x="125" y="438" fill="#dbeafe" font-size="11" text-anchor="middle">Chariots cat. 1, 3 &amp; 5</text>
+            </g>
+
+            <!-- Zone 2 : Stockage Corrosifs / Rétention & Zéro Contact Métallique (haut centre) -->
+            <g id="zone-2-visual">
+              <rect x="232" y="68" width="215" height="182" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="2" />
+              <text x="339" y="94" fill="#fcd34d" font-size="13" font-weight="800" text-anchor="middle">STOCKAGE CORROSIFS</text>
+              <text x="339" y="112" fill="#fde68a" font-size="11" font-weight="600" text-anchor="middle">Rétention • 0 contact métallique</text>
+              <!-- Bac de rétention et supports non métalliques -->
+              <rect x="252" y="130" width="175" height="96" rx="6" fill="none" stroke="#fbbf24" stroke-dasharray="6 4" stroke-width="2" />
+              <rect x="266" y="146" width="66" height="64" rx="4" fill="#78350f" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="299" y="182" fill="#fef3c7" font-size="10" font-weight="700" text-anchor="middle">BAC RÉT.</text>
+              <rect x="346" y="146" width="66" height="64" rx="4" fill="#78350f" stroke="#f59e0b" stroke-width="1.5" />
+              <text x="379" y="182" fill="#fef3c7" font-size="10" font-weight="700" text-anchor="middle">SUPP. PEHD</text>
+            </g>
+
+            <!-- Zone 3 : Séparation Inflammables / Comburants (bas centre) -->
+            <g id="zone-3-visual">
+              <rect x="232" y="268" width="215" height="190" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="2" />
+              <text x="339" y="294" fill="#fca5a5" font-size="13" font-weight="800" text-anchor="middle">INFLAMMABLES / COMBURANTS</text>
+              <text x="339" y="312" fill="#fecaca" font-size="11" font-weight="600" text-anchor="middle">Séparation stricte • Sans mélange</text>
+              <!-- Mur / zone de séparation -->
+              <rect x="252" y="330" width="80" height="106" rx="6" fill="#7f1d1d" stroke="#f87171" stroke-width="1.5" />
+              <text x="292" y="380" fill="#fee2e2" font-size="10" font-weight="800" text-anchor="middle">INFLAMM.</text>
+              <text x="292" y="395" fill="#fecaca" font-size="9" text-anchor="middle">(Liquides/Gaz)</text>
+
+              <line x1="339" y1="326" x2="339" y2="442" stroke="#facc15" stroke-width="3" stroke-dasharray="5 3" />
+
+              <rect x="347" y="330" width="80" height="106" rx="6" fill="#581c87" stroke="#c084fc" stroke-width="1.5" />
+              <text x="387" y="380" fill="#f3e8ff" font-size="10" font-weight="800" text-anchor="middle">COMBURANTS</text>
+              <text x="387" y="395" fill="#e9d5ff" font-size="9" text-anchor="middle">(Isolés)</text>
+            </g>
+
+            <!-- Zone 4 : Système Incendie par Mousse & Classement SEVESO (haut droite) -->
+            <g id="zone-4-visual">
+              <rect x="466" y="68" width="215" height="390" rx="10" fill="#064e3b" stroke="#10b981" stroke-width="2" />
+              <text x="573" y="94" fill="#6ee7b7" font-size="13" font-weight="800" text-anchor="middle">SEVESO &amp; MOUSSE INCENDIE</text>
+              <text x="573" y="112" fill="#a7f3d0" font-size="11" font-weight="600" text-anchor="middle">Seuil haut • Extinction mousse</text>
+              <rect x="486" y="136" width="175" height="110" rx="8" fill="#065f46" stroke="#34d399" stroke-width="1.5" />
+              <text x="573" y="175" fill="#ecfdf5" font-size="12" font-weight="800" text-anchor="middle">EXTINCTION MOUSSE</text>
+              <text x="573" y="195" fill="#d1fae5" font-size="10" text-anchor="middle">Réserve émulseur &amp; détection</text>
+              <text x="573" y="213" fill="#a7f3d0" font-size="10" text-anchor="middle">Rétention eaux d'extinction</text>
+
+              <rect x="486" y="268" width="175" height="168" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.5" />
+              <text x="573" y="305" fill="#6ee7b7" font-size="12" font-weight="800" text-anchor="middle">MAÎTRISE SEVESO</text>
+              <text x="573" y="328" fill="#e2e8f0" font-size="10" text-anchor="middle">• Étude de dangers &amp; POI</text>
+              <text x="573" y="348" fill="#e2e8f0" font-size="10" text-anchor="middle">• FDS &amp; traçabilité stocks</text>
+              <text x="573" y="368" fill="#e2e8f0" font-size="10" text-anchor="middle">• Personnel formé &amp; habilité</text>
+            </g>
+
+            <!-- Zone 5 : Préparation & Expédition (droite) -->
+            <g id="zone-5-visual">
+              <rect x="700" y="68" width="162" height="390" rx="10" fill="#312e81" stroke="#818cf8" stroke-width="2" />
+              <text x="781" y="94" fill="#c7d2fe" font-size="13" font-weight="800" text-anchor="middle">PRÉPA &amp; EXPÉDITION</text>
+              <text x="781" y="112" fill="#e0e7ff" font-size="10.5" font-weight="600" text-anchor="middle">Pics 600 pal./j (nov-mars)</text>
+              <rect x="716" y="138" width="130" height="86" rx="6" fill="#3730a3" stroke="#a5b4fc" stroke-width="1.5" />
+              <text x="781" y="172" fill="#eef2ff" font-size="11" font-weight="700" text-anchor="middle">PALETTES 100×120</text>
+              <text x="781" y="192" fill="#c7d2fe" font-size="10" text-anchor="middle">Conteneurs 44 pal.</text>
+
+              <rect x="716" y="246" width="130" height="190" rx="6" fill="#1e1b4b" stroke="#a5b4fc" stroke-width="1.5" />
+              <text x="781" y="280" fill="#e0e7ff" font-size="11" font-weight="700" text-anchor="middle">FLUX &amp; ADR / UN</text>
+              <text x="781" y="305" fill="#c7d2fe" font-size="9.5" text-anchor="middle">• Étiquetage CLP/UN</text>
+              <text x="781" y="325" fill="#c7d2fe" font-size="9.5" text-anchor="middle">• Documents transport</text>
+              <text x="781" y="345" fill="#c7d2fe" font-size="9.5" text-anchor="middle">• Local / Inter / Mer / Air</text>
+            </g>
+
+            <!-- HOTSPOTS NUMÉROTÉS INTERACTIFS (1 à 5) -->
+            <g class="hotspot-btn is-active" data-hotspot="1" tabindex="0" role="button" aria-label="Hotspot 1 : Zone de réception et 18 quais">
+              <circle class="hotspot-ring" cx="125" cy="245" r="24" fill="#2563eb" stroke="#bfdbfe" stroke-width="2.5" />
+              <text x="125" y="252" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">1</text>
+            </g>
+
+            <g class="hotspot-btn" data-hotspot="2" tabindex="0" role="button" aria-label="Hotspot 2 : Zone de stockage corrosifs, rétention et zéro contact métallique">
+              <circle class="hotspot-ring" cx="339" cy="178" r="24" fill="#d97706" stroke="#fef3c7" stroke-width="2.5" />
+              <text x="339" y="185" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">2</text>
+            </g>
+
+            <g class="hotspot-btn" data-hotspot="3" tabindex="0" role="button" aria-label="Hotspot 3 : Séparation inflammables et comburants">
+              <circle class="hotspot-ring" cx="339" cy="382" r="24" fill="#dc2626" stroke="#fee2e2" stroke-width="2.5" />
+              <text x="339" y="389" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">3</text>
+            </g>
+
+            <g class="hotspot-btn" data-hotspot="4" tabindex="0" role="button" aria-label="Hotspot 4 : Système incendie par mousse et classement SEVESO seuil haut">
+              <circle class="hotspot-ring" cx="573" cy="215" r="24" fill="#059669" stroke="#d1fae5" stroke-width="2.5" />
+              <text x="573" y="222" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">4</text>
+            </g>
+
+            <g class="hotspot-btn" data-hotspot="5" tabindex="0" role="button" aria-label="Hotspot 5 : Zone préparation et expédition">
+              <circle class="hotspot-ring" cx="781" cy="215" r="24" fill="#4f46e5" stroke="#e0e7ff" stroke-width="2.5" />
+              <text x="781" y="222" fill="#ffffff" font-size="16" font-weight="900" text-anchor="middle">5</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Fiche explicative détaillée affichée au clic / toucher -->
+        <div id="hotspotDetailCard" class="bg-slate-50 border border-amber-300/80 rounded-2xl p-4 sm:p-5 transition">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span id="hotspotBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950">
+              Zone 1 • Réception &amp; 18 Quais
+            </span>
+            <span id="hotspotTag" class="text-xs font-semibold text-slate-500">
+              Contrôle initial &amp; manutention
+            </span>
+          </div>
+          <h3 id="hotspotTitle" class="text-base sm:text-lg font-extrabold text-slate-900">
+            Réception, contrôle d'intégrité et 18 quais de déchargement
+          </h3>
+          <p id="hotspotDesc" class="text-sm text-slate-700 mt-1.5 leading-relaxed">
+            À l'arrivée sur l'un des 18 quais, chaque livraison est contrôlée : intégrité des emballages, lisibilité des pictogrammes CLP/SGH, numéro UN (ADR) et cohérence avec la Fiche de Données de Sécurité (FDS). Les opérations de manutention mobilisent des chariots élévateurs adaptés (catégories 1, 3 et 5) conduits par du personnel formé et habilité.
+          </p>
+          <ul id="hotspotBullets" class="mt-3 space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+            <li>Refus ou mise en isolement immédiat de tout contenant fuyard ou mal étiqueté.</li>
+            <li>Ne jamais se fier uniquement à la couleur du contenant : lire l'étiquetage et la FDS.</li>
+            <li>Respect des règles de circulation sur les quais et des capacités des engins (cat. 1, 3, 5).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. RÉGLEMENTATION : CLP/SGH & ADR / NUMÉRO UN -->
+    <section id="essentiels" class="scroll-mt-32 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">1</span>
+          Réglementation : Pictogrammes CLP/SGH &amp; Numéro UN (ADR)
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 inline-block px-2.5 py-1 rounded-md">
+            CLP / SGH
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Pictogrammes de danger &amp; FDS</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Les pictogrammes CLP/SGH signalent les dangers physiques, pour la santé et l'environnement. Un même pictogramme (ex. corrosif) ne garantit pas la compatibilité chimique : toujours consulter la FDS.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 inline-block px-2.5 py-1 rounded-md">
+            ADR • Numéro UN
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Identification transport à 4 chiffres</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Le numéro UN (code à 4 chiffres dans le cadre de l'ADR) identifie la matière dangereuse ou le groupe de matières pour le transport et l'intervention d'urgence.
+          </p>
+        </article>
+
+        <article class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-2 sm:col-span-2 lg:col-span-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 inline-block px-2.5 py-1 rounded-md">
+            Règle d'or
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Étiquetage intact &amp; jamais de mélange improvisé</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            L'étiquetage reste en place jusqu'à épuisement et nettoyage complet du contenant. Aucun transvasement ou stockage voisin ne se fait sans vérification des compatibilités.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. PROTOCOLE DE MISE EN STOCK (INRS ED 6455) -->
+    <section id="protocole" class="scroll-mt-32 space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">2</span>
+        Protocole INRS ED 6455 &amp; Règle zéro contact métallique
+      </h2>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 space-y-4">
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Le guide <strong>INRS ED 6455</strong> structure la mise en stock des produits chimiques pour prévenir réactions dangereuses, corrosions et déversements.
+        </p>
+
+        <ol class="space-y-3.5">
+          <li class="flex items-start gap-3.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+              1
+            </span>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-slate-900">Tri préalable et analyse des dangers</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                Identifier les familles chimiques, pictogrammes CLP/SGH et mentions de danger avant tout rangement.
+              </p>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+              2
+            </span>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-slate-900">Règle « Zéro contact métallique » pour les corrosifs</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                Éviter tout contact direct entre un produit corrosif et une surface métallique (corrosion du support, risque d'affaissement, de fuite ou de dégagement d'hydrogène). Utiliser des rétentions et supports adaptés.
+              </p>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
+              3
+            </span>
+            <div>
+              <h3 class="font-bold text-sm sm:text-base text-slate-900">Rétention et stabilité du stockage</h3>
+              <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                Placer sur bac de rétention compatible avec le produit et respecter la charge admissible et la hauteur de stockage.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 3. INCOMPATIBILITÉS CHIMIQUES -->
+    <section id="incompatibilites" class="scroll-mt-32 space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">3</span>
+        Incompatibilités chimiques critiques
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border-l-4 border-l-red-600 border border-slate-200 p-4 sm:p-5 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-red-700">Mention EUH031 • Gaz toxique</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-50 text-red-700">Séparation stricte</span>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Acide + Produit chloré / hypochlorite (ex. Javel)</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Au contact d'un acide, un produit chloré ou hypochlorite dégage un gaz toxique (chlore, mention <strong>EUH031</strong> : « Au contact d'un acide, dégage un gaz toxique »).
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border-l-4 border-l-orange-500 border border-slate-200 p-4 sm:p-5 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-orange-700">Incendie / Explosion</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-orange-50 text-orange-700">Isolement requis</span>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Produits inflammables + Comburants</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Les comburants libèrent de l'oxygène ou favorisent la combustion : les stocker à proximité d'inflammables crée un risque majeur d'incendie violent ou d'explosion.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border-l-4 border-l-amber-500 border border-slate-200 p-4 sm:p-5 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Réaction exothermique</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800">Vérifier la FDS</span>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Acides + Bases</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Le contact entre un acide et une base peut entraîner un dégagement de chaleur important, des projections corrosives ou des émanations dangereuses.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl border-l-4 border-l-slate-700 border border-slate-200 p-4 sm:p-5 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Bac de rétention</span>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Piège à fuite</span>
+          </div>
+          <h3 class="font-bold text-base text-slate-900">Mélange dans une rétention commune</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Deux contenants incompatibles ne doivent pas partager le même bac de rétention : une fuite pourrait déclencher une réaction chimique en cas de mélange.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CAS D'ÉTUDE LOGINNOV / LOGINOV (SECTIONS DÉPLIABLES) -->
+    <section id="cas-loginov" class="scroll-mt-32 space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">4</span>
+        Cas d'étude LogInnov (Loginov) — Site &amp; Logistique
+      </h2>
+
+      <div class="space-y-3">
+        <details open class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <summary class="cursor-pointer p-4 sm:p-5 flex items-center justify-between gap-3 font-bold text-slate-900 text-base min-h-[56px]">
+            <span>Classement SEVESO seuil haut, 18 000 m² &amp; Système incendie par mousse</span>
+            <span class="chevron-icon text-slate-500 text-lg flex-shrink-0">▾</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-slate-100 space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <p>
+              Le site <strong>LogInnov</strong> s'étend sur <strong>18 000 m²</strong> et relève du classement <strong>SEVESO seuil haut</strong> en raison des quantités et de la nature des matières dangereuses stockées.
+            </p>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>Bac de rétention :</strong> indispensable pour contenir tout écoulement ou fuite et éviter toute pollution ou réaction croisée.</li>
+              <li><strong>Système incendie par mousse :</strong> adapté à la maîtrise des feux de liquides ou matières dangereuses sur site à haut risque, avec rétention des eaux d'extinction.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details open class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <summary class="cursor-pointer p-4 sm:p-5 flex items-center justify-between gap-3 font-bold text-slate-900 text-base min-h-[56px]">
+            <span>18 quais, Chariots cat. 1, 3 &amp; 5, Palettes 100×120 cm &amp; Conteneurs 44 palettes</span>
+            <span class="chevron-icon text-slate-500 text-lg flex-shrink-0">▾</span>
+          </summary>
+          <div class="px-4 sm:px-5 pb-5 pt-1 border-t border-slate-100 space-y-2.5 text-sm text-slate-600 leading-relaxed">
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>Infrastructure de quai :</strong> <strong>18 quais</strong> pour fluidifier les réceptions et expéditions.</li>
+              <li><strong>Engins de manutention :</strong> chariots élévateurs de <strong>catégories 1, 3 et 5</strong> selon les opérations et contraintes de charge/gerbage.</li>
+              <li><strong>Unités de charge :</strong> <strong>palettes 100×120 cm</strong> et <strong>conteneurs de 44 palettes</strong>.</li>
+              <li><strong>Pics saisonniers (novembre–mars) :</strong> activité pouvant atteindre jusqu'à <strong>600 palettes/jour</strong>, exigeant une organisation rigoureuse pour ne jamais sacrifier la sécurité au débit.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. CHECK-LIST INTERACTIVE DE RÉVISION RAPIDE -->
+    <section id="checklist" class="scroll-mt-32 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">5</span>
+          Auto-évaluation rapide
+        </h2>
+        <span id="progressLabel" class="text-xs sm:text-sm font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+          0 / 5 validés
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 space-y-3">
+        <p class="text-sm text-slate-600">
+          Cochez chaque point lorsque vous maîtrisez la notion :
+        </p>
+
+        <div id="checklistItems" class="space-y-2.5">
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition min-h-[48px]">
+            <input type="checkbox" class="check-item mt-1 w-5 h-5 rounded accent-amber-600 flex-shrink-0" />
+            <span class="text-sm text-slate-800">Je distingue les pictogrammes CLP/SGH, le numéro UN (4 chiffres, ADR) et la nécessité de consulter la FDS.</span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition min-h-[48px]">
+            <input type="checkbox" class="check-item mt-1 w-5 h-5 rounded accent-amber-600 flex-shrink-0" />
+            <span class="text-sm text-slate-800">J'applique le protocole INRS ED 6455 et la règle « zéro contact métallique » pour les corrosifs.</span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition min-h-[48px]">
+            <input type="checkbox" class="check-item mt-1 w-5 h-5 rounded accent-amber-600 flex-shrink-0" />
+            <span class="text-sm text-slate-800">Je sépare strictement les produits incompatibles (acide + chloré/Javel EUH031, inflammables + comburants).</span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition min-h-[48px]">
+            <input type="checkbox" class="check-item mt-1 w-5 h-5 rounded accent-amber-600 flex-shrink-0" />
+            <span class="text-sm text-slate-800">Je connais les repères du cas LogInnov : SEVESO seuil haut, 18 000 m², 18 quais, système incendie par mousse.</span>
+          </label>
+
+          <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition min-h-[48px]">
+            <input type="checkbox" class="check-item mt-1 w-5 h-5 rounded accent-amber-600 flex-shrink-0" />
+            <span class="text-sm text-slate-800">Je maîtrise les données flux : chariots cat. 1, 3 et 5, palettes 100×120 cm, conteneurs 44 palettes, pics 600 pal./j (nov–mars).</span>
+          </label>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button
+            id="resetCheckBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+          >
+            Réinitialiser les cases
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barre d'accès rapide en bas d'écran sur mobile -->
+  <div class="fixed bottom-0 inset-x-0 z-20 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3">
+    <a href="#schema-interactif" class="flex-1 text-center py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">
+      Plan Hotspots
+    </a>
+    <a href="#incompatibilites" class="flex-1 text-center py-2 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">
+      Incompatibilités
+    </a>
+    <a href="#cas-loginov" class="flex-1 text-center py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
+      LogInnov
+    </a>
+  </div>
+
+  <script>
+    const hotspotData = {
+      1: {
+        badge: 'Zone 1 • Réception & 18 Quais',
+        badgeClass: 'bg-blue-600 text-white',
+        tag: 'Contrôle initial & Chariots cat. 1, 3 & 5',
+        title: 'Réception, contrôle d\'intégrité et 18 quais de déchargement',
+        desc: 'À l\'arrivée sur les 18 quais, chaque livraison est vérifiée (emballages, pictogrammes CLP/SGH, numéro UN / ADR, FDS). Les engins de manutention (chariots élévateurs catégories 1, 3 et 5) opèrent selon les règles de sécurité et d\'habilitation.',
+        bullets: [
+          'Vérifier l\'absence de fuite et la lisibilité de l\'étiquetage CLP/SGH et du numéro UN.',
+          'Ne jamais se fier uniquement à la couleur du contenant : consulter la FDS.',
+          'Respecter les consignes de quai et l\'utilisation des chariots catégories 1, 3 et 5.'
+        ]
+      },
+      2: {
+        badge: 'Zone 2 • Stockage Corrosifs & 0 Métal',
+        badgeClass: 'bg-amber-500 text-slate-950',
+        tag: 'Protocole INRS ED 6455 & Rétention',
+        title: 'Stockage des corrosifs : rétention et règle « zéro contact métallique »',
+        desc: 'Les produits corrosifs sont placés sur rétention adaptée et jamais posés sur métal nu afin d\'éviter la corrosion des structures, les fuites ou les réactions dangereuses.',
+        bullets: [
+          'Appliquer strictement la règle « zéro contact métallique » pour les corrosifs.',
+          'Assurer une capacité de rétention conforme et compatible avec la matière stockée.',
+          'Maintenir un tri rigoureux conforme aux préconisations INRS ED 6455.'
+        ]
+      },
+      3: {
+        badge: 'Zone 3 • Séparation Inflammables / Comburants',
+        badgeClass: 'bg-red-600 text-white',
+        tag: 'Incompatibilités chimiques & EUH031',
+        title: 'Séparation stricte des inflammables, comburants et incompatibles',
+        desc: 'Les matières incompatibles doivent être séparées pour éviter incendie, explosion ou dégagement de gaz toxiques (comme acide + chloré/hypochlorite avec mention EUH031, ou inflammables + comburants).',
+        bullets: [
+          'Séparer inflammables et comburants (risque d\'incendie / explosion).',
+          'Isoler acides et produits chlorés / hypochlorites (dégagement de gaz toxique EUH031).',
+          'Éviter tout mélange accidentel dans un bac de rétention commun.'
+        ]
+      },
+      4: {
+        badge: 'Zone 4 • SEVESO Seuil Haut & Mousse Incendie',
+        badgeClass: 'bg-emerald-600 text-white',
+        tag: 'Site 18 000 m² • Maîtrise des risques',
+        title: 'Classement SEVESO seuil haut, 18 000 m² et système incendie par mousse',
+        desc: 'Le site LogInnov (18 000 m², SEVESO seuil haut) intègre des dispositifs de prévention et d\'intervention renforcés, dont un système d\'extinction incendie par mousse et des rétentions adaptées.',
+        bullets: [
+          'Exigences liées au classement SEVESO seuil haut sur un site de 18 000 m².',
+          'Système d\'extinction incendie par mousse adapté aux risques de l\'entrepôt.',
+          'Surveillance continue, FDS à jour et procédures d\'urgence maîtrisées.'
+        ]
+      },
+      5: {
+        badge: 'Zone 5 • Préparation & Expédition',
+        badgeClass: 'bg-indigo-600 text-white',
+        tag: 'Palettes 100×120 cm • Conteneurs 44 pal. • Pics 600 pal./j',
+        title: 'Préparation de commandes, expédition et pics d\'activité (nov–mars)',
+        desc: 'Les flux s\'organisent autour de palettes 100×120 cm et de conteneurs de 44 palettes, avec des pics saisonniers de novembre à mars pouvant atteindre jusqu\'à 600 palettes/jour dans le respect des règles ADR / UN.',
+        bullets: [
+          'Gestion des palettes 100×120 cm et conteneurs de 44 palettes.',
+          'Pics d\'activité de novembre à mars jusqu\'à 600 palettes/jour sans baisse de vigilance.',
+          'Contrôle de l\'étiquetage UN / CLP et des documents d\'expédition.'
+        ]
+      }
+    };
+
+    const hotspotButtons = Array.from(document.querySelectorAll('.hotspot-btn'));
+    const hotspotTabs = Array.from(document.querySelectorAll('.hotspot-tab'));
+    const hotspotBadge = document.getElementById('hotspotBadge');
+    const hotspotTag = document.getElementById('hotspotTag');
+    const hotspotTitle = document.getElementById('hotspotTitle');
+    const hotspotDesc = document.getElementById('hotspotDesc');
+    const hotspotBullets = document.getElementById('hotspotBullets');
+
+    function selectHotspot(id) {
+      const data = hotspotData[id];
+      if (!data) return;
+
+      hotspotButtons.forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.hotspot === String(id));
+      });
+
+      hotspotTabs.forEach(tab => {
+        const isSelected = tab.dataset.hotspot === String(id);
+        tab.className = isSelected
+          ? 'hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white whitespace-nowrap transition min-h-[38px]'
+          : 'hotspot-tab px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800 hover:bg-slate-200 whitespace-nowrap transition min-h-[38px]';
+      });
+
+      hotspotBadge.textContent = data.badge;
+      hotspotBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold ${data.badgeClass}`;
+      hotspotTag.textContent = data.tag;
+      hotspotTitle.textContent = data.title;
+      hotspotDesc.textContent = data.desc;
+      hotspotBullets.innerHTML = data.bullets.map(item => `<li>${item}</li>`).join('');
+    }
+
+    hotspotButtons.forEach(btn => {
+      btn.addEventListener('click', () => selectHotspot(btn.dataset.hotspot));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectHotspot(btn.dataset.hotspot);
+        }
+      });
+    });
+
+    hotspotTabs.forEach(tab => {
+      tab.addEventListener('click', () => selectHotspot(tab.dataset.hotspot));
+    });
+
+    const toggleAllBtn = document.getElementById('toggleAllBtn');
+    const detailsList = Array.from(document.querySelectorAll('details'));
+
+    function updateToggleButtonLabel() {
+      const allOpen = detailsList.every(d => d.open);
+      toggleAllBtn.textContent = allOpen ? 'Tout fermer' : 'Tout ouvrir';
+    }
+
+    toggleAllBtn.addEventListener('click', () => {
+      const shouldOpen = !detailsList.every(d => d.open);
+      detailsList.forEach(d => {
+        d.open = shouldOpen;
+      });
+      updateToggleButtonLabel();
+    });
+
+    detailsList.forEach(d => {
+      d.addEventListener('toggle', updateToggleButtonLabel);
+    });
+
+    const checkboxes = Array.from(document.querySelectorAll('.check-item'));
+    const progressLabel = document.getElementById('progressLabel');
+    const resetCheckBtn = document.getElementById('resetCheckBtn');
+
+    function updateProgress() {
+      const checkedCount = checkboxes.filter(cb => cb.checked).length;
+      progressLabel.textContent = `${checkedCount} / ${checkboxes.length} validés`;
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateProgress));
+
+    resetCheckBtn.addEventListener('click', () => {
+      checkboxes.forEach(cb => {
+        cb.checked = false;
+      });
+      updateProgress();
+    });
+
+    selectHotspot(1);
+    updateToggleButtonLabel();
+    updateProgress();
+  </script>
+</body>
+</html>

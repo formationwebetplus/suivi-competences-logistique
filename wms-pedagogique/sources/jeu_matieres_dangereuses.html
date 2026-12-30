@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Sécuriser le Stockage Chimique - Jeu Pédagogique (INRS ED 6455)</title>
+    <style>
+        /* Reset & Base 100% autonome (zéro dépendance externe) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Animations douces pour les interactions et feedbacks */
+        @keyframes pulseSelect {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.55); }
+            50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(250, 204, 21, 0.45); }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card-selected {
+            animation: pulseSelect 1.5s infinite ease-in-out;
+            border-color: #2563eb !important;
+            background-color: #fefce8 !important;
+        }
+
+        .shake-error {
+            animation: shakeError 0.45s ease-in-out;
+        }
+
+        .pop-in {
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* En-tête & barres */
+        .app-header {
+            background: #0f172a;
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18);
+        }
+        .header-top {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .brand-badge {
+            background: #f59e0b;
+            color: #090d16;
+            padding: 7px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+        .brand-sub {
+            margin: 2px 0 0;
+            font-size: 11px;
+            color: #cbd5e1;
+        }
+        .btn-guide {
+            background: #2563eb;
+            color: #ffffff;
+            border: 1px solid rgba(147, 197, 253, 0.45);
+            border-radius: 12px;
+            padding: 9px 13px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            min-height: 44px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.4);
+        }
+        .btn-guide:active { background: #1d4ed8; }
+
+        .status-bar {
+            background: #1e293b;
+            border-top: 1px solid #334155;
+            padding: 7px 14px;
+        }
+        .status-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .pill-badge {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .progress-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            max-width: 220px;
+            justify-content: flex-end;
+        }
+        .progress-track {
+            width: 105px;
+            height: 10px;
+            background: #334155;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #34d399;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Conteneur principal */
+        .main-wrap {
+            flex: 1;
+            max-width: 1024px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px 12px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-panel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 12px 14px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        .mission-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .mission-title {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .mission-desc {
+            margin: 0;
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.4;
+        }
+        .btn-pictos-shortcut {
+            background: #fef3c7;
+            color: #78350f;
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        /* Zone feedback */
+        .feedback-box {
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 2px solid;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+        .feedback-success { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+        .feedback-error { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+        .feedback-info { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; }
+        .feedback-close {
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 4px 6px;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        /* Grille des 9 produits : 3 colonnes sur smartphone portrait (<= 640px) pour tout voir d'un coup d'œil */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .section-label {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dot-blue { width: 9px; height: 9px; border-radius: 50%; background: #2563eb; display: inline-block; }
+        .dot-green { width: 9px; height: 9px; border-radius: 50%; background: #059669; display: inline-block; }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+        @media (min-width: 640px) {
+            .products-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+        @media (min-width: 900px) {
+            .products-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
+        .draggable-card {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 5px;
+            touch-action: manipulation;
+            user-select: none;
+            cursor: grab;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        @media (min-width: 640px) {
+            .draggable-card { padding: 10px; border-radius: 16px; gap: 8px; }
+        }
+        .draggable-card:active { cursor: grabbing; }
+        .dragging-ghost { opacity: 0.45; transform: scale(0.95); }
+
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3px;
+        }
+        .un-tag {
+            background: #0f172a;
+            color: #fbbf24;
+            font-weight: 900;
+            font-size: 9.5px;
+            padding: 2px 5px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .un-tag { font-size: 11px; padding: 2px 7px; }
+        }
+        .btn-zoom-label {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 3px 5px;
+            cursor: pointer;
+            min-height: 26px;
+            white-space: nowrap;
+        }
+        @media (min-width: 640px) {
+            .btn-zoom-label { font-size: 11px; padding: 4px 8px; min-height: 30px; }
+        }
+        .btn-zoom-label:hover { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+
+        .pictos-strip {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 4px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 36px;
+        }
+        .picto-svg-card {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+            .picto-svg-card { width: 32px; height: 32px; }
+        }
+
+        .prod-comm {
+            margin: 0;
+            font-size: 10.5px;
+            font-weight: 900;
+            color: #0f172a;
+            line-height: 1.15;
+            word-break: break-word;
+        }
+        .prod-chem {
+            margin: 2px 0 0;
+            font-size: 9px;
+            font-weight: 600;
+            color: #475569;
+            line-height: 1.15;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        @media (min-width: 640px) {
+            .prod-comm { font-size: 12.5px; }
+            .prod-chem { font-size: 10.5px; }
+        }
+
+        .card-foot {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 4px;
+            font-size: 9px;
+            font-weight: 800;
+            text-align: center;
+            color: #2563eb;
+        }
+        .selected-pill-banner {
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        /* Grille des 3 cellules de stockage */
+        .cells-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 768px) {
+            .cells-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .cell-card {
+            border-radius: 18px;
+            border: 2px solid;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .cell-ready {
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45);
+            cursor: pointer;
+        }
+        .drop-zone-active {
+            border-style: dashed !important;
+            border-width: 3px !important;
+            transform: scale(1.015);
+        }
+
+        .cell-header {
+            padding: 10px 12px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .cell-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.25;
+        }
+        .cell-sub {
+            margin: 3px 0 0;
+            font-size: 11px;
+            opacity: 0.92;
+            line-height: 1.3;
+        }
+        .cell-counter {
+            background: rgba(15, 23, 42, 0.22);
+            color: inherit;
+            font-weight: 900;
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .cell-body {
+            padding: 10px;
+            flex: 1;
+        }
+        .bac-pehd {
+            border-bottom: 4px solid;
+            border-radius: 14px;
+            padding: 8px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .placed-badge {
+            background: #ffffff;
+            border: 2px solid #10b981;
+            border-radius: 11px;
+            padding: 6px 9px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #064e3b;
+        }
+        .empty-slot-msg {
+            text-align: center;
+            padding: 18px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            border: 1.5px dashed #94a3b8;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.65);
+        }
+        .metal-shelf {
+            background: linear-gradient(180deg, #64748b 0%, #475569 55%, #334155 100%);
+            border-top: 2px solid #94a3b8;
+            padding: 5px 12px;
+            font-size: 10px;
+            font-weight: 800;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Thèmes couleurs des 3 cellules */
+        .theme-c1 { border-color: #f97316; background: #fff7ed; }
+        .theme-c1 .cell-header { background: #ea580c; color: #ffffff; }
+        .theme-c1 .bac-pehd { background: #ffedd5; border-color: #ea580c; }
+
+        .theme-c2 { border-color: #0284c7; background: #f0f9ff; }
+        .theme-c2 .cell-header { background: #0369a1; color: #ffffff; }
+        .theme-c2 .bac-pehd { background: #e0f2fe; border-color: #0369a1; }
+
+        .theme-c3 { border-color: #475569; background: #f8fafc; }
+        .theme-c3 .cell-header { background: #1e293b; color: #ffffff; }
+        .theme-c3 .bac-pehd { background: #e2e8f0; border-color: #334155; }
+
+        /* Écran de réussite final */
+        .completion-box {
+            background: #ffffff;
+            border: 3px solid #10b981;
+            border-radius: 20px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.18);
+        }
+        .takeaways-card {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 14px;
+            text-align: left;
+            max-width: 620px;
+            margin: 14px auto;
+            font-size: 12.5px;
+        }
+        .btn-replay {
+            background: #059669;
+            color: #ffffff;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 22px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 48px;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+
+        /* Modales (Étiquette complète + Fiche Synthèse) */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(2, 6, 23, 0.78);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+        @media (min-width: 640px) {
+            .modal-backdrop { align-items: center; padding: 16px; }
+        }
+        .modal-sheet {
+            background: #ffffff;
+            width: 100%;
+            max-width: 720px;
+            max-height: 92vh;
+            border-radius: 24px 24px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+        }
+        @media (min-width: 640px) {
+            .modal-sheet { border-radius: 24px; }
+        }
+        .modal-head {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .modal-body {
+            padding: 14px 16px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.45;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-foot {
+            background: #f1f5f9;
+            padding: 10px 16px;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
+        .btn-close-modal {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        /* Onglets Fiche Synthèse */
+        .tabs-bar {
+            display: flex;
+            gap: 5px;
+            background: #e2e8f0;
+            padding: 8px 10px 0;
+            border-bottom: 1px solid #cbd5e1;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+        .guide-tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 9px 8px;
+            border-radius: 12px 12px 0 0;
+            border: none;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            background: transparent;
+            color: #475569;
+        }
+        .guide-tab.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Matrice */
+        .matrix-scroll { overflow-x: auto; border: 1px solid #94a3b8; border-radius: 12px; }
+        .matrix-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; min-width: 450px; }
+        .matrix-table th, .matrix-table td { border: 1px solid #cbd5e1; padding: 6px 4px; font-weight: 800; }
+
+        .hidden { display: none !important; }
+        .app-footer {
+            text-align: center;
+            font-size: 11px;
+            color: #64748b;
+            padding: 10px 14px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE MOBILE-FIRST -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand-wrap">
+                <div class="brand-badge">
+                    <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">STOCKAGE CHIMIQUE SÉCURISÉ</h1>
+                    <p class="brand-sub">Protocole INRS ED 6455 • Les 9 produits en 3 cellules</p>
+                </div>
+            </div>
+
+            <button id="btn-open-guide" type="button" class="btn-guide">
+                <span>📖 Fiche Synthèse</span>
+            </button>
+        </div>
+
+        <!-- Barre de progression globale 0 / 9 -->
+        <div class="status-bar">
+            <div class="status-inner">
+                <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="pill-badge">Défi complet : 9 produits</span>
+                    <span id="score-display" style="font-weight:700;color:#e2e8f0;">Score : 0 pts</span>
+                </div>
+                <div class="progress-wrap">
+                    <span id="progress-text" style="color:#f8fafc;font-weight:800;white-space:nowrap;">0 / 9 produits rangés</span>
+                    <div class="progress-track">
+                        <div id="progress-bar" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ZONE PRINCIPALE DU JEU -->
+    <main class="main-wrap">
+
+        <!-- Consigne & raccourci vers les 9 pictogrammes -->
+        <section class="card-panel mission-row">
+            <div style="flex:1;min-width:220px;">
+                <p class="mission-title">
+                    Rangez simultanément les 9 produits chimiques dans les 3 cellules adaptées.
+                </p>
+                <p class="mission-desc">
+                    📱 <strong>Mobile :</strong> Touchez un produit pour le sélectionner, puis touchez sa cellule. Appuyez sur <strong>« 🔍 Étiquette »</strong> pour lire les mentions H/EUH031 et conseils P.
+                </p>
+            </div>
+            <button id="btn-hint-banner" type="button" class="btn-pictos-shortcut">
+                🏷️ Les 9 Pictogrammes (SGH01-09)
+            </button>
+        </section>
+
+        <!-- ZONE DE FEEDBACK PÉDAGOGIQUE IMMÉDIAT -->
+        <div id="feedback-box" class="feedback-box hidden pop-in" role="alert">
+            <div id="feedback-icon" style="flex-shrink:0;margin-top:2px;"></div>
+            <div style="flex:1;font-size:12.5px;">
+                <p id="feedback-title" style="margin:0 0 3px;font-weight:900;font-size:13.5px;"></p>
+                <p id="feedback-message" style="margin:0;line-height:1.4;"></p>
+            </div>
+            <button id="btn-close-feedback" type="button" aria-label="Fermer le message" class="feedback-close">✕</button>
+        </div>
+
+        <!-- ZONE 1 : QUAI DE RÉCEPTION (LES 9 PRODUITS SIMULTANÉMENT) -->
+        <section aria-label="Produits à trier" class="card-panel">
+            <div class="section-head">
+                <h2 class="section-label">
+                    <span class="dot-blue"></span>
+                    1. Quai de réception (<span id="dock-remaining-count">9</span> restants)
+                </h2>
+                <span id="selected-indicator" class="selected-pill-banner hidden">
+                    Sélectionné : touchez une cellule ↓
+                </span>
+            </div>
+
+            <!-- Grille 3 colonnes sur smartphone pour afficher les 9 produits d'un coup -->
+            <div id="products-dock" class="products-grid"></div>
+        </section>
+
+        <!-- ZONE 2 : LES 3 CELLULES DE STOCKAGE -->
+        <section aria-label="Cellules de stockage">
+            <div class="section-head" style="padding:0 4px;">
+                <h2 class="section-label">
+                    <span class="dot-green"></span>
+                    2. Espace de stockage (3 Cellules sécurisées)
+                </h2>
+                <span style="font-size:11px;font-weight:700;color:#475569;">🛡️ Bacs PEHD • Zéro contact métal</span>
+            </div>
+
+            <div id="cells-container" class="cells-grid"></div>
+        </section>
+
+        <!-- ÉCRAN DE RÉUSSITE FINAL (9/9 RANGÉS) -->
+        <section id="completion-panel" class="completion-box hidden pop-in">
+            <div style="font-size:38px;margin-bottom:6px;">🏆</div>
+            <h2 style="margin:0 0 6px;font-size:18px;font-weight:900;color:#0f172a;">
+                Félicitations ! Les 9 produits sont rangés en sécurité !
+            </h2>
+            <p id="completion-summary" style="margin:0 auto;max-width:560px;font-size:13px;color:#475569;line-height:1.45;"></p>
+
+            <div class="takeaways-card">
+                <p style="margin:0 0 6px;font-weight:900;color:#0f172a;">✅ Règles INRS ED 6455 maîtrisées :</p>
+                <ul style="margin:0;padding-left:18px;color:#334155;display:flex;flex-direction:column;gap:5px;">
+                    <li><strong>Acide (UN 1789) vs Javel/Chlorés (UN 1791, UN 1748) :</strong> séparation stricte malgré le pictogramme Corrosif SGH05 commun (danger gaz toxique <strong>EUH031</strong>).</li>
+                    <li><strong>Inflammables (UN 1170) vs Comburants (UN 1748, UN 2014) :</strong> jamais dans la même cellule (risque d'incendie/explosion).</li>
+                    <li><strong>Biocides Toxiques / CMR (UN 2810, UN 3082) :</strong> rangement en armoire sécurisée fermée à clef (<strong>P405</strong>) avec rétention anti-pollution (<strong>SGH09</strong>).</li>
+                    <li><strong>Haute sécurité (UN 0209 TNT & UN 1017 Chlore Gaz) :</strong> dépôt explosifs agréé isolé (<strong>P401</strong>) et local ventilé dédié aux gaz sous pression toxiques (<strong>P403</strong>).</li>
+                </ul>
+            </div>
+
+            <button id="btn-restart" type="button" class="btn-replay">
+                ↻ Rejouer (mélanger les 9 produits)
+            </button>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="app-footer">
+        Conforme réglementation <strong>INRS ED 6455</strong> • Jeu e-learning autonome (9 produits CLP / ADR)
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 1 : ÉTIQUETTE RÉGLEMENTAIRE COMPLÈTE (UN / ADR / CLP / H / P)  -->
+    <!-- ===================================================================== -->
+    <div id="label-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="label-modal-title">
+        <div class="modal-sheet pop-in" style="max-width:520px;border:2px solid #0f172a;">
+            <div class="modal-head">
+                <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                    <span id="lbl-un" style="background:#fbbf24;color:#090d16;font-weight:900;font-size:13px;padding:3px 8px;border-radius:8px;flex-shrink:0;">UN 0000</span>
+                    <h2 id="label-modal-title" style="margin:0;font-size:13px;font-weight:900;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PRODUIT</h2>
+                </div>
+                <button id="btn-close-label" type="button" class="btn-close-modal">Fermer ✕</button>
+            </div>
+
+            <div class="modal-body">
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;">
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                        <div id="lbl-adr-box"></div>
+                        <span style="font-size:10px;font-weight:800;color:#64748b;margin-top:3px;">PLAQUE ADR</span>
+                    </div>
+                    <div style="width:1px;height:52px;background:#cbd5e1;"></div>
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                        <div id="lbl-clp-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;"></div>
+                        <span id="lbl-clp-count" style="font-size:10px;font-weight:800;color:#64748b;margin-top:3px;">PICTOGRAMMES CLP</span>
+                    </div>
+                </div>
+
+                <div style="border-bottom:1px solid #e2e8f0;padding-bottom:8px;">
+                    <p id="lbl-commercial" style="margin:0;font-size:16px;font-weight:900;color:#0f172a;"></p>
+                    <p id="lbl-subtitle" style="margin:2px 0;font-size:12.5px;font-weight:800;color:#334155;"></p>
+                    <p id="lbl-usage" style="margin:0;font-size:11.5px;color:#64748b;"></p>
+                </div>
+
+                <div>
+                    <span style="display:inline-block;background:#dc2626;color:#ffffff;font-weight:900;font-size:11px;padding:2px 8px;border-radius:5px;margin-bottom:6px;">DANGER</span>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:9px 11px;">
+                        <p style="margin:0 0 4px;font-weight:900;font-size:12px;color:#7f1d1d;">Mentions de danger (CLP) :</p>
+                        <ul id="lbl-h-list" style="margin:0;padding-left:16px;font-size:12px;color:#1e293b;"></ul>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:9px 11px;font-size:12px;">
+                    <p style="margin:0 0 4px;font-weight:900;color:#0f172a;">Conseils de prudence & Transport :</p>
+                    <ul id="lbl-p-list" style="margin:0;padding-left:16px;color:#334155;"></ul>
+                    <p id="lbl-adr-line" style="margin:8px 0 0;padding-top:6px;border-top:1px solid #e2e8f0;font-weight:800;color:#0f172a;"></p>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <button id="btn-select-from-label" type="button"
+                    style="width:100%;background:#2563eb;color:#ffffff;border:none;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:800;cursor:pointer;min-height:44px;">
+                    ✔ Sélectionner ce produit pour le ranger
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE 2 : FICHE SYNTHÈSE INTERACTIVE (4 ONGLETS COMPLETS)            -->
+    <!-- ===================================================================== -->
+    <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+        <div class="modal-sheet pop-in">
+            <div class="modal-head">
+                <div>
+                    <span style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#fbbf24;font-weight:800;">Aide-mémoire officiel INRS ED 6455</span>
+                    <h2 id="guide-modal-title" style="margin:0;font-size:15px;font-weight:900;">
+                        SÉCURISER LE STOCKAGE DES PRODUITS CHIMIQUES
+                    </h2>
+                </div>
+                <button id="btn-close-guide" type="button" class="btn-close-modal">Fermer ✕</button>
+            </div>
+
+            <!-- 4 onglets demandés -->
+            <div class="tabs-bar">
+                <button type="button" data-tab="tab-acide-base" class="guide-tab active">⚠️ Acide vs Base</button>
+                <button type="button" data-tab="tab-protocole" class="guide-tab">📦 Protocole 3 étapes</button>
+                <button type="button" data-tab="tab-matrice" class="guide-tab">📊 Matrice d'incompatibilité</button>
+                <button type="button" data-tab="tab-pictos" class="guide-tab">🏷️ Les 9 Pictogrammes</button>
+            </div>
+
+            <div class="modal-body">
+                <!-- ONGLET 1 : ACIDE VS BASE -->
+                <div id="tab-acide-base" class="guide-tab-content" style="display:flex;flex-direction:column;gap:10px;">
+                    <div style="background:#dc2626;color:#ffffff;padding:11px;border-radius:14px;text-align:center;">
+                        <p style="margin:0;font-weight:900;font-size:14px;">⚠️ ACIDE vs BASE / CHLORÉS : NE PAS MÉLANGER !</p>
+                        <p style="margin:3px 0 0;font-size:11.5px;color:#fee2e2;">Même pictogramme Corrosif (SGH05 / ADR 8) ≠ forcément compatibles !</p>
+                    </div>
+
+                    <p style="margin:0;background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;padding:10px;border-radius:12px;">
+                        Deux produits portant le <strong>même losange CORROSIF</strong> peuvent réagir violemment. Lisez toujours le <strong>nom chimique</strong> et la mention <strong>EUH031</strong>.
+                    </p>
+
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                        <div style="background:#fff7ed;border:2px solid #fb923c;border-radius:14px;padding:10px;">
+                            <div style="background:#f97316;color:#ffffff;font-weight:900;text-align:center;padding:5px;border-radius:9px;margin-bottom:6px;">
+                                ACIDES (Cellule 1)
+                            </div>
+                            <p style="margin:0 0 4px;"><strong>Produit :</strong> UN 1789 ACIDPOOL (Acide chlorhydrique 33%).</p>
+                            <p style="margin:0;"><strong>Repère :</strong> nom commençant par <em>« Acide... »</em>, mention <strong>H290</strong> (corrosif pour les métaux).</p>
+                        </div>
+
+                        <div style="background:#f0f9ff;border:2px solid #0284c7;border-radius:14px;padding:10px;">
+                            <div style="background:#0284c7;color:#ffffff;font-weight:900;text-align:center;padding:5px;border-radius:9px;margin-bottom:6px;">
+                                BASES & CHLORÉS (Cellule 2)
+                            </div>
+                            <p style="margin:0 0 4px;"><strong>Produits :</strong> UN 1791 JAVELINE (Hypochlorite de sodium), UN 1748 CHLORE CHOC (Hypochlorite de calcium).</p>
+                            <p style="margin:0;"><strong>Mention critique :</strong> <strong>EUH031</strong> (au contact d'un acide, dégage un gaz toxique mortel).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ONGLET 2 : PROTOCOLE 3 ÉTAPES -->
+                <div id="tab-protocole" class="guide-tab-content hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <h3 style="margin:0;font-size:14px;font-weight:900;">LE PROTOCOLE DE MISE EN STOCK (3 Règles)</h3>
+                    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:10px;display:flex;gap:10px;">
+                        <span style="background:#0f172a;color:#ffffff;font-weight:900;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</span>
+                        <div>
+                            <strong>Trier par Pictogramme, Plaque ADR et Famille :</strong>
+                            <p style="margin:2px 0 0;color:#475569;">Identifiez tous les losanges CLP (SGH01 à SGH09) et les mentions P401 (dépôt explosifs), P403 (local ventilé gaz) ou P405 (sous clef).</p>
+                        </div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:10px;display:flex;gap:10px;">
+                        <span style="background:#0f172a;color:#ffffff;font-weight:900;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</span>
+                        <div>
+                            <strong>Isolation en Bacs de Rétention PEHD :</strong>
+                            <p style="margin:2px 0 0;color:#475569;">Chaque famille compatible dispose de son bac de rétention étanche résistant aux produits chimiques.</p>
+                        </div>
+                    </div>
+                    <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:14px;padding:10px;display:flex;gap:10px;">
+                        <span style="background:#dc2626;color:#ffffff;font-weight:900;width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</span>
+                        <div>
+                            <strong style="color:#7f1d1d;">Zéro Contact Métallique :</strong>
+                            <p style="margin:2px 0 0;color:#991b1b;">Interdiction de poser un bidon corrosif directement sur le métal nu des étagères (H290).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ONGLET 3 : MATRICE D'INCOMPATIBILITÉ -->
+                <div id="tab-matrice" class="guide-tab-content hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <p style="margin:0;font-weight:900;">MATRICE D'INCOMPATIBILITÉ CHIMIQUE (INRS ED 6455)</p>
+                    <div class="matrix-scroll">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th style="background:#f1f5f9;"></th>
+                                    <th style="background:#f97316;color:#fff;">ACIDES</th>
+                                    <th style="background:#0284c7;color:#fff;">BASES</th>
+                                    <th style="background:#dc2626;color:#fff;">INFLAMMABLES</th>
+                                    <th style="background:#f59e0b;color:#0f172a;">COMBURANTS</th>
+                                    <th style="background:#059669;color:#fff;">EXPLOSIFS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th style="background:#f97316;color:#fff;">ACIDES</th>
+                                    <td style="background:#ecfdf5;color:#047857;">✔ AUTORISÉ</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                </tr>
+                                <tr>
+                                    <th style="background:#0284c7;color:#fff;">BASES</th>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#ecfdf5;color:#047857;">✔ AUTORISÉ</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                </tr>
+                                <tr>
+                                    <th style="background:#dc2626;color:#fff;">INFLAMMABLES</th>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#ecfdf5;color:#047857;">✔ AUTORISÉ</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                </tr>
+                                <tr>
+                                    <th style="background:#f59e0b;color:#0f172a;">COMBURANTS</th>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fffbeb;color:#b45309;">⚠ SÉPARER</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#ecfdf5;color:#047857;">✔ AUTORISÉ</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                </tr>
+                                <tr>
+                                    <th style="background:#059669;color:#fff;">EXPLOSIFS</th>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                    <td style="background:#fef2f2;color:#b91c1c;">✖ INTERDIT</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin:0;font-size:11.5px;color:#334155;">
+                        <strong>✔ AUTORISÉ :</strong> Même famille • <strong>⚠ SÉPARER :</strong> Bacs / étagères distincts • <strong>✖ INTERDIT :</strong> Ne pas stocker ensemble
+                    </p>
+                </div>
+
+                <!-- ONGLET 4 : LES 9 PICTOGRAMMES CLP (SGH01 à SGH09) -->
+                <div id="tab-pictos" class="guide-tab-content hidden" style="display:flex;flex-direction:column;gap:8px;">
+                    <p style="margin:0;font-weight:900;">Les 9 Pictogrammes CLP officiels (SGH01 à SGH09)</p>
+                    <div id="glossary-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;"></div>
+                </div>
+            </div>
+
+            <div class="modal-foot">
+                <button id="btn-back-to-game" type="button"
+                    style="background:#0f172a;color:#ffffff;border:none;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer;min-height:44px;">
+                    J'ai compris, revenir aux 9 produits
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =====================================================================
+         * 1. LES 9 PICTOGRAMMES CLP OFFICIELS (SGH01 à SGH09) EN SVG VECTORIEL
+         * =====================================================================
+         */
+        const PICTOGRAMS_CLP = {
+            SGH01: {
+                code: "SGH01",
+                name: "Explosif",
+                desc: "Matière instable, risque d'explosion en masse (H201).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH01 Explosif">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <circle cx="43" cy="56" r="10" fill="#0f172a"/>
+                        <path d="M43 46 L43 24 M50 49 L68 32 M53 56 L77 54 M50 63 L67 74 M35 49 L25 36" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                        <polygon points="55,38 74,25 63,43" fill="#0f172a"/>
+                        <polygon points="57,51 80,47 61,57" fill="#0f172a"/>
+                        <polygon points="40,42 36,22 46,40" fill="#0f172a"/>
+                    </svg>`
+            },
+            SGH02: {
+                code: "SGH02",
+                name: "Inflammable",
+                desc: "Liquide et vapeurs très inflammables (H225).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH02 Inflammable">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <path d="M50 21 C54 33 65 39 65 52 C65 63 58 70 50 72 C53 65 51 59 47 55 C45 61 42 65 44 72 C36 69 33 60 35 50 C37 41 45 36 44 27 C47 30 49 33 50 21 Z" fill="#0f172a"/>
+                        <line x1="31" y1="75" x2="69" y2="75" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>`
+            },
+            SGH03: {
+                code: "SGH03",
+                name: "Comburant",
+                desc: "Peut provoquer ou aggraver un incendie (H271/H272).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH03 Comburant">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <circle cx="50" cy="56" r="12.5" fill="none" stroke="#0f172a" stroke-width="4.5"/>
+                        <path d="M50 20 C54 29 61 34 60 43 L40 43 C39 34 46 29 50 20 Z" fill="#0f172a"/>
+                        <line x1="31" y1="75" x2="69" y2="75" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>`
+            },
+            SGH04: {
+                code: "SGH04",
+                name: "Gaz sous pression",
+                desc: "Gaz liquéfié sous pression ; risque d'explosion à la chaleur (H280).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH04 Gaz sous pression">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <g transform="rotate(-35 50 50)">
+                            <rect x="24" y="42" width="42" height="16" rx="8" fill="#0f172a"/>
+                            <rect x="65" y="46" width="9" height="8" rx="1.5" fill="#0f172a"/>
+                            <line x1="74" y1="43" x2="74" y2="57" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+                    </svg>`
+            },
+            SGH05: {
+                code: "SGH05",
+                name: "Corrosif",
+                desc: "Brûlures graves de la peau/des yeux et attaque des métaux (H314/H290).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH05 Corrosif">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <rect x="24" y="26" width="18" height="7" rx="1.5" transform="rotate(-25 24 26)" fill="#0f172a"/>
+                        <rect x="58" y="19" width="18" height="7" rx="1.5" transform="rotate(25 58 19)" fill="#0f172a"/>
+                        <path d="M36 34 L36 46 M62 34 L62 46" stroke="#0f172a" stroke-width="2.5" stroke-dasharray="3,2"/>
+                        <path d="M22 54 L46 54 L46 61 L38 61 C36 58 32 58 30 61 L22 61 Z" fill="#0f172a"/>
+                        <path d="M54 57 L74 57 C77 57 78 61 75 62 L64 63 L64 67 L54 67 Z" fill="#0f172a"/>
+                    </svg>`
+            },
+            SGH06: {
+                code: "SGH06",
+                name: "Toxicité aiguë",
+                desc: "Mortel ou toxique par inhalation, ingestion ou contact (H330/H301).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH06 Toxicité aiguë">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <path d="M30 64 L70 46 M30 46 L70 64" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round"/>
+                        <circle cx="50" cy="41" r="13" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+                        <rect x="43" y="49" width="14" height="8" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                        <circle cx="45" cy="40" r="2.6" fill="#0f172a"/>
+                        <circle cx="55" cy="40" r="2.6" fill="#0f172a"/>
+                    </svg>`
+            },
+            SGH07: {
+                code: "SGH07",
+                name: "Danger / Irritant",
+                desc: "Irritation sévère des yeux ou des voies respiratoires (H319/H335).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH07 Point d'exclamation">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <path d="M46 25 L54 25 L52 57 L48 57 Z" fill="#0f172a"/>
+                        <circle cx="50" cy="69" r="5" fill="#0f172a"/>
+                    </svg>`
+            },
+            SGH08: {
+                code: "SGH08",
+                name: "Danger santé (CMR)",
+                desc: "Suspecté cancérogène (H351), allergie respiratoire (H334), effets organes (H373).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH08 Danger grave pour la santé">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <circle cx="50" cy="31" r="7.5" fill="#0f172a"/>
+                        <path d="M34 47 C34 42 40 40 50 40 C60 40 66 42 66 47 L63 72 L37 72 Z" fill="#0f172a"/>
+                        <polygon points="50,44 53,51 61,51 54,56 57,64 50,59 43,64 46,56 39,51 47,51" fill="#ffffff"/>
+                    </svg>`
+            },
+            SGH09: {
+                code: "SGH09",
+                name: "Environnement",
+                desc: "Très toxique pour les organismes aquatiques (H400/H410).",
+                svg: (cls = "picto-svg-card") => `
+                    <svg viewBox="0 0 100 100" class="${cls}" aria-label="SGH09 Danger pour l'environnement">
+                        <polygon points="50,4 96,50 50,96 4,50" fill="#ffffff" stroke="#dc2626" stroke-width="7"/>
+                        <path d="M38 64 L38 42 M38 48 L28 38 M38 45 L47 35 M38 53 L29 48" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round"/>
+                        <path d="M46 61 C54 55 65 56 71 61 C65 66 54 66 46 61 Z" fill="#0f172a"/>
+                        <polygon points="70,61 77,56 77,66" fill="#0f172a"/>
+                        <line x1="26" y1="67" x2="74" y2="67" stroke="#0f172a" stroke-width="3"/>
+                    </svg>`
+            }
+        };
+
+        /**
+         * =====================================================================
+         * 2. PLAQUES-ÉTIQUETTES DE TRANSPORT ADR EN SVG VECTORIEL
+         * =====================================================================
+         */
+        const PLAQUES_ADR = {
+            "1.1D": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 1.1D Explosif">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#f97316" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <circle cx="44" cy="40" r="7" fill="#0f172a"/>
+                    <path d="M44 33 L44 19 M50 36 L63 24 M51 41 L69 40 M38 35 L29 25" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="50" y="67" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">1.1</text>
+                    <text x="50" y="81" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">D</text>
+                </svg>`,
+            "2": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 2 Gaz Toxique">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <path d="M35 45 L65 33 M35 33 L65 45" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="50" cy="30" r="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="46.5" cy="29" r="2" fill="#0f172a"/>
+                    <circle cx="53.5" cy="29" r="2" fill="#0f172a"/>
+                    <text x="50" y="57" text-anchor="middle" font-size="7.2" font-weight="900" fill="#0f172a">GAZ TOXIQUE</text>
+                    <text x="50" y="81" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">2</text>
+                </svg>`,
+            "3": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 3 Liquide Inflammable">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#ef4444" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <path d="M50 18 C54 29 63 34 63 45 C63 54 57 60 50 61 C52 55 50 50 47 47 C45 52 43 55 45 61 C38 59 36 51 37 43 C39 36 45 31 45 23 C47 26 49 28 50 18 Z" fill="#0f172a"/>
+                    <line x1="35" y1="64" x2="65" y2="64" stroke="#0f172a" stroke-width="3"/>
+                    <text x="50" y="83" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">3</text>
+                </svg>`,
+            "5.1": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 5.1 Comburant">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <circle cx="50" cy="46" r="10" fill="none" stroke="#0f172a" stroke-width="3.5"/>
+                    <path d="M50 18 C53 25 59 29 58 36 L42 36 C41 29 47 25 50 18 Z" fill="#0f172a"/>
+                    <line x1="35" y1="60" x2="65" y2="60" stroke="#0f172a" stroke-width="3"/>
+                    <text x="50" y="82" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">5.1</text>
+                </svg>`,
+            "8": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 8 Corrosif">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,50 92,50 50,92 8,50" fill="#0f172a"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="29" y="25" width="14" height="5" transform="rotate(-22 29 25)" fill="#0f172a"/>
+                    <rect x="57" y="20" width="14" height="5" transform="rotate(22 57 20)" fill="#0f172a"/>
+                    <rect x="28" y="42" width="17" height="5" fill="#0f172a"/>
+                    <rect x="55" y="43" width="17" height="5" rx="2" fill="#0f172a"/>
+                    <text x="50" y="81" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">8</text>
+                </svg>`,
+            "6": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 6 Toxique">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <path d="M34 52 L66 38 M34 38 L66 52" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="50" cy="34" r="10.5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+                    <circle cx="46" cy="33" r="2" fill="#0f172a"/>
+                    <circle cx="54" cy="33" r="2" fill="#0f172a"/>
+                    <text x="50" y="81" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">6</text>
+                </svg>`,
+            "9": `
+                <svg viewBox="0 0 100 100" width="62" height="62" aria-label="Plaque ADR 9 Matières dangereuses diverses">
+                    <polygon points="50,3 97,50 50,97 3,50" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+                    <clipPath id="adr9-top">
+                        <polygon points="50,6 94,50 6,50"/>
+                    </clipPath>
+                    <g clip-path="url(#adr9-top)">
+                        <rect x="14" y="6" width="7" height="45" fill="#0f172a"/>
+                        <rect x="28" y="6" width="7" height="45" fill="#0f172a"/>
+                        <rect x="42" y="6" width="7" height="45" fill="#0f172a"/>
+                        <rect x="56" y="6" width="7" height="45" fill="#0f172a"/>
+                        <rect x="70" y="6" width="7" height="45" fill="#0f172a"/>
+                        <rect x="84" y="6" width="7" height="45" fill="#0f172a"/>
+                    </g>
+                    <line x1="6" y1="50" x2="94" y2="50" stroke="#0f172a" stroke-width="2"/>
+                    <polygon points="50,8 92,50 50,92 8,50" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                    <text x="50" y="81" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">9</text>
+                </svg>`
+        };
+
+        /**
+         * =====================================================================
+         * 3. LES 9 PRODUITS COMPLETS ET LEUR AFFECTATION DANS LES 3 CELLULES
+         * =====================================================================
+         */
+        const PRODUCTS_DB = {
+            UN1789: {
+                id: "UN1789",
+                un: "UN 1789",
+                chemicalName: "Acide chlorhydrique 33%",
+                commercialName: "ACIDPOOL 25kg",
+                subtitle: "ACIDE CHLORHYDRIQUE EN SOLUTION",
+                usage: "Solution acide pour correction de pH - Traitement de l'eau de piscine",
+                adrCode: "8",
+                clpList: ["SGH05", "SGH07"],
+                targetCell: "cell-1",
+                zoneLabel: "Bac Acides PEHD",
+                mentionsH: [
+                    "H314 : Provoque de graves brûlures de la peau et de graves lésions des yeux.",
+                    "H335 : Peut irriter les voies respiratoires.",
+                    "H290 : Peut être corrosif pour les métaux."
+                ],
+                conseilsP: [
+                    "P260 : Ne pas respirer les vapeurs.",
+                    "P280 : Porter des gants et un équipement de protection des yeux/du visage."
+                ],
+                adrLine: "ADR : UN 1789 ACIDE CHLORHYDRIQUE, 8, GE II",
+                successMsg: "Parfait ! ACIDPOOL 25kg (UN 1789 - Acide chlorhydrique) est rangé en Cellule 1 dans son bac PEHD anti-acide (zéro contact métal H290).",
+                errorHints: {
+                    "cell-2": "DANGER MORTEL EUH031 ! ACIDPOOL (UN 1789) est un ACIDE, alors que la Cellule 2 contient JAVELINE (UN 1791) et CHLORE CHOC (UN 1748) : acide + javel/chlore = dégagement de chlore gazeux toxique !",
+                    "cell-3": "INTERDIT ! La Cellule 3 est réservée aux explosifs (P401) et gaz toxiques sous pression (P403). Selon la matrice INRS, aucun acide ne va avec les explosifs."
+                }
+            },
+            UN1791: {
+                id: "UN1791",
+                un: "UN 1791",
+                chemicalName: "Eau de Javel / Hypochlorite de sodium",
+                commercialName: "JAVELINE 5L",
+                subtitle: "HYPOCHLORITE DE SODIUM EN SOLUTION",
+                usage: "Solution désinfectante et nettoyante multi-usages - Hygiène professionnelle",
+                adrCode: "8",
+                clpList: ["SGH05", "SGH09"],
+                targetCell: "cell-2",
+                zoneLabel: "Bac Bases & Chlorés",
+                mentionsH: [
+                    "H314 : Provoque de graves brûlures de la peau et de graves lésions des yeux.",
+                    "H400 / H411 : Très toxique pour les organismes aquatiques.",
+                    "EUH031 : Au contact d'un acide, dégage un gaz toxique."
+                ],
+                conseilsP: [
+                    "P260 : Ne pas respirer les vapeurs.",
+                    "P280 : Porter des gants et un équipement de protection des yeux/du visage."
+                ],
+                adrLine: "ADR : UN 1791 HYPOCHLORITE DE SODIUM EN SOLUTION, 8, GE III",
+                successMsg: "Bravo ! JAVELINE 5L (UN 1791 - Hypochlorite de sodium) rejoint la Cellule 2 (Bac Bases & Chlorés), bien séparée des acides (règle EUH031).",
+                errorHints: {
+                    "cell-1": "PIÈGE DU PICTOGRAMME CORROSIF SGH05 ! La Cellule 1 contient les ACIDES (UN 1789). L'étiquette de JAVELINE indique « Hypochlorite de sodium » et « EUH031 : au contact d'un acide, dégage un gaz toxique » !",
+                    "cell-3": "INTERDIT ! Jamais de produit chloré liquide avec les explosifs (UN 0209) ni les bouteilles de gaz sous pression."
+                }
+            },
+            UN1170: {
+                id: "UN1170",
+                un: "UN 1170",
+                chemicalName: "Éthanol 70% v/v",
+                commercialName: "ALCODIS 20L",
+                subtitle: "ÉTHANOL EN SOLUTION",
+                usage: "Désinfectant de surfaces à base d'alcool - Usage professionnel & hygiène",
+                adrCode: "3",
+                clpList: ["SGH02", "SGH07"],
+                targetCell: "cell-1",
+                zoneLabel: "Étagère Inflammables",
+                mentionsH: [
+                    "H225 : Liquide et vapeurs très inflammables.",
+                    "H319 : Provoque une sévère irritation des yeux."
+                ],
+                conseilsP: [
+                    "P210 : Tenir à l'écart de la chaleur, des étincelles et des flammes nues.",
+                    "P233 : Maintenir le récipient fermé de manière étanche.",
+                    "P240 : Mise à la terre et liaison équipotentielle."
+                ],
+                adrLine: "ADR : UN 1170 ÉTHANOL EN SOLUTION, 3, GE II",
+                successMsg: "Exact ! ALCODIS 20L (UN 1170 - Éthanol 70%, ADR 3 / SGH02) est placé en Cellule 1 sur son étagère dédiée aux inflammables, à l'écart des comburants.",
+                errorHints: {
+                    "cell-2": "RISQUE D'EXPLOSION / INCENDIE ! La Cellule 2 accueille les COMBURANTS (UN 1748 et UN 2014). La matrice INRS interdit de stocker Inflammables + Comburants ensemble !",
+                    "cell-3": "INTERDIT ! La Cellule 3 contient l'explosif TNT (UN 0209) : aucun liquide inflammable (SGH02) ne doit y être entreposé."
+                }
+            },
+            UN1748: {
+                id: "UN1748",
+                un: "UN 1748",
+                chemicalName: "Hypochlorite de calcium sec",
+                commercialName: "CHLORE CHOC 10kg",
+                subtitle: "HYPOCHLORITE DE CALCIUM GRANULÉS",
+                usage: "Traitement choc et désinfection rapide - Piscines collectives",
+                adrCode: "5.1",
+                clpList: ["SGH03", "SGH05", "SGH09"],
+                targetCell: "cell-2",
+                zoneLabel: "Étagère Comburants",
+                mentionsH: [
+                    "H272 : Peut aggraver un incendie ; comburant.",
+                    "H302 : Nocif en cas d'ingestion.",
+                    "H314 : Provoque de graves brûlures de la peau et des lésions des yeux.",
+                    "H400 : Très toxique pour les organismes aquatiques.",
+                    "EUH031 : Au contact d'un acide, dégage un gaz toxique."
+                ],
+                conseilsP: [
+                    "P220 : Tenir à l'écart des vêtements et d'autres matières combustibles.",
+                    "P280 : Porter des gants et un équipement de protection des yeux/du visage."
+                ],
+                adrLine: "ADR : UN 1748 HYPOCHLORITE DE CALCIUM SEC, 5.1, GE II",
+                successMsg: "Bien joué ! CHLORE CHOC 10kg (UN 1748 - Comburant ADR 5.1 / SGH03) va en Cellule 2, séparé à la fois des acides (EUH031) et des inflammables (P220).",
+                errorHints: {
+                    "cell-1": "DOUBLE DANGER (EUH031 + INCENDIE) ! La Cellule 1 contient l'acide UN 1789 (dégagement de gaz toxique EUH031) ET l'éthanol inflammable UN 1170 (comburant + inflammable = explosion) !",
+                    "cell-3": "INTERDIT PAR LA MATRICE ! Jamais de comburant (ADR 5.1) dans la cellule haute sécurité des explosifs (UN 0209)."
+                }
+            },
+            UN2014: {
+                id: "UN2014",
+                un: "UN 2014",
+                chemicalName: "Peroxyde d'hydrogène 35%",
+                commercialName: "OXYDANT PRO 10L",
+                subtitle: "PEROXYDE D'HYDROGÈNE EN SOLUTION AQUEUSE",
+                usage: "Traitement oxydant et désinfection - Piscines et hygiène",
+                adrCode: "5.1",
+                clpList: ["SGH03", "SGH05"],
+                targetCell: "cell-2",
+                zoneLabel: "Étagère Comburants",
+                mentionsH: [
+                    "H271 : Peut provoquer un incendie ou une explosion ; comburant puissant.",
+                    "H302 : Nocif en cas d'ingestion.",
+                    "H314 : Provoque de graves brûlures de la peau et de graves lésions des yeux."
+                ],
+                conseilsP: [
+                    "P210 : Tenir à l'écart de la chaleur, des étincelles et des flammes nues.",
+                    "P220 : Tenir à l'écart des vêtements et d'autres matières combustibles."
+                ],
+                adrLine: "ADR : UN 2014 PEROXYDE D'HYDROGÈNE EN SOLUTION AQUEUSE, 5.1 (8), GE II",
+                successMsg: "Exact ! OXYDANT PRO 10L (UN 2014 - Comburant puissant ADR 5.1 / SGH03) est compatible avec les comburants de la Cellule 2 (conseil P220 respecté).",
+                errorHints: {
+                    "cell-1": "EXPLOSION : Inflammable + Comburant = incompatibilité majeure ! UN 2014 (Comburant H271) ne doit jamais rejoindre l'éthanol inflammable (UN 1170) de la Cellule 1.",
+                    "cell-3": "INTERDIT ! Selon la matrice INRS, les comburants sont strictement interdits avec les explosifs (UN 0209)."
+                }
+            },
+            UN2810: {
+                id: "UN2810",
+                un: "UN 2810",
+                chemicalName: "Liquide toxique organique, N.S.A.",
+                commercialName: "ALGICIDE CHOC PRO 5L",
+                subtitle: "BIOCIDE CONCENTRÉ ANTI-ALGUES",
+                usage: "Solution biocide puissante (contient composés d'ammonium quaternaire)",
+                adrCode: "6",
+                clpList: ["SGH06", "SGH09"],
+                targetCell: "cell-2",
+                zoneLabel: "Armoire Toxiques",
+                mentionsH: [
+                    "H301 / H311 / H331 : Toxique par ingestion, contact cutané et inhalation.",
+                    "H410 : Très toxique pour les organismes aquatiques, effets néfastes à long terme."
+                ],
+                conseilsP: [
+                    "P261 : Éviter de respirer les vapeurs/brouillards.",
+                    "P273 : Éviter le rejet dans l'environnement.",
+                    "P311 : Appeler un CENTRE ANTIPOISON ou un médecin."
+                ],
+                adrLine: "ADR : UN 2810 LIQUIDE TOXIQUE ORGANIQUE, N.S.A., 6.1, GE II",
+                successMsg: "Parfait ! ALGICIDE CHOC PRO 5L (UN 2810 - Toxique ADR 6 / SGH06 + SGH09) est rangé dans l'armoire biocides sécurisée de la Cellule 2.",
+                errorHints: {
+                    "cell-1": "Non adapté : la Cellule 1 est dédiée aux acides (UN 1789) et inflammables (UN 1170). Range les biocides toxiques dans l'armoire sécurisée de la Cellule 2.",
+                    "cell-3": "INTERDIT ! La Cellule 3 est strictement réservée aux explosifs (P401) et aux bouteilles de gaz toxique sous pression (P403)."
+                }
+            },
+            UN3082: {
+                id: "UN3082",
+                un: "UN 3082",
+                chemicalName: "Algicide biocide ammonium quaternaire",
+                commercialName: "ALGI-CMR PRO 20L",
+                subtitle: "MATIÈRE DANGEREUSE POUR L'ENVIRONNEMENT, LIQUIDE",
+                usage: "Solution concentrée anti-algues à base de dérivés d'ammonium quaternaire",
+                adrCode: "9",
+                clpList: ["SGH08", "SGH09"],
+                targetCell: "cell-2",
+                zoneLabel: "Armoire sous clef P405",
+                mentionsH: [
+                    "H334 : Peut provoquer des symptômes d'allergie ou d'asthme par inhalation.",
+                    "H351 : Susceptible de provoquer le cancer (suspecté cancérogène).",
+                    "H373 : Risque présumé d'effets graves pour les organes.",
+                    "H410 : Très toxique pour les organismes aquatiques."
+                ],
+                conseilsP: [
+                    "P201 : Se procurer les instructions avant utilisation.",
+                    "P273 : Éviter le rejet dans l'environnement.",
+                    "P405 : Garder sous clef."
+                ],
+                adrLine: "ADR : UN 3082 MATIÈRE DANGEREUSE POUR L'ENVIRONNEMENT, 9, GE III",
+                successMsg: "Excellent ! ALGI-CMR PRO 20L (UN 3082 - CMR SGH08 H351 + Environnement SGH09) est placé dans l'armoire fermée à clef (P405) de la Cellule 2.",
+                errorHints: {
+                    "cell-1": "Incorrect : UN 3082 porte le pictogramme SGH08 (CMR - H351) et le conseil P405 (« Garder sous clef ») : il doit aller dans l'armoire fermée à clef de la Cellule 2.",
+                    "cell-3": "INTERDIT ! Ne jamais stocker un bidon liquide biocide dans le dépôt d'explosifs (UN 0209)."
+                }
+            },
+            UN0209: {
+                id: "UN0209",
+                un: "UN 0209",
+                chemicalName: "Trinitrotoluène (TNT)",
+                commercialName: "EXP-PISCINE PRO 5kg",
+                subtitle: "CHARGES DE MINAGE / DÉROCHAGE",
+                usage: "Matière explosive de type TNT - Travaux de génie civil et aménagement",
+                adrCode: "1.1D",
+                clpList: ["SGH01"],
+                targetCell: "cell-3",
+                zoneLabel: "Dépôt explosifs agréé P401",
+                mentionsH: [
+                    "H201 : Explosif ; danger d'explosion en masse.",
+                    "H301 / H311 / H331 : Toxique par ingestion, contact cutané et inhalation.",
+                    "H373 : Risque présumé d'effets graves pour les organes.",
+                    "H411 : Toxique pour les organismes aquatiques."
+                ],
+                conseilsP: [
+                    "P210 : Tenir à l'écart de la chaleur, des étincelles et des flammes nues.",
+                    "P230 : Maintenir humidifié avec de l'eau.",
+                    "P401 : Stocker conformément à la réglementation nationale (dépôt d'explosifs agréé)."
+                ],
+                adrLine: "ADR : UN 0209 TRINITROTOLUÈNE (TNT), 1.1D, GE II",
+                successMsg: "Parfait ! EXP-PISCINE PRO 5kg (UN 0209 - TNT, ADR 1.1D / SGH01) est isolé dans le dépôt d'explosifs agréé (P401) de la Cellule 3.",
+                errorHints: {
+                    "cell-1": "INTERDIT : Les explosifs UN 0209 ne se stockent avec aucune autre famille (P401). La matrice INRS affiche INTERDIT sur toute la ligne des Explosifs !",
+                    "cell-2": "INTERDIT : Les explosifs UN 0209 ne se stockent avec aucune autre famille (P401). Jamais avec des comburants ou des biocides !"
+                }
+            },
+            UN1017: {
+                id: "UN1017",
+                un: "UN 1017",
+                chemicalName: "Chlore liquéfié (gaz sous pression)",
+                commercialName: "CHLORE GAZ 50kg",
+                subtitle: "CHLORE GAZEUX SOUS PRESSION",
+                usage: "Désinfectant gazeux pour le traitement des eaux de piscines collectives",
+                adrCode: "2",
+                clpList: ["SGH04", "SGH06", "SGH05", "SGH09"],
+                targetCell: "cell-3",
+                zoneLabel: "Cage ventilée gaz P403",
+                mentionsH: [
+                    "H280 : Contient un gaz sous pression ; peut exploser sous l'effet de la chaleur.",
+                    "H330 : Mortel par inhalation.",
+                    "H315 / H319 / H335 : Provoque une irritation cutanée, oculaire et respiratoire.",
+                    "H400 : Très toxique pour les organismes aquatiques."
+                ],
+                conseilsP: [
+                    "P260 : Ne pas respirer les gaz.",
+                    "P284 : Porter un équipement de protection respiratoire.",
+                    "P410+P403 : Protéger du rayonnement solaire. Stocker dans un endroit bien ventilé."
+                ],
+                adrLine: "ADR : UN 1017 CHLORE, 2.3 (5.1, 8), GE -",
+                successMsg: "Bravo ! CHLORE GAZ 50kg (UN 1017 - 4 pictogrammes CLP : SGH04, SGH06, SGH05, SGH09) est arrimé dans la cage ventilée haute sécurité (P403) de la Cellule 3.",
+                errorHints: {
+                    "cell-1": "DANGER MORTEL ! UN 1017 est une bouteille de gaz toxique sous pression (ADR 2 / SGH04 / SGH06, mortel par inhalation H330) : il exige une cage ventilée haute sécurité (P403), jamais avec les acides !",
+                    "cell-2": "Incorrect : une bouteille de 50 kg de gaz toxique sous pression (ADR 2 / SGH04 / SGH06) ne va pas dans une armoire standard : elle requiert la cage ventilée isolée (P403) de la Cellule 3."
+                }
+            }
+        };
+
+        /**
+         * =====================================================================
+         * 4. DÉFINITION DES 3 CELLULES DE STOCKAGE (QUOTAS : 2 / 5 / 2 = 9)
+         * =====================================================================
+         */
+        const STORAGE_CELLS = [
+            {
+                id: "cell-1",
+                title: "Cellule 1 — Acides & Inflammables",
+                subtitle: "Bacs PEHD séparés • Zéro contact métal (H290) • Sans comburant",
+                themeClass: "theme-c1",
+                expectedIds: ["UN1789", "UN1170"]
+            },
+            {
+                id: "cell-2",
+                title: "Cellule 2 — Bases, Comburants & Biocides",
+                subtitle: "Sans Acide (EUH031) ni Inflammable • Armoire sous clef (P405)",
+                themeClass: "theme-c2",
+                expectedIds: ["UN1791", "UN1748", "UN2014", "UN2810", "UN3082"]
+            },
+            {
+                id: "cell-3",
+                title: "Cellule 3 — Haute Sécurité",
+                subtitle: "Dépôt explosifs agréé isolé (P401) & Cage ventilée gaz toxiques (P403)",
+                themeClass: "theme-c3",
+                expectedIds: ["UN0209", "UN1017"]
+            }
+        ];
+
+        /**
+         * =====================================================================
+         * 5. ÉTAT DU JEU & LOGIQUE INTERACTIVE
+         * =====================================================================
+         */
+        let productOrder = [];
+        let selectedProductId = null;
+        let placedItemsMap = {
+            "cell-1": [],
+            "cell-2": [],
+            "cell-3": []
+        };
+        let score = 0;
+        let mistakesCount = 0;
+        let activeModalProductId = null;
+
+        const productsDock = document.getElementById("products-dock");
+        const cellsContainer = document.getElementById("cells-container");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackMessage = document.getElementById("feedback-message");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const selectedIndicator = document.getElementById("selected-indicator");
+        const dockRemainingCount = document.getElementById("dock-remaining-count");
+        const progressBar = document.getElementById("progress-bar");
+        const progressText = document.getElementById("progress-text");
+        const scoreDisplay = document.getElementById("score-display");
+        const completionPanel = document.getElementById("completion-panel");
+        const completionSummary = document.getElementById("completion-summary");
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function initGame() {
+            productOrder = shuffleArray(Object.keys(PRODUCTS_DB));
+            selectedProductId = null;
+            placedItemsMap = {
+                "cell-1": [],
+                "cell-2": [],
+                "cell-3": []
+            };
+            score = 0;
+            mistakesCount = 0;
+            completionPanel.classList.add("hidden");
+            hideFeedback();
+            renderAll();
+        }
+
+        function renderGlossary() {
+            const grid = document.getElementById("glossary-grid");
+            grid.innerHTML = "";
+            Object.values(PICTOGRAMS_CLP).forEach(p => {
+                const card = document.createElement("div");
+                card.style.cssText = "background:#ffffff;border:1px solid #cbd5e1;border-radius:12px;padding:8px;display:flex;align-items:flex-start;gap:8px;";
+                card.innerHTML = `
+                    <div style="width:38px;height:38px;flex-shrink:0;">${p.svg("picto-svg-card")}</div>
+                    <div style="min-width:0;">
+                        <p style="margin:0;font-weight:900;font-size:12px;color:#0f172a;">${p.code} • ${p.name}</p>
+                        <p style="margin:2px 0 0;font-size:11px;color:#475569;line-height:1.3;">${p.desc}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderAll() {
+            const placedSet = new Set(Object.values(placedItemsMap).flat());
+            const remainingIds = productOrder.filter(id => !placedSet.has(id));
+            const total = 9;
+            const done = placedSet.size;
+
+            // Compteurs globaux
+            const pct = Math.round((done / total) * 100);
+            progressBar.style.width = `${pct}%`;
+            progressText.textContent = `${done} / ${total} produits rangés`;
+            dockRemainingCount.textContent = remainingIds.length;
+            scoreDisplay.textContent = `Score : ${score} pts`;
+            selectedIndicator.classList.toggle("hidden", !selectedProductId);
+
+            // Rendu des cartes produits restantes sur le quai
+            productsDock.innerHTML = "";
+            if (remainingIds.length === 0) {
+                productsDock.innerHTML = `
+                    <div style="grid-column:1 / -1;text-align:center;padding:18px;background:#ecfdf5;border:1.5px dashed #10b981;border-radius:14px;color:#065f46;font-weight:800;font-size:13px;">
+                        ✔ Quai de réception vide : les 9 produits chimiques sont tous stockés en sécurité !
+                    </div>
+                `;
+            } else {
+                remainingIds.forEach(pid => {
+                    const prod = PRODUCTS_DB[pid];
+                    const isSelected = pid === selectedProductId;
+                    const clpIconsHTML = prod.clpList
+                        .map(code => PICTOGRAMS_CLP[code].svg("picto-svg-card"))
+                        .join("");
+
+                    const card = document.createElement("div");
+                    card.className = `draggable-card ${isSelected ? "card-selected" : ""}`;
+                    card.setAttribute("draggable", "true");
+                    card.setAttribute("role", "button");
+                    card.setAttribute("tabindex", "0");
+                    card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+                    card.innerHTML = `
+                        <div>
+                            <div class="card-top-row">
+                                <span class="un-tag">${prod.un}</span>
+                                <button type="button" class="btn-zoom-label" title="Ouvrir l'étiquette complète">🔍 Étiquette</button>
+                            </div>
+                            <div class="pictos-strip" style="margin-top:5px;">
+                                ${clpIconsHTML}
+                            </div>
+                            <div style="margin-top:5px;">
+                                <p class="prod-comm">${prod.commercialName}</p>
+                                <p class="prod-chem">${prod.chemicalName}</p>
+                            </div>
+                        </div>
+                        <div class="card-foot">
+                            ${isSelected ? "✔ Sélectionné" : "Toucher / Glisser"}
+                        </div>
+                    `;
+
+                    // Bouton zoom étiquette
+                    card.querySelector(".btn-zoom-label").addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        openLabelModal(pid);
+                    });
+
+                    // Sélection tactile / clic
+                    card.addEventListener("click", () => {
+                        selectedProductId = (selectedProductId === pid) ? null : pid;
+                        renderAll();
+                    });
+                    card.addEventListener("keydown", (e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            selectedProductId = (selectedProductId === pid) ? null : pid;
+                            renderAll();
+                        }
+                    });
+
+                    // Glisser-déposer souris
+                    card.addEventListener("dragstart", (e) => {
+                        selectedProductId = pid;
+                        e.dataTransfer.setData("text/plain", pid);
+                        card.classList.add("dragging-ghost");
+                    });
+                    card.addEventListener("dragend", () => {
+                        card.classList.remove("dragging-ghost");
+                    });
+
+                    productsDock.appendChild(card);
+                });
+            }
+
+            // Rendu des 3 Cellules de stockage
+            cellsContainer.innerHTML = "";
+            STORAGE_CELLS.forEach(cell => {
+                const placedList = placedItemsMap[cell.id] || [];
+                const expectedCount = cell.expectedIds.length;
+                const isTargetReady = Boolean(selectedProductId);
+
+                const cellEl = document.createElement("div");
+                cellEl.className = `cell-card ${cell.themeClass} ${isTargetReady ? "cell-ready" : ""}`;
+                cellEl.dataset.cellId = cell.id;
+
+                let badgesHTML = "";
+                placedList.forEach(pid => {
+                    const item = PRODUCTS_DB[pid];
+                    badgesHTML += `
+                        <div class="placed-badge pop-in">
+                            <div style="min-width:0;">
+                                <span style="display:block;font-size:10px;color:#047857;">${item.un} • ${item.zoneLabel}</span>
+                                <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✔ ${item.commercialName}</span>
+                            </div>
+                            <span style="background:#d1fae5;color:#065f46;font-size:10px;padding:2px 6px;border-radius:6px;flex-shrink:0;">OK</span>
+                        </div>
+                    `;
+                });
+
+                if (placedList.length === 0) {
+                    badgesHTML = `
+                        <div class="empty-slot-msg">
+                            ${isTargetReady ? "👇 Touchez cette cellule pour déposer le produit" : `Cellule prête (${expectedCount} produits attendus)`}
+                        </div>
+                    `;
+                }
+
+                cellEl.innerHTML = `
+                    <div>
+                        <div class="cell-header">
+                            <div>
+                                <h3 class="cell-title">${cell.title}</h3>
+                                <p class="cell-sub">${cell.subtitle}</p>
+                            </div>
+                            <span class="cell-counter">${placedList.length}/${expectedCount}</span>
+                        </div>
+                        <div class="cell-body">
+                            <div class="bac-pehd">
+                                ${badgesHTML}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metal-shelf">
+                        <span>Zéro contact métallique</span>
+                        <span>🛡️ Bac PEHD</span>
+                    </div>
+                `;
+
+                // Cliquer-déposer tactile
+                cellEl.addEventListener("click", () => {
+                    if (selectedProductId) {
+                        attemptDrop(selectedProductId, cell.id);
+                    } else {
+                        showFeedback(
+                            "info",
+                            "Sélectionnez d'abord un produit",
+                            "Touchez l'un des produits dans « 1. Quai de réception » (ou consultez son étiquette 🔍) puis touchez la cellule correspondante."
+                        );
+                    }
+                });
+
+                // Glisser-déposer HTML5
+                cellEl.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    cellEl.classList.add("drop-zone-active");
+                });
+                cellEl.addEventListener("dragleave", () => {
+                    cellEl.classList.remove("drop-zone-active");
+                });
+                cellEl.addEventListener("drop", (e) => {
+                    e.preventDefault();
+                    cellEl.classList.remove("drop-zone-active");
+                    const droppedId = e.dataTransfer.getData("text/plain") || selectedProductId;
+                    if (droppedId) {
+                        attemptDrop(droppedId, cell.id);
+                    }
+                });
+
+                cellsContainer.appendChild(cellEl);
+            });
+
+            // Vérification fin des 9 produits
+            if (done === total) {
+                const totalAttempts = total + mistakesCount;
+                const accuracy = Math.round((total / totalAttempts) * 100);
+                completionSummary.textContent = `Score final : ${score} points • Précision : ${accuracy}% (${mistakesCount} erreur${mistakesCount > 1 ? "s" : ""} corrigée${mistakesCount > 1 ? "s" : ""}).`;
+                completionPanel.classList.remove("hidden");
+                completionPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+
+        function attemptDrop(productId, cellId) {
+            const product = PRODUCTS_DB[productId];
+            if (!product) return;
+
+            if (product.targetCell === cellId) {
+                placedItemsMap[cellId].push(productId);
+                selectedProductId = null;
+                score += 100;
+                showFeedback("success", `✔ Bien rangé : ${product.un} (${product.commercialName})`, product.successMsg);
+                renderAll();
+            } else {
+                mistakesCount++;
+                score = Math.max(0, score - 25);
+                selectedProductId = null;
+                const hint = product.errorHints[cellId] || "Incompatibilité détectée ! Consultez l'étiquette 🔍 ou la Fiche Synthèse.";
+                showFeedback("error", `⚠️ Erreur de stockage : ${product.un} (${product.commercialName})`, hint);
+                renderAll();
+
+                const cellDom = cellsContainer.querySelector(`[data-cell-id="${cellId}"]`);
+                if (cellDom) {
+                    cellDom.classList.add("shake-error");
+                    setTimeout(() => cellDom.classList.remove("shake-error"), 480);
+                }
+            }
+        }
+
+        function showFeedback(type, title, message) {
+            feedbackBox.classList.remove("hidden", "feedback-success", "feedback-error", "feedback-info");
+            if (type === "success") {
+                feedbackBox.classList.add("feedback-success");
+                feedbackIcon.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#059669;color:#fff;font-weight:900;">✓</span>`;
+            } else if (type === "error") {
+                feedbackBox.classList.add("feedback-error");
+                feedbackIcon.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;">!</span>`;
+            } else {
+                feedbackBox.classList.add("feedback-info");
+                feedbackIcon.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;">i</span>`;
+            }
+            feedbackTitle.textContent = title;
+            feedbackMessage.textContent = message;
+        }
+
+        function hideFeedback() {
+            feedbackBox.classList.add("hidden");
+        }
+
+        /**
+         * MODALE ZOOM ÉTIQUETTE RÉGLEMENTAIRE COMPLÈTE
+         */
+        const labelModal = document.getElementById("label-modal");
+
+        function openLabelModal(productId) {
+            const prod = PRODUCTS_DB[productId];
+            if (!prod) return;
+            activeModalProductId = productId;
+
+            document.getElementById("lbl-un").textContent = prod.un;
+            document.getElementById("label-modal-title").textContent = prod.subtitle;
+            document.getElementById("lbl-adr-box").innerHTML = PLAQUES_ADR[prod.adrCode];
+            document.getElementById("lbl-clp-box").innerHTML = prod.clpList
+                .map(code => `
+                    <div style="display:flex;flex-direction:column;align-items:center;">
+                        <div style="width:46px;height:46px;">${PICTOGRAMS_CLP[code].svg("picto-svg-card")}</div>
+                        <span style="font-size:9.5px;font-weight:800;color:#334155;">${code}</span>
+                    </div>
+                `).join("");
+            document.getElementById("lbl-clp-count").textContent = `${prod.clpList.length} PICTOGRAMME${prod.clpList.length > 1 ? "S" : ""} CLP`;
+            document.getElementById("lbl-commercial").textContent = prod.commercialName;
+            document.getElementById("lbl-subtitle").textContent = prod.chemicalName;
+            document.getElementById("lbl-usage").textContent = prod.usage;
+            document.getElementById("lbl-h-list").innerHTML = prod.mentionsH.map(h => `<li>${h}</li>`).join("");
+            document.getElementById("lbl-p-list").innerHTML = prod.conseilsP.map(p => `<li>${p}</li>`).join("");
+            document.getElementById("lbl-adr-line").textContent = prod.adrLine;
+
+            // Ajuster la taille SVG dans la modale
+            document.querySelectorAll("#lbl-clp-box svg").forEach(svg => {
+                svg.style.width = "46px";
+                svg.style.height = "46px";
+            });
+
+            labelModal.classList.remove("hidden");
+        }
+
+        function closeLabelModal() {
+            labelModal.classList.add("hidden");
+            activeModalProductId = null;
+        }
+
+        document.getElementById("btn-close-label").addEventListener("click", closeLabelModal);
+        labelModal.addEventListener("click", (e) => {
+            if (e.target === labelModal) closeLabelModal();
+        });
+        document.getElementById("btn-select-from-label").addEventListener("click", () => {
+            if (activeModalProductId) {
+                selectedProductId = activeModalProductId;
+                closeLabelModal();
+                renderAll();
+            }
+        });
+
+        /**
+         * MODALE FICHE SYNTHÈSE (4 ONGLETS)
+         */
+        const guideModal = document.getElementById("guide-modal");
+        const guideTabs = document.querySelectorAll(".guide-tab");
+        const guideTabContents = document.querySelectorAll(".guide-tab-content");
+
+        function openGuide(defaultTabId = "tab-acide-base") {
+            switchGuideTab(defaultTabId);
+            guideModal.classList.remove("hidden");
+        }
+
+        function closeGuide() {
+            guideModal.classList.add("hidden");
+        }
+
+        function switchGuideTab(tabId) {
+            guideTabs.forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.tab === tabId);
+            });
+            guideTabContents.forEach(panel => {
+                panel.classList.toggle("hidden", panel.id !== tabId);
+            });
+        }
+
+        document.getElementById("btn-open-guide").addEventListener("click", () => openGuide("tab-acide-base"));
+        document.getElementById("btn-hint-banner").addEventListener("click", () => openGuide("tab-pictos"));
+        document.getElementById("btn-close-guide").addEventListener("click", closeGuide);
+        document.getElementById("btn-back-to-game").addEventListener("click", closeGuide);
+        document.getElementById("btn-close-feedback").addEventListener("click", hideFeedback);
+
+        guideModal.addEventListener("click", (e) => {
+            if (e.target === guideModal) closeGuide();
+        });
+
+        guideTabs.forEach(tab => {
+            tab.addEventListener("click", () => switchGuideTab(tab.dataset.tab));
+        });
+
+        document.getElementById("btn-restart").addEventListener("click", () => {
+            initGame();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderGlossary();
+            initGame();
+        });
+    </script>
+</body>
+</html>
