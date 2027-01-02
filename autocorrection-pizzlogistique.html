@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Corrigé — Pizz'Logistique</title>
+<style>
+  :root {
+    --bleu: #1F4E79;
+    --bleu-clair: #4472C4;
+    --vert: #2E7D32;
+    --rouge: #C00000;
+    --orange: #E66A00;
+    --fond: #F5F5F5;
+    --carte: #FFFFFF;
+    --bordure: #DDDDDD;
+    --texte: #333333;
+    --texte-doux: #666666;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    line-height: 1.6;
+    padding-bottom: 30px;
+  }
+
+  /* ===== HEADER ===== */
+  header {
+    background: linear-gradient(135deg, var(--bleu), var(--bleu-clair));
+    color: white;
+    padding: 20px 16px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.2em; margin-bottom: 4px; }
+  header p { font-size: 0.8em; opacity: 0.85; }
+
+  /* ===== CONSIGNE ===== */
+  .consigne-generale {
+    background: #FFF8E6;
+    border-bottom: 1px solid #FFE0A3;
+    padding: 12px 16px;
+    font-size: 0.85em;
+    text-align: center;
+    color: var(--texte);
+  }
+
+  /* ===== NAV TABS ===== */
+  nav {
+    display: flex;
+    overflow-x: auto;
+    background: white;
+    border-bottom: 1px solid var(--bordure);
+    position: sticky;
+    top: 0;
+    z-index: 98;
+    -webkit-overflow-scrolling: touch;
+  }
+  nav button {
+    flex: 1;
+    min-width: 90px;
+    padding: 14px 8px;
+    border: none;
+    background: none;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: var(--texte-doux);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  nav button.active {
+    color: var(--bleu);
+    border-bottom-color: var(--bleu);
+    background: #F0F4FA;
+  }
+
+  /* ===== CONTENT ===== */
+  main { padding: 16px; max-width: 700px; margin: 0 auto; }
+  .part-section { display: none; }
+  .part-section.active { display: block; }
+
+  .part-intro {
+    background: #E8EEF7;
+    border-left: 4px solid var(--bleu);
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 16px;
+    font-size: 0.9em;
+  }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: var(--carte);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    border: 1px solid var(--bordure);
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-title { font-weight: 700; font-size: 0.95em; color: var(--bleu); flex: 1; }
+  .q-points {
+    background: var(--bleu);
+    color: white;
+    font-size: 0.75em;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .q-consigne {
+    font-size: 0.85em;
+    color: var(--texte-doux);
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .q-data {
+    background: #FFF8E6;
+    border: 1px solid #FFE0A3;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.85em;
+    margin-bottom: 12px;
+  }
+  .q-data strong { color: var(--orange); }
+
+  /* ===== REVEAL BUTTON ===== */
+  .reveal-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    background: #F0F4FA;
+    border: 2px dashed var(--bleu-clair);
+    border-radius: 8px;
+    color: var(--bleu);
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  .reveal-btn:active { background: #E0E8F5; transform: scale(0.98); }
+  .reveal-btn.revealed {
+    background: var(--bleu);
+    color: white;
+    border-style: solid;
+    border-color: var(--bleu);
+  }
+
+  /* ===== CORRECTION CONTENT ===== */
+  .correction {
+    display: none;
+    background: #F0F8F0;
+    border: 1px solid #C8E6C9;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 4px;
+    font-size: 0.88em;
+  }
+  .correction.visible { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+  .correction h4 {
+    color: var(--vert);
+    font-size: 0.85em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .correction ul { padding-left: 18px; }
+  .correction li { margin-bottom: 6px; }
+  .correction .formule {
+    background: white;
+    border-left: 3px solid var(--vert);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 8px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95em;
+  }
+  .correction table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.85em;
+  }
+  .correction th, .correction td {
+    border: 1px solid #C8E6C9;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .correction th { background: #E8F5E9; font-size: 0.9em; }
+  .badge-pt {
+    display: inline-block;
+    background: var(--vert);
+    color: white;
+    font-size: 0.7em;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-left: 4px;
+    font-weight: bold;
+  }
+  .a-completer {
+    background: #FFF4E5;
+    border: 1px solid #FFCC80;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+    font-size: 0.85em;
+  }
+  .a-completer strong { color: var(--orange); }
+
+  /* ===== CALCULATOR ===== */
+  .calculator {
+    background: #EBF3FB;
+    border: 1px solid #BBDEFB;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .calculator h4 {
+    color: var(--bleu);
+    font-size: 0.85em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .calc-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .calc-row label { font-size: 0.85em; flex: 1; min-width: 120px; }
+  .calc-row input {
+    width: 80px;
+    padding: 10px;
+    border: 2px solid var(--bordure);
+    border-radius: 8px;
+    font-size: 1em;
+    text-align: center;
+    font-weight: bold;
+  }
+  .calc-row input:focus { outline: none; border-color: var(--bleu-clair); }
+  .calc-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--bleu-clair);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .calc-btn:active { transform: scale(0.98); background: var(--bleu); }
+  .calc-result {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9em;
+    text-align: center;
+    font-weight: 600;
+  }
+  .calc-result.visible { display: block; animation: fadeIn 0.3s ease; }
+  .calc-result.correct { background: #E8F5E9; color: var(--vert); border: 1px solid #A5D6A7; }
+  .calc-result.wrong { background: #FDECEA; color: var(--rouge); border: 1px solid #EF9A9A; }
+  .calc-result .detail {
+    display: block;
+    font-weight: normal;
+    font-size: 0.85em;
+    margin-top: 6px;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ===== FEUX TRICOLORES INTERACTIF ===== */
+  .feux-table { width: 100%; border-collapse: collapse; font-size: 0.85em; margin: 8px 0; }
+  .feux-table th { background: var(--bleu); color: white; padding: 8px 6px; font-size: 0.85em; }
+  .feux-table td { border: 1px solid var(--bordure); padding: 8px 6px; text-align: center; }
+  .feux-table td:first-child { text-align: left; font-weight: 600; }
+  .feu-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 3px solid var(--bordure);
+    background: white;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.15s;
+  }
+  .feu-btn.vert.selected { background: #4CAF50; border-color: #2E7D32; }
+  .feu-btn.rouge.selected { background: #F44336; border-color: #C00000; }
+
+  .hint { font-size: 0.8em; color: var(--texte-doux); font-style: italic; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 Corrigé — Pizz'Logistique</h1>
+  <p>C231/232 — L'approvisionnement ligne de production</p>
+</header>
+
+<div class="consigne-generale">
+  💡 <strong>Comment utiliser ce corrigé :</strong> cherche d'abord sur ta copie, puis ouvre le corrigé
+  pour <strong>compléter ce qui manque</strong> dans tes réponses. Pour les calculs, refais-les toi-même
+  avec les calculateurs avant de regarder la solution.
+</div>
+
+<nav id="nav">
+  <button data-part="1" class="active" onclick="showPart(1)">📖 Vocabulaire</button>
+  <button data-part="2" onclick="showPart(2)">🧮 Calculs KPIs</button>
+  <button data-part="3" onclick="showPart(3)">📦 Rupture stock</button>
+  <button data-part="4" onclick="showPart(4)">🔧 Qualité & 5S</button>
+</nav>
+
+<main>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 1 -->
+  <!-- ================================================== -->
+  <section id="part-1" class="part-section active">
+    <div class="part-intro">
+      <strong>Partie 1 — Vocabulaire, Concepts de Production & KPI (10 points)</strong><br>
+      Compare ta réponse avec le corrigé et complète les éléments qui manquent sur ta copie.
+    </div>
+
+    <!-- Q1.1a -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.1a — L'Amélioration Continue & le cycle PDCA</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Définir l'Amélioration Continue et expliquer l'objectif du cycle PDCA (Roue de Deming).</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">1 pt</span> : Démarche progressive et permanente visant à optimiser les processus, la qualité et la productivité de l'atelier en éliminant les gaspillages et les dysfonctionnements.</li>
+          <li><strong>Cycle PDCA</strong> <span class="badge-pt">1 pt</span> : 4 étapes itératives —<br>
+            <strong>P</strong>lan = Planifier l'action<br>
+            <strong>D</strong>o = Déployer / Tester<br>
+            <strong>C</strong>heck = Contrôler les résultats via des KPI<br>
+            <strong>A</strong>ct = Standardiser et pérenniser</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu bien cité les 4 étapes du PDCA avec leur signification ? C'est souvent ce qui manque.</div>
+      </div>
+    </div>
+
+    <!-- Q1.1b -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.1b — Un KPI (Indicateur Clé de Performance)</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Définir un KPI et préciser son rôle dans la gestion d'atelier.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">1 pt</span> : Donnée <strong>chiffrée et mesurable</strong> permettant d'évaluer l'efficacité d'un processus ou d'une ligne de production <strong>par rapport à un objectif fixé</strong>.</li>
+          <li><strong>Rôle</strong> <span class="badge-pt">1 pt</span> : Piloter objectivement l'activité, détecter rapidement les dérives (taux de rebut, retards…) et guider la prise de décision.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> les mots <strong>« chiffrée et mesurable »</strong> et <strong>« par rapport à un objectif »</strong> doivent apparaître dans ta définition.</div>
+      </div>
+    </div>
+
+    <!-- Q1.2a -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.2a — Flux Poussé vs Flux Tiré</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Quelle est la différence essentielle ? Lequel est déclenché par la commande client ?</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Flux Poussé</strong> <span class="badge-pt">0,5 pt</span> : production lancée à partir de <strong>prévisions de ventes</strong> → produits fabriqués puis stockés (risque de surproduction).</li>
+          <li><strong>Flux Tiré</strong> <span class="badge-pt">0,5 pt</span> : production déclenchée uniquement par la <strong>demande réelle</strong> (juste-à-temps), limitant les stocks.</li>
+          <li><strong>Déclenchement</strong> <span class="badge-pt">0,5 pt</span> : c'est le <strong>Flux Tiré</strong> qui est déclenché par la commande client.</li>
+        </ul>
+        <div class="a-completer">⚠️ <strong>Erreur fréquente :</strong> ne pas inverser ! C'est bien le flux <strong>tiré</strong> qui part de la commande client. Corrige ta copie si tu avais inversé.</div>
+      </div>
+    </div>
+
+    <!-- Q1.2b -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.2b — Le Goulot d'étranglement</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définir cette notion et expliquer son impact sur les en-cours (WIP).</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> <span class="badge-pt">0,75 pt</span> : Poste ou ressource dont la <strong>capacité de production est inférieure à la demande</strong>, limitant le débit global de toute la ligne.</li>
+          <li><strong>Impact sur les en-cours</strong> <span class="badge-pt">0,75 pt</span> : accumulation de stocks intermédiaires (WIP) <strong>en amont</strong> du goulot et ralentissement des livraisons <strong>en aval</strong>.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu parlé de <strong>capacité inférieure</strong> ET de l'<strong>accumulation des en-cours en amont</strong> ?</div>
+      </div>
+    </div>
+
+    <!-- Q1.3 Kitting -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.3 — Kitting / Zone de Kitting</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définir le Kitting et son intérêt.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> : Opération logistique consistant à <strong>regrouper et préparer à l'avance</strong>, dans un kit dédié (bac ou plateau), l'ensemble des composants nécessaires à un ordre de fabrication <strong>avant son arrivée sur la ligne</strong>.</li>
+          <li><strong>Intérêt</strong> : Évite les recherches de pièces et les ruptures au poste de travail.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> les notions de <strong>« préparer à l'avance »</strong> et de <strong>« kit dédié »</strong> sont essentielles.</div>
+      </div>
+    </div>
+
+    <!-- Q1.3 Kanban -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">1.3 — KANBAN</span>
+        <span class="q-points">1,5 pt</span>
+      </div>
+      <p class="q-consigne">Définir le Kanban et son intérêt.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Définition</strong> : Système <strong>visuel</strong> de gestion des stocks en <strong>flux tiré</strong> (étiquette, carte ou emplacement matérialisé) qui déclenche <strong>automatiquement le réapprovisionnement</strong> dès qu'un <strong>seuil minimal</strong> est atteint.</li>
+          <li><strong>Intérêt</strong> : Évite à la fois la rupture de stock et le surstockage en bord de ligne.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu mentionné le <strong>caractère visuel</strong>, le <strong>flux tiré</strong> et le <strong>déclenchement du réapprovisionnement sur seuil</strong> ?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 2 -->
+  <!-- ================================================== -->
+  <section id="part-2" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 2 — Calculs Appliqués de KPIs & Audit de Performance (10 points)</strong><br>
+      <strong>Refais d'abord les calculs toi-même</strong> avec les calculateurs, puis ouvre le corrigé pour vérifier et compléter ton analyse.
+    </div>
+
+    <div class="q-data">
+      <strong>📋 Données de l'audit (Manche 1) — les mêmes que sur ton sujet :</strong><br>
+      • Commandes clients reçues : <strong>20</strong> pizzas<br>
+      • Pizzas totales fabriquées : <strong>25</strong><br>
+      • Pizzas conformes (QC) : <strong>22</strong> (3 rejetées)<br>
+      • Livraisons à temps : <strong>18</strong><br>
+      • Ingrédients consommés : <strong>150</strong> (dont <strong>15</strong> perdus/abîmés)
+    </div>
+
+    <!-- Q2.1 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">2.1 — KPI 1 : Taux de Conformité</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible = 100 %. Calculer le taux de conformité de l'équipe.</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Pizzas conformes (numérateur) :</label>
+          <input type="number" id="kpi1-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Pizzas totales produites (dénominateur) :</label>
+          <input type="number" id="kpi1-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI1()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi1-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (pizzas conformes ÷ total produites) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (22 ÷ 25) × 100 = 0,88 × 100 = <strong>88 %</strong></div>
+        <div class="formule">Analyse <span class="badge-pt">1 pt</span> : Objectif de 100 % <strong>non atteint</strong> (écart de −12 points dû aux 3 pizzas rejetées).</div>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu bien écrit les <strong>3 éléments</strong> : la formule, le calcul posé, et l'analyse (comparaison à l'objectif) ?</div>
+      </div>
+    </div>
+
+    <!-- Q2.2 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">2.2 — KPI 2 : Taux de Service Client</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible ≥ 95 %. Calculer le taux de service (respect des délais).</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Livraisons à temps (numérateur) :</label>
+          <input type="number" id="kpi2-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Commandes reçues (dénominateur) :</label>
+          <input type="number" id="kpi2-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI2()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi2-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (livraisons à temps ÷ total commandes) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (18 ÷ 20) × 100 = 0,90 × 100 = <strong>90 %</strong></div>
+        <div class="formule">Analyse <span class="badge-pt">1 pt</span> : Objectif (≥ 95 %) <strong>non atteint</strong> : 2 commandes sur 20 livrées en retard.</div>
+        <div class="a-completer">⚠️ <strong>Attention :</strong> le dénominateur est le nombre de <strong>commandes reçues (20)</strong>, pas les pizzas produites ! Et n'oublie pas l'analyse.</div>
+      </div>
+    </div>
+
+    <!-- Q2.3 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">2.3 — KPI 3 : Taux de Gaspillage</span>
+        <span class="q-points">3 pts</span>
+      </div>
+      <p class="q-consigne">Objectif cible ≤ 3 %. Calculer le taux de gaspillage en ingrédients perdus.</p>
+
+      <div class="calculator">
+        <h4>🧮 Refais le calcul toi-même</h4>
+        <div class="calc-row">
+          <label>Ingrédients perdus (numérateur) :</label>
+          <input type="number" id="kpi3-num" placeholder="?" inputmode="numeric">
+        </div>
+        <div class="calc-row">
+          <label>Total ingrédients consommés (dénominateur) :</label>
+          <input type="number" id="kpi3-den" placeholder="?" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="checkKPI3()">Vérifier mon calcul</button>
+        <div class="calc-result" id="kpi3-result"></div>
+      </div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé détaillé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <div class="formule">Formule <span class="badge-pt">1 pt</span> : Taux = (ingrédients perdus ÷ total consommés) × 100</div>
+        <div class="formule">Calcul <span class="badge-pt">1 pt</span> : (15 ÷ 150) × 100 = 0,10 × 100 = <strong>10 %</strong></div>
+        <div class="formule">Commentaire <span class="badge-pt">1 pt</span> : Objectif <strong>non atteint</strong> : 10 % est plus de 3 fois supérieur au seuil toléré (≤ 3 %), ce qui dégrade fortement la marge.</div>
+        <div class="a-completer">⚠️ <strong>Attention :</strong> on parle d'<strong>ingrédients</strong> (15 perdus sur 150 consommés), pas de pizzas ! Et le résultat (10 %) <strong>dépasse</strong> l'objectif de 3 %.</div>
+      </div>
+    </div>
+
+    <!-- Q2.4 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">2.4 — Synthèse : Feux Tricolores</span>
+        <span class="q-points">1 pt</span>
+      </div>
+      <p class="q-consigne">Pour chaque KPI, indiquer si l'objectif est ATTEINT (🟢) ou NON ATTEINT (🔴).</p>
+
+      <table class="feux-table">
+        <tr><th>KPI</th><th>Objectif</th><th>Résultat</th><th>Vert</th><th>Rouge</th></tr>
+        <tr>
+          <td>KPI 1 — Conformité</td><td>100 %</td><td>88 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi1" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi1" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+        <tr>
+          <td>KPI 2 — Service</td><td>≥ 95 %</td><td>90 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi2" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi2" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+        <tr>
+          <td>KPI 3 — Gaspillage</td><td>≤ 3 %</td><td>10 %</td>
+          <td><button class="feu-btn vert" data-feu="kpi3" data-color="vert" onclick="selectFeu(this)">🟢</button></td>
+          <td><button class="feu-btn rouge" data-feu="kpi3" data-color="rouge" onclick="selectFeu(this)">🔴</button></td>
+        </tr>
+      </table>
+      <button class="calc-btn" onclick="checkFeux()" style="margin-top:8px;">Vérifier mes feux</button>
+      <div class="calc-result" id="feux-result"></div>
+
+      <button class="reveal-btn" onclick="toggleCorrection(this)" style="margin-top:8px;">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <p><strong>KPI 1</strong> : 88 % &lt; 100 % → 🔴 <strong>ROUGE</strong><br>
+        <strong>KPI 2</strong> : 90 % &lt; 95 % → 🔴 <strong>ROUGE</strong><br>
+        <strong>KPI 3</strong> : 10 % &gt; 3 % → 🔴 <strong>ROUGE</strong></p>
+        <p class="hint">Les 3 KPI sont en rouge : aucun objectif n'est atteint sur cette manche ! Compare toujours le résultat à l'objectif.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 3 -->
+  <!-- ================================================== -->
+  <section id="part-3" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 3 — Étude de Cas n°1 : Rupture de Stock, Commande n°471 (10 points)</strong><br>
+      Relis le storyboard sur ta copie, puis compare ton analyse avec le corrigé et complète ta fiche.
+    </div>
+
+    <div class="q-data">
+      <strong>📖 Rappel du storyboard :</strong><br>
+      Rupture répétée de stock de bases tomate en pleine cadence →
+      ligne arrêtée <strong>7 minutes</strong> → taux de service tombé à <strong>85 %</strong> →
+      <strong>stress et confusion</strong> chez les opérateurs.
+    </div>
+
+    <!-- Q3 Fiche d'analyse -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">Fiche d'Analyse Organisationnelle (3 axes)</span>
+        <span class="q-points">9 pts</span>
+      </div>
+      <p class="q-consigne">Pour chaque axe (Organisationnel, Matériel, Humain) : problème identifié, levier, action concrète, moyen de vérification, case PDCA.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé complet</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <table>
+          <tr><th></th><th>🔵 Organisationnel</th><th>🟡 Matériel</th><th>🟢 Humain</th></tr>
+          <tr>
+            <td><strong>Problème</strong></td>
+            <td>Absence de seuil d'alerte et de fréquence de réappro définie entre magasin et ligne.</td>
+            <td>Stock tampon sous-dimensionné en bord de ligne ; pas de repère visuel de stock mini.</td>
+            <td>Rôle de logisticien non attribué ; stress et manque de communication pendant le rush.</td>
+          </tr>
+          <tr>
+            <td><strong>Levier</strong></td>
+            <td>Flux tiré / Méthode <strong>Kanban</strong> & Cycle PDCA.</td>
+            <td>Management visuel / Stock tampon calibré (<strong>2 bacs</strong>).</td>
+            <td>Polyvalence, rôles clairs et <strong>communication</strong> d'équipe.</td>
+          </tr>
+          <tr>
+            <td><strong>Action</strong></td>
+            <td>Carte Kanban déclenchant le réappro dès qu'il reste <strong>5 bases tomate</strong>.</td>
+            <td>Système <strong>double-bac</strong> ou repère rouge « seuil critique » au fond du bac.</td>
+            <td>Désigner un <strong>responsable appro</strong> dédié + alerte vocale/visuelle avant rupture.</td>
+          </tr>
+          <tr>
+            <td><strong>Vérification</strong></td>
+            <td>Temps d'arrêt ligne = <strong>0 min</strong> et Taux de Service ≥ 95 % à la manche suivante.</td>
+            <td>Contrôle visuel : bac de réserve toujours plein en bord de ligne.</td>
+            <td>Fluidité des échanges + <strong>briefing</strong> en fin de manche.</td>
+          </tr>
+          <tr>
+            <td><strong>Case PDCA</strong></td>
+            <td>☑ <strong>Cycle PDCA</strong></td>
+            <td>☑ <strong>Organiser / Ranger</strong></td>
+            <td>☑ <strong>Communication</strong></td>
+          </tr>
+        </table>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> pour chaque axe, as-tu bien rempli <strong>les 4 lignes</strong> (problème, levier, action concrète, vérification mesurable) + coché la case PDCA ? Une action concrète précise un outil ou un chiffre (ex : « seuil de 5 bases tomate »), pas juste « bien s'organiser ».</div>
+      </div>
+    </div>
+
+    <!-- Q3.4 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">3.4 — Plan d'Action Opérationnel</span>
+        <span class="q-points">1 pt</span>
+      </div>
+      <p class="q-consigne">Priorité n°1, responsable de l'action, indicateur de réussite & délai.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Priorité n°1</strong> : Déployer un système <strong>Kanban</strong> (seuil d'alerte à 5 bases tomate) avec un <strong>bac tampon</strong> en bord de ligne.</li>
+          <li><strong>Responsable</strong> : L'<strong>approvisionneur / logisticien</strong> de l'équipe (sous contrôle du chef d'atelier).</li>
+          <li><strong>Indicateur & délai</strong> : <strong>0 minute</strong> d'arrêt ligne et Taux de Service <strong>≥ 95 %</strong> dès la manche suivante.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu nommé un <strong>responsable précis</strong> (un rôle, pas « il ») et un <strong>indicateur chiffré</strong> (0 min d'arrêt, ≥ 95 %) ?</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================== -->
+  <!-- PARTIE 4 -->
+  <!-- ================================================== -->
+  <section id="part-4" class="part-section">
+    <div class="part-intro">
+      <strong>Partie 4 — Étude de Cas n°2 : Non-Conformité Qualité & 5S, Commande n°502 (10 points)</strong><br>
+      Taux de conformité à 75 %, gaspillage à 12 % : compare ton analyse avec le corrigé et complète ta fiche.
+    </div>
+
+    <div class="q-data">
+      <strong>📖 Rappel des observations de l'auditeur :</strong><br>
+      1. Ingrédients mélangés et empilés sans ordre<br>
+      2. Perte de temps à chercher → erreurs de recette (BOM)<br>
+      3. Emballages et post-its abîmés qui traînent (pas de zone déchets)<br>
+      4. <strong>Aucune procédure visuelle</strong> affichée au poste
+    </div>
+
+    <!-- Q4.1 -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">4.1 — Fiche d'Analyse d'Aléa (3 axes)</span>
+        <span class="q-points">6 pts</span>
+      </div>
+      <p class="q-consigne">Pour chaque axe : dysfonctionnement, levier d'amélioration, action concrète, moyen de contrôle.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé complet</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <table>
+          <tr><th></th><th>🔵 Organisationnel</th><th>🟡 Matériel</th><th>🟢 Humain</th></tr>
+          <tr>
+            <td><strong>Dysfonctionnement</strong></td>
+            <td>Absence de standard opératoire (fiche recette / BOM) et de règles de rangement.</td>
+            <td>Ingrédients mélangés ; absence de bacs de tri et de poubelle dédiée.</td>
+            <td>Perte de temps en recherche, gestes inutiles (mudas), erreurs par manque de repères.</td>
+          </tr>
+          <tr>
+            <td><strong>Levier</strong></td>
+            <td><strong>Standardisation</strong> des modes opératoires & management visuel.</td>
+            <td>Méthode <strong>5S</strong> : Seiri (Trier), Seiton (Ranger), Seiso (Nettoyer).</td>
+            <td>Formation, autocontrôle qualité, rigueur (<strong>Shitsuke</strong> — 5e S).</td>
+          </tr>
+          <tr>
+            <td><strong>Action</strong></td>
+            <td>Afficher des <strong>fiches recettes visuelles</strong> (BOM plastifiées) face aux opérateurs.</td>
+            <td><strong>Bacs étiquetés par couleur</strong> + corbeille à déchets identifiée.</td>
+            <td>Sensibiliser au respect du standard + <strong>contrôle visuel</strong> avant expédition.</td>
+          </tr>
+          <tr>
+            <td><strong>Contrôle</strong></td>
+            <td>Audit 5S avant démarrage + suivi du Taux de Conformité (cible 100 %).</td>
+            <td>Vérification visuelle : <strong>0 déchet au sol</strong>, emplacements respectés.</td>
+            <td>Suivi du Taux de Gaspillage (cible ≤ 3 %) + observation du montage.</td>
+          </tr>
+        </table>
+        <div class="a-completer">⚠️ <strong>Cette question vaut 6 points.</strong> Si tu l'as laissée blanche, recopie maintenant le tableau ci-dessus sur ta copie en l'adaptant avec tes mots. Pour chaque axe, il faut les <strong>4 lignes</strong> : dysfonctionnement, levier, action concrète, moyen de contrôle.</div>
+      </div>
+    </div>
+
+    <!-- Q4.2a -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">4.2a — 2 actions concrètes méthode 5S</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Proposer 2 actions 5S pour réorganiser la table d'assemblage.</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Action 1 — Ranger (Seiton)</strong> <span class="badge-pt">1 pt</span> : Séparer les ingrédients dans des <strong>bacs étiquetés par couleur</strong> (rouge, jaune, vert), disposés dans l'<strong>ordre logique de fabrication</strong>.</li>
+          <li><strong>Action 2 — Trier / Nettoyer (Seiri & Seiso)</strong> <span class="badge-pt">1 pt</span> : Débarrasser la table de tout élément inutile et installer une <strong>zone/corbeille dédiée aux déchets</strong>.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> tes 2 actions doivent être <strong>concrètes et adaptées au cas</strong> (bacs étiquetés, zone déchets), pas des généralités comme « bien ranger ».</div>
+      </div>
+    </div>
+
+    <!-- Q4.2b -->
+    <div class="question-card">
+      <div class="q-header">
+        <span class="q-title">4.2b — Intérêt de la Standardisation</span>
+        <span class="q-points">2 pts</span>
+      </div>
+      <p class="q-consigne">Pourquoi standardiser les bonnes pratiques évite-t-il la récurrence des erreurs de recette ?</p>
+      <button class="reveal-btn" onclick="toggleCorrection(this)">👁️ Voir le corrigé</button>
+      <div class="correction">
+        <h4>✅ Corrigé officiel</h4>
+        <ul>
+          <li><strong>Harmonisation</strong> <span class="badge-pt">1 pt</span> : La standardisation formalise la meilleure méthode (fiche recette illustrée affichée au poste) → tous appliquent les <strong>mêmes règles et quantités</strong>.</li>
+          <li><strong>Pérennisation</strong> <span class="badge-pt">1 pt</span> : Référence commune pour <strong>former rapidement</strong> un nouvel opérateur, facilite le <strong>contrôle qualité</strong> (détection immédiate d'un écart) et empêche le retour des mauvaises habitudes.</li>
+        </ul>
+        <div class="a-completer">✏️ <strong>Vérifie sur ta copie :</strong> as-tu développé <strong>2 idées</strong> (harmonisation des pratiques + pérennisation/formation/contrôle) ou une seule phrase vague ?</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ============ NAVIGATION ============
+function showPart(n) {
+  document.querySelectorAll('.part-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('part-' + n).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.querySelector('nav button[data-part="' + n + '"]').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ REVEAL CORRECTION ============
+function toggleCorrection(btn) {
+  const card = btn.closest('.question-card');
+  const corr = card.querySelector('.correction');
+  corr.classList.toggle('visible');
+  const visible = corr.classList.contains('visible');
+  btn.classList.toggle('revealed', visible);
+  btn.innerHTML = visible ? '🙈 Masquer le corrigé' : '👁️ Voir le corrigé';
+}
+
+// ============ KPI CALCULATORS ============
+function showCalcResult(id, correct, html) {
+  const el = document.getElementById(id);
+  el.className = 'calc-result visible ' + (correct ? 'correct' : 'wrong');
+  el.innerHTML = html;
+}
+
+function checkKPI1() {
+  const num = parseFloat(document.getElementById('kpi1-num').value);
+  const den = parseFloat(document.getElementById('kpi1-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi1-result', false, '⚠️ Remplis les deux champs avec les valeurs que tu as trouvées dans les données de l\'audit (encadré jaune ci-dessus).');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 22, denOK = den === 25;
+  if (numOK && denOK) {
+    showCalcResult('kpi1-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Maintenant, complète sur ta copie : la formule, le calcul posé, et l\'analyse (88 % &lt; objectif 100 %, écart de 12 points).</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs. Regarde bien l\'énoncé.';
+    if (!numOK) msg += '<span class="detail">Numérateur : cherche le nombre de pizzas <strong>conformes</strong> validées par le contrôle qualité (pas les rejetées !).</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : cherche le nombre total de pizzas <strong>produites</strong>.</span>';
+    showCalcResult('kpi1-result', false, msg);
+  }
+}
+
+function checkKPI2() {
+  const num = parseFloat(document.getElementById('kpi2-num').value);
+  const den = parseFloat(document.getElementById('kpi2-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi2-result', false, '⚠️ Remplis les deux champs avec les valeurs que tu as trouvées dans les données de l\'audit.');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 18, denOK = den === 20;
+  if (numOK && denOK) {
+    showCalcResult('kpi2-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Maintenant, complète sur ta copie : la formule, le calcul posé, et l\'analyse (90 % &lt; objectif 95 %, 2 commandes en retard).</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs. Regarde bien l\'énoncé.';
+    if (!numOK) msg += '<span class="detail">Numérateur : nombre de livraisons <strong>à temps</strong>.</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : nombre total de <strong>commandes clients reçues</strong> (pas les pizzas produites !).</span>';
+    showCalcResult('kpi2-result', false, msg);
+  }
+}
+
+function checkKPI3() {
+  const num = parseFloat(document.getElementById('kpi3-num').value);
+  const den = parseFloat(document.getElementById('kpi3-den').value);
+  if (isNaN(num) || isNaN(den) || den === 0) {
+    showCalcResult('kpi3-result', false, '⚠️ Remplis les deux champs avec les valeurs que tu as trouvées dans les données de l\'audit.');
+    return;
+  }
+  const result = (num / den) * 100;
+  const rounded = Math.round(result * 10) / 10;
+  const numOK = num === 15, denOK = den === 150;
+  if (numOK && denOK) {
+    showCalcResult('kpi3-result', true,
+      '✅ Bravo ! ' + num + ' ÷ ' + den + ' × 100 = <strong>' + rounded + ' %</strong>' +
+      '<span class="detail">Maintenant, complète sur ta copie : la formule, le calcul posé, et le commentaire (10 % &gt; seuil de 3 %, objectif non atteint).</span>');
+  } else {
+    let msg = '❌ Ce n\'est pas les bonnes valeurs. Regarde bien l\'énoncé.';
+    if (!numOK) msg += '<span class="detail">Numérateur : nombre d\'<strong>ingrédients perdus/abîmés</strong> (pas le nombre de pizzas rejetées !).</span>';
+    if (!denOK) msg += '<span class="detail">Dénominateur : <strong>total des ingrédients consommés</strong> (pas les pizzas !).</span>';
+    showCalcResult('kpi3-result', false, msg);
+  }
+}
+
+// ============ FEUX TRICOLORES ============
+const feuxState = { kpi1: null, kpi2: null, kpi3: null };
+
+function selectFeu(btn) {
+  const feu = btn.dataset.feu;
+  const color = btn.dataset.color;
+  document.querySelectorAll('.feu-btn[data-feu="' + feu + '"]').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  feuxState[feu] = color;
+}
+
+function checkFeux() {
+  const expected = { kpi1: 'rouge', kpi2: 'rouge', kpi3: 'rouge' };
+  let allCorrect = true, answered = 0;
+  for (const k in expected) {
+    if (feuxState[k]) {
+      answered++;
+      if (feuxState[k] !== expected[k]) allCorrect = false;
+    } else {
+      allCorrect = false;
+    }
+  }
+  if (answered < 3) {
+    showCalcResult('feux-result', false, '⚠️ Choisis une couleur pour chaque KPI (3 feux à placer), puis vérifie.');
+    return;
+  }
+  if (allCorrect) {
+    showCalcResult('feux-result', true, '✅ Parfait ! Les <strong>3 KPI sont en ROUGE</strong> : aucun objectif n\'est atteint. Recopie ce tableau sur ta copie. 🎯');
+  } else {
+    showCalcResult('feux-result', false,
+      '❌ Pas tout à fait. Rappel :<span class="detail">' +
+      'KPI 1 : 88 % &lt; objectif 100 % → 🔴<br>' +
+      'KPI 2 : 90 % &lt; objectif 95 % → 🔴<br>' +
+      'KPI 3 : 10 % &gt; seuil 3 % → 🔴<br>' +
+      'Compare toujours le résultat à l\'objectif !</span>');
+  }
+}
+</script>
+</body>
+</html>
